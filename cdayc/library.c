@@ -27,12 +27,14 @@
  *    - handle leap day
  *    - Day of Week (DoW) mishandled
  *    - '!' mishandled (not handled)
+ *    - convert character set or decode HTML entities
  *
  *
  */
 
 #include <sys/stat.h>
-#include <strings.h>
+#include <string.h>
+#include <stdlib.h>
 
 int ListLibraries;
 int libraries;
@@ -193,7 +195,7 @@ library_file_queue (char *fname)
 {
   LIBRARY l;
 
-  l.fname = MALLOC (strlen (fname) + 1, char);
+  l.fname = malloc (strlen (fname) + 1);
 
   if (NULL == l.fname)
     {
@@ -308,7 +310,7 @@ library_entry_add (char *sinfo1, char *sinfo2, char savebit)
   strncpy (syear, sinfo1, 4);
   sinfo1 = sinfo1 - 4;
   sb[0] = savebit;
-  sb[1] = NUL;
+  sb[1] = '\0';
   if (atoi (sb) && atoi (sb) != greg.wday)
     return FALSE;
   if (atoi (smon) != greg.month || atoi (sday) != greg.mday)
@@ -329,7 +331,7 @@ library_entry_add (char *sinfo1, char *sinfo2, char savebit)
       EVENT e2;
       LLSnodePtr2Last (ListEvents);
       LLSnodeDataTo (ListEvents, &e2);
-      e.text = MALLOC (strlen (sinfo2) + strlen (e2.text) + 2, char);
+      e.text = malloc (strlen (sinfo2) + strlen (e2.text) + 2);
       if (NULL == e.text)
 
 	{
@@ -351,7 +353,7 @@ library_entry_add (char *sinfo1, char *sinfo2, char savebit)
 
     {
       /* original */
-      e.text = MALLOC (strlen (sinfo2) + 1, char);
+      e.text = malloc (strlen (sinfo2) + 1);
       if (NULL == e.text)
 
 	{
@@ -423,7 +425,7 @@ library_file_read (char *fname)
 	  pstr = line;
 
 	  savebit = pstr[9];
-	  pstr[9] = NUL;
+	  pstr[9] = '\0';
 	  pstr2 = &pstr[10];
 	  switch (pstr[0])
 

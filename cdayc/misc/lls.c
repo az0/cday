@@ -67,7 +67,6 @@ struct ListHead
   int itemsize;			/* zero value: used as 'list not used' flag */
 };
 
-#define ERR_MEMORY          -1
 
 #define MALLOC(size,type)   (type *) malloc( (size) * sizeof( type ))
 #define FREE(mem)           free( mem )

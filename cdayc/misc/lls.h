@@ -20,6 +20,8 @@
 #ifndef LL__ERR_H
 #define LL__ERR_H       /* same values used in LLD ...                  */
 
+#define ERR_MEMORY          -1
+
 enum ListErrors         /* return values for LLScheck()                 */
 {                       /* The highest value is returned                */
 

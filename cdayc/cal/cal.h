@@ -2,6 +2,7 @@
 #define __CAL_H_
 
 #include "cday.h"
+#include "scaldate.h" /* isleap() */
 
 extern char *gregorian_days[7];
 extern char *gregorian_months[];

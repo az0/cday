@@ -24,25 +24,31 @@
  */
 
 
+/*
+ * TO DO
+ *  - use snprintf instead of sprintf
+ *
+ */
+
 
 #include <fcntl.h>
 #include <sys/ioctl.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdarg.h>
 
 #define INC_DATABASE
 #define INC_CALENDAR
 
-#include "cday.h"
-
-#include "lls.h"
-#include "ctype.h"
-#include "scaldate.h"
-#include "datetime.h"
-
 #if defined(INC_DATABASE)
 #include "library.h"
 #endif /* INC_CALENDAR */
+
 #if defined(INC_CALENDAR)
 #include "cal.h"
+#include "shire.h"
+#include "sdncal.h"
+#include "maya.h"
 #endif /* INC_CALENDAR  */
 
 
@@ -391,11 +397,10 @@ show_version ()
 {
   show_banner (TRUE);
 
-/*                        printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime revision %X).\n", _emx_rev); */
-/*                          printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime version %X.%02X).\n", (_emx_rev >> 16) >> 8, (_emx_rev & 0xFFFF) & 0xFF); */
-  printf ("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME
-	  ".\n");
-
+/*                        printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime revision %X).\n", _emx_rev); 
+                          printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime version %X.%02X).\n", (_emx_rev >> 16) >> 8, (_emx_rev & 0xFFFF) & 0xFF); 
+/*  printf ("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME
+	  ".\n");*/
 
   if (NULL == getenv ("TZ"))
     {
