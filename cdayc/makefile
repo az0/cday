@@ -13,7 +13,7 @@ LDFLAGS = -L. $(LIB_DEF)
 LIBS = $(INC_LIB)
 CLIBS = -L$(INC_LIB)
 
-SRC = calendar.c library.c data.c 
+SRC = library.c data.c 
 
 OBJ = $(SRC:.c=.o)
 
@@ -33,9 +33,6 @@ data.o	: data.c data.h
 
 library.o : library.c library.h
 	gcc $(CFLAGS) -c library.c
-
-calendar.o : calendar.c calendar.h
-	gcc $(CFLAGS) -c calendar.c
 
 cal/libcal.a :
 	cd cal; make -f makefile; cd ..

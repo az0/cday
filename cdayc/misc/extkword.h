@@ -1,4 +1,3 @@
-/* +++Date last modified: 05-Jul-1997 */
 
 /*====================================================================
 
@@ -19,6 +18,7 @@
     30-May-96  Andrew Clarke  Added support for WATCOM C/C++ __NT__ macro.
     17-Jun-96  Bob Stout      Added __FLAT__ macros support
     20-Aug-96  Bob Stout      Eliminate Win32 conflicts
+    06-Jun-03  Andrew Ziem    Prevent HUGE redefinition with GNU C
 ======================================================================*/
 
 
@@ -79,7 +79,9 @@
    #define HUGE far
    #define INTERRUPT
   #else
-   #define HUGE huge
+   #ifndef HUGE
+    #define HUGE huge
+   #endif
    #define INTERRUPT interrupt
   #endif
  #else
@@ -93,7 +95,9 @@
   #else
    #define FAR
    #define NEAR
-   #define HUGE
+   #ifndef HUGE
+    #define HUGE
+   #endif
    #define PASCAL
    #define CDECL
   #endif

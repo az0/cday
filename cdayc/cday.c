@@ -1,11 +1,27 @@
 /*
  *  CDAY Calendar-Almanac
- *  (c) 1997, 1998, 1999, 2003 by Andrew Ziem.  All rights reserved.
+ *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
  *
- *     CDAY.C -- main source
+ *     CDAY.C -- command-line code, configures and displays
  *
- */  
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ *
+ */
+
   
 #define INC_DATABASE
 #define INC_CALENDAR
@@ -20,10 +36,204 @@
 #include "data.h"
 #if defined(INC_DATABASE)
 #include "library.h"
-#endif /*  */
+#endif /* INC_CALENDAR */
 #if defined(INC_CALENDAR)
-#include "calendar.h"
-#endif /*  */
+#include "cal.h"
+#endif /* INC_CALENDAR  */
+
+void
+show_calendar (char *pszLongLabel, char *pszShortLabel, char *pszDescription)
+{
+
+  if (NULL == pszShortLabel)
+  {
+    pszShortLabel = pszLongLabel;
+  }
+  if (DISPLAY_HTML == mopts.display_mode)
+    {
+      printf ("<TR>\n<TD>%s</TD>\n", pszLongLabel);
+      printf ("<TD>%s</TD>\n</TR>", pszDescription);
+    }
+  else
+    {
+      printf ("%-15s", pszShortLabel);
+      printf ("%s\n", pszDescription);
+    }
+}
+
+
+/* show_calendars()
+ * Displays each calendar that is enabled.
+ */
+void
+show_calendars (void)
+{
+  if ((opts.showfrench || opts.showgregorian || opts.showmaya
+       || opts.showjewish || opts.showjulian || opts.showjdn
+       || opts.showshire || opts.showgue || opts.showmoon)
+      && DISPLAY_HTML == mopts.display_mode)
+
+    {
+      printf ("<TABLE>\n");
+    }
+
+
+
+  if (opts.showfrench)
+
+    {
+      int fyear, fmonth, fday;
+
+      char szDescription[30];
+      
+            SdnToFrench (greg.jdn, &fyear, &fmonth, &fday);
+
+    if (fyear != 0)
+	
+	{
+	  sprintf (szDescription, "%s, %s %i, %i",
+		   FrenchWeekDays[french_dow (fday)],
+		   FrenchMonthName[fmonth], fday, fyear);
+	  show_calendar ("French Republican", "French Rep.", szDescription);
+	}
+      
+	/*
+	   1. Jour de la vertu (Virtue Day)
+	   2. Jour du genie (Genius Day)
+	   3. Jour du travail (Labour Day)
+	   4. Jour de l'opinion (Reason Day)
+	   5. Jour des recompenses (Rewards Day)
+	   6. Jour de la revolution (Revolution Day)  (the leap day)
+	 */ 
+    }				/* French Republican */
+if (opts.showgue)
+    
+    {
+
+      char szDescription[30];
+
+      sprintf (szDescription, "%s, %s %i, %i", gue_days[greg.wday],
+	       gue_months[greg.month - 1], greg.mday, abs (greg.year - 1027));
+      show_calendar ("Great Undergrond Empire", "Great Under.", szDescription);
+
+    }				/* Great Underground Empire */
+  if (opts.showgregorian)
+
+    {
+      char szDescription[30];
+
+      sprintf (szDescription, "%s, %s %i, %s%i%s",
+	       gregorian_days[greg.wday], gregorian_months[greg.month - 1],
+	       greg.mday, greg.year > 0 ? "AD " : "", abs (greg.year),
+	       greg.year < 0 ? " BC" : "");
+      show_calendar ("Gregorian", NULL, szDescription);
+    }				/* Gregorian */
+  if (opts.showjewish)
+
+    {
+      int jday, jmonth, jyear;
+      char szDescription[30];
+      SdnToJewish (greg.jdn, &jyear, &jmonth, &jday);
+
+      sprintf (szDescription, "%s %i, AM %i", JewishMonthName[jmonth],
+	       jday, jyear);
+      show_calendar ("Hebrew", NULL, szDescription);
+    }
+
+  /* The Julian calendar is not related to JDNs. */
+  if (opts.showjulian)
+    {
+      int jday, jmonth, jyear;
+      char szDescription[30];
+
+      SdnToJulian (greg.jdn, &jyear, &jmonth, &jday);
+      sprintf (szDescription, "%s %i, %i",
+	       gregorian_months[jmonth - 1], jday, jyear);
+
+      show_calendar ("Julian", NULL, szDescription);
+
+    }				/* Julian */
+
+  /* JDNs are not related to the Julian calendar. */
+  if (opts.showjdn)
+
+    {
+      char szJDN[10];
+
+      commafmt (szJDN, 10, greg.jdn);
+      show_calendar ("JDN", NULL, szJDN);
+
+    }				/* JDN */
+
+
+
+  if (opts.showmaya)
+   
+    {
+      char lc[30];
+      int hm, hd;
+      char szDescription[30];
+
+      SdnToHaab (greg.jdn, &hm, &hd);
+      SdnToMayaLongcountStr (greg.jdn, lc);
+
+      sprintf (szDescription, "%s, %i %s, %i %s", lc,
+	       SdnToTzolkin13 (greg.jdn),
+	       MayaTzolkinDays[SdnToTzolkin20 (greg.jdn)], hd,
+	       MayaHaabMonths[hm]);
+	show_calendar("Mayan", NULL, szDescription);
+    }
+  if (opts.showmoon)
+
+    {
+
+      show_calendar ("Moon",NULL,
+		     MoonPhaseText[gregorian_moon_phase (greg.year, greg.yday)]);
+    }				/* lunar calendar */
+  if (opts.showshire)
+    
+    {
+      struct shire_tm *my_shire_tm;
+      char szDescription[30];
+
+
+      my_shire_tm =
+	shire_date (greg.year, greg.month, greg.mday, greg.yday - 1);
+
+      szDescription[0] = '\0';
+      
+      if (my_shire_tm->sh_holiday > 0)
+	{
+	  /* no months and days for holidays */
+	  if (my_shire_tm->sh_wday)
+	    {
+	      sprintf (szDescription, "%s ",
+		       shire_days_archaic[my_shire_tm->sh_wday]);
+	    }
+	  sprintf (szDescription, "%s%s %i",
+		   szDescription, shire_holidays[my_shire_tm->sh_holiday],
+		   my_shire_tm->sh_year);
+	}
+      else
+	{
+	  sprintf (szDescription, "%s %i %s %i",
+		   shire_days_archaic[my_shire_tm->sh_wday],
+		   my_shire_tm->sh_mday, shire_months[my_shire_tm->sh_mon],
+		   my_shire_tm->sh_year);
+	}
+
+      show_calendar ("Shire", NULL, szDescription);
+    }
+  /* shire */
+
+  if (DISPLAY_HTML == mopts.display_mode)
+    
+    {
+      printf ("</TABLE>\n");
+    }
+}				/* show_calendars() */
+
+
   void
 criterr (char const *errmsg, ...) 
 {
@@ -373,7 +583,7 @@ main (int argc, char *argv[])
 	    }
 	}
     }				/* for */
-  if (!checkdate (greg.year, greg.month, greg.mday))
+  if (!gregorian_check_date (greg.year, greg.month, greg.mday))
     criterr ("\ninvalid date:\n day=%d\n month=%d\n year=%d", greg.mday,
 	      greg.month, greg.year);
   if (mopts.debug)

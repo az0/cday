@@ -36,7 +36,7 @@
 #define DIRECTORY_POSIX
 #define INC_FNSPLIT
 #define bzero(void, size)       memset(void, 0x00, size)
-#endif /*  */
+#endif /*  */
   
 /* GNU EMX/GCC v0.9c (OS/2) */ 
 #if defined(__EMX__) && !defined(__RSXNT__)
@@ -56,7 +56,7 @@
 #define strcmpi(a, b)     stricmp(a, b)
 #define bzero(void, size)       memset(void, 0x00, size)
 #define ffname(a)            (a).f.d_name
-#endif /*  */
+#endif /*  */
   
 /* DJGPP v2.8 (DOS) */ 
 #if defined(__DJGPP__)
@@ -65,7 +65,7 @@
 #define __32__
 #define __FLAT__
 #define DIRECTORY_DOS
-#endif /*  */
+#endif /*  */
   
 /* Borland Borland C v5.0 */ 
 #if defined(__BORLANDC__)
@@ -73,15 +73,15 @@
 #include <dos.h>
 #define COMPILER_NAME     "Borland C v5"
 #define __32__
-#else /*  */
+#else /*  */
 #include <dos.h>
 #define COMPILER_NAME     "Borland C v5"
 #define __DOS__
 #define __16__
-#endif /*  */
+#endif /*  */
 #define bzero(void, size)    memset(void, 0x00, size)
 #define DIRECTORY_DOS
-#endif /*  */
+#endif /*  */
   
 /* Borland Turbo C v3.00 */ 
 #if defined(__TURBOC__) && !defined(__BORLANDC__)
@@ -91,7 +91,7 @@
 #define __16__
 #define bzero(void, size)    memset(void, 0x00, size)
 #define DIRECTORY_DOS
-#endif /*  */
+#endif /*  */
   
 /* RSXNT v1.xx */ 
 #if defined(__RSXNT__) 
@@ -112,12 +112,12 @@
 #define MAXEXT    10      /* but it'll do for now */
 #define bzero(void, size)          memset(void, 0x00, size)
 #define ffname(a)         (a).file.cFileName
-#endif /*  */
+#endif /*  */
   
 #if !defined(COMPILER_NAME)
 #error no compatible compiler found
-#endif /*  */
-  
+#endif /*  */
+  
 /* -- #includes ------------------------------------------------------ */ 
   
 #include <stdio.h>
@@ -131,8 +131,8 @@
 #include "dirport.h"         /* SNIPPETS */
 typedef DOSFileData DIRSTRUCT;
 
-#endif /*  */
-  
+#endif /*  */
+  
 #if !defined(INC_DIRPORT)
 #if defined(DIRECTORY_POSIX)
 #include <dirent.h>
@@ -141,27 +141,35 @@ typedef DOSFileData DIRSTRUCT;
 typedef struct ffblk DIRSTRUCT;
 
 #define  ffname(a)            (a).ff_name
-#endif /*  */
-#endif /*  */
+#endif /*  */
+#endif /*  */
   
 #ifdef DIRECTORY_DOS
 #define FINDATTR            _A_NORMAL | _A_RDONLY | _A_ARCH
-#endif /*  */
+#endif /*  */
   
 #if defined(INC_FNSPLIT)
 #if defined(fnsplit)
 #undef fnsplit
-#endif /*  */
+#endif /*  */
 #if defined(fnmerge)
 #undef fnmerge
-#endif /*  */
+#endif /*  */
 #include "fnsplit.h"
 #define fnsplit(a, b, c, d, e)     fnSplit(a, b, NULL, c, NULL, d, e)
 #define fnmerge(a, b, c, d, e)     fnMerge(a, b, NULL, c, NULL, d, e)
-#endif /*  */
+#endif /*  */
   
 #include "sniptype.h"
-  
+
+#include "maya.h"
+#include "shire.h"
+#include "numcnvrt.h"
+#include "sdncal.h"
+  
+#include "scaldate.h"
+
+  
 /* -- some #definitions ---------------------------------------------- */ 
   
 #define MAX_FGETS_READ       1024
@@ -182,79 +190,79 @@ typedef struct ffblk DIRSTRUCT;
 #define ENGLISH
   
 #define NUL '\0'
-  
+  
 #define strip_trailing(a) if (a[strlen(a)-1]=='\n') a[strlen(a)-1]=NUL;
   
 #define ERR_MEMORY          -1
-  
+  
 /* -- variables ------------------------------------------------------ */ 
-typedef unsigned int bit;	/* shorthand for C bit fields */
-typedef int TYPE;
-typedef signed int YEAR;
-typedef signed long JDN;	/* in 16DOS: 32bit: -2,147,483,648 to 2,147,483,647 */
-typedef struct /* command line options */ 
+typedef unsigned int bit;	/* shorthand for C bit fields */
+typedef int TYPE;
+typedef signed int YEAR;
+typedef signed long JDN;	/* in 16DOS: 32bit: -2,147,483,648 to 2,147,483,647 */
+typedef struct /* command line options */ 
 {
-  bit sort:1;
-  bit showmoon:1;		/* cmp */
-  bit showfrench:1;		/* cf */
-  bit showgue:1;		/* ce */
-  bit showgregorian:1;		/* cg */
-  bit showjewish:1;		/* cje */
-  bit showjulian:1;		/* cju */
-  bit showjdn:1;		/* cjd */  
-  bit showmaya:1;		/* cma */
-  bit showshire:1;		/* cs */
-  bit showevents:1;		/* le */
-  bit showbirthdays:1;		/* lb */
-  bit showreminders:1;		/* lr */
-}
+  bit sort:1;
+  bit showmoon:1;		/* cmp */
+  bit showfrench:1;		/* cf */
+  bit showgue:1;		/* ce */
+  bit showgregorian:1;		/* cg */
+  bit showjewish:1;		/* cje */
+  bit showjulian:1;		/* cju */
+  bit showjdn:1;		/* cjd */  
+  bit showmaya:1;		/* cma */
+  bit showshire:1;		/* cs */
+  bit showevents:1;		/* le */
+  bit showbirthdays:1;		/* lb */
+  bit showreminders:1;		/* lr */
+}
 OPTS;
 
 #define DISPLAY_TEXT 0
 #define DISPLAY_HTML 1
 #define DISPLAY_XML 2
 
-typedef struct 
+typedef struct 
 {
-  int debug;
-  int quiet;
+  int debug;
+  int quiet;
   int is_cgi;
   int display_mode;
- }
+ }
 MOPTS;
-
+
 /*
 #define GREGORIAN       1
 #define JULIAN          2
 #define FRENCH          3
 #define MOON            8
 */ 
-typedef struct 
+typedef struct 
 {
-  unsigned int mday, /* day of month (1-31) */ 
+  unsigned int mday, /* day of month (1-31) */ 
     month;			/* month of year (1-12) */
-   YEAR year;			/* year (anything but 0) */
-   unsigned int yday;		/* day of year (1-366) */
-   unsigned int wday;		/* day of week (1-7, 1 = Sunday) */
-   JDN jdn;			/* full Julian Day Number wo/ time of day */
- }
+   YEAR year;			/* year (anything but 0) */
+   unsigned int yday;		/* day of year (1-366) */
+   unsigned int wday;		/* day of week (1-7, 1 = Sunday) */
+   JDN jdn;			/* full Julian Day Number wo/ time of day */
+ }
 GREG;
-
+
 #define T_UNDEFINED 0
 #define T_EVENT 1
 #define T_REMINDER 2
 #define T_BIRTHDAY 3
-typedef struct 
+typedef struct 
 {
-  YEAR year;			/* zero means year unknown */
-  TYPE type;			/* T_... (above) */
-  char *text;
- }
+  YEAR year;			/* zero means year unknown */
+  TYPE type;			/* T_... (above) */
+  char *text;
+ }
 DATAENTRY;
-
+
 #define SIZEOF_DATAENTRY sizeof(DATAENTRY)
   
 /* -- prototypes ----------------------------------------------------- */ 
-extern void criterr (char const *errmsg, ...);
-
+extern void criterr (char const *errmsg, ...);
+
 #endif	/* __CDAY_H__ */

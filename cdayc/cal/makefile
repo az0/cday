@@ -10,13 +10,13 @@
 
 CC = gcc
 
-SRC = french.c gregor.c jewish.c julian.c  maya.c shire.c
+SRC = cal.c french.c gregor.c jewish.c julian.c  maya.c shire.c
 
 O=.o
 
 OBJ = $(SRC:.c=$O)
 
-CFLAGS = -I./.. -I../misc/ -O3 -Wall $(INC_CFLAGS)
+CFLAGS = -I. -I.. -I../misc/ -O3 -Wall $(INC_CFLAGS)
 
 # ------------------------------- make stuff ---------------------------
 
@@ -44,6 +44,8 @@ libcal.a : $(OBJ)
 
 
 clean :
+	$(RM) *.a
+	$(RM) *.o
 #	if exist *.o del *.o
 #	if exist *.o del *.obj
 
