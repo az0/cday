@@ -7,7 +7,7 @@ error_reporting(E_ALL); // for debugging
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: cday.php,v 1.22 2003/09/21 05:02:54 andrewziem Exp $
+ * $Id: cday.php,v 1.23 2003/09/21 05:10:34 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -280,10 +280,15 @@ echo ("<A href=\"$PHP_SELF?xml=rss\">XML(RSS)</A>\n");
 // your web site, but it would be nice to send me a note and show
 // me your site.
 
+// NOTE: While this is open-source software and you have the author's
+// blessing to remove his copyright banner for aesthic purposes, you cannot
+// legally claim copyright of this code.  You are bound by the restrictions
+// of copyright law and the GNU General Public License.
+
 ?>
 
 <HR>
-<EM><A href="http://cday.sourceforge.net/">CDAY Almanac</A> &copy; 2003 by Andrew Ziem.</EM>
+<EM><A href="http://cday.sourceforge.net/">CDAY Almanac</A> &copy; 2003 by Andrew Ziem.  All rights reserved.</EM>
 </BODY>
 </HTML>
 

@@ -1,5 +1,16 @@
 <?php
 
+/*
+ * CDAY Almanac
+ * Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
+ * Licensed under the GNU General Public License.  See COPYING for details.
+ *
+ * $Id: cday_cfg.php,v 1.7 2003/09/21 05:10:34 andrewziem Exp $
+ *
+ * Configuration.
+ *
+ */
+
 
 //
 // QUICK CONFIGURATION INSTRUCTIONS
