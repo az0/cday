@@ -3,13 +3,15 @@
 [
 <!ELEMENT cdaylib (event+)>
 <!ELEMENT event (date+, message+, author*, reference*, subject?, geo_relevence*, keywords?)>
-<!ELEMENT date (EMPTY)>
-<!ELEMENT message (#PCDATA)>
+<!ELEMENT date EMPTY>
+<!ELEMENT message (#PCDATA | search | name)*>
 <!ELEMENT author (#PCDATA)>
 <!ELEMENT reference (#PCDATA)>
 <!ELEMENT subject (#PCDATA)>
 <!ELEMENT geo_relevence (#PCDATA)>
 <!ELEMENT keywords (#PCDATA)>
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT search (#PCDATA)>
 
 <!ATTLIST event type (birthday|death|holiday|reminder|general) "general">
 <!ATTLIST date range (single|beginning|end) "single">
@@ -20,19 +22,18 @@
 <!ATTLIST date wdayc CDATA #IMPLIED>
 <!ATTLIST date holiday CDATA #IMPLIED>
 <!ATTLIST message language CDATA #IMPLIED>
-<!ATTLIST message charset CDATA #IMPLIED>
 <!ATTLIST author url CDATA #IMPLIED>
 <!ATTLIST reference url CDATA #IMPLIED>
-
-<!ENTITIES >
+<!ATTLIST geo_relevence country CDATA #IMPLIED>
+<!ATTLIST geo_relevence region CDATA #IMPLIED>
 
 ]>
 
 <cdaylib>
  <event type="birthday">
   <date range="single" month="6" year="1968" day="12" />
-  <message language="en" charset="ISO-8859-1">Happy Birthday, <name>Marty McFly</name></message>
-  <message language="es" charset="ISO-8859-1">Feliz Cumpeanos, Marty McFly</message>
+  <message language="en">Happy Birthday, <name>Marty McFly</name></message>
+  <message language="es">Feliz Cumpeanos, <name>Marty McFly</name></message>
   <author url="http://cday.sourceforge.net">CDAY project</author>
   <reference url="mailto:martymcfly@example.com">Marty McFly of Hill Valley</reference>
   <reference url="http://martymcfly.example.com">Marty McFly of Hill Valley</reference>  
