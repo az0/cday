@@ -61,18 +61,9 @@
 #define __OS2__
 #define __32__
 #define __FLAT__
-#define FAR
-#define INC_DIRPORT
-#define DIRECTORY_DOS
-#define INC_FNSPLIT
-#define MAXDIR            255	/* this is bad for OS/2 but works for now */
-#define MAXPATH           255
-#define MAXDRIVE            5
-#define MAXFILE            60
-#define MAXEXT             15
+#define DIRECTORY_POSIX
 #define strcmpi(a, b)     stricmp(a, b)
 #define bzero(void, size)       memset(void, 0x00, size)
-#define ffname(a)            (a).f.d_name
 #endif /*  */
 
 /* DJGPP v2.8 (DOS) */
@@ -193,7 +184,7 @@ typedef struct ffblk DIRSTRUCT;
 #define MAX_FGETS_READ       1024
 
 #define PROG_NAME            "CDAY Calendar-Almanac"
-#define PROG_VER             "1.20 beta 1"
+#define PROG_VER             "1.20-pre2"
 #define DEBUG
 
 #define PROG_DATE            __DATE__
