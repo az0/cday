@@ -2,7 +2,6 @@
  *  CDAY Calendar-Almanac
  *  Copyright (c) 2003, 2004 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
- *  http://cday.sourceforge.net 
  *
  *     LIBRARY.C -- library access routines
  *
