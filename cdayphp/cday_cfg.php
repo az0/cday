@@ -10,15 +10,14 @@
 //    b. If file, configure directory.
 // 3. If MySQL or PostgreSQL, run import_file.php.
 //    a. From command line, run the command:
-//       php import_file.php 
-// 4. You probably should not edit files.
+//       php import_file.php
 
 
 
 //
 // INTERNAL
 
-$cfg['program_version'] = '0.50';
+$cfg['program_version'] = '0.51';
 
 define('DB_MYSQL',1);
 define('DB_PGSQL',2);
@@ -32,21 +31,22 @@ define('OUT_XML',3);
 //
 // DATABASE
 
+// Pick one of these.
 $cfg['db'] = DB_MYSQL;
-// $cfg['db'] = DB_MYSQL;
+// $cfg['db'] = DB_PGSQL;
 // $cfg['db'] = DB_FILE;
 
-
-// configure text libraries here
+// If using DB_FILE, configure text libraries here.
+// You will need to use these once to import text libraries.
 $cfg['file_path'] = ".:./lib:../lib:../../lib";
 
-// configure MySQL connection here, if applicable
+// Configure MySQL connection here, if applicable.
 $cfg['mysql_host'] = 'localhost';
 $cfg['mysql_user'] = 'root';
 $cfg['mysql_password'] = NULL;
 $cfg['mysql_file'] = 'cday';
 
-// configure PostgreSQL connection here, if applicable
+// Configure PostgreSQL connection here, if applicable.
 $cfg['pgsql_connection'] = "dbname=cday user=postgres" ;
 // $cfg['pgsql_connection'] = "dbname=cday user=postgres";
 // $cfg['pgsql_connection'] = "dbname=cday user=postgres password=notmysql port=5432 host=server";
@@ -56,9 +56,8 @@ $cfg['pgsql_connection'] = "dbname=cday user=postgres" ;
 //
 // OUTPUT
 
-// to do: figure out interface, use text instead of HTML if applicable
-
-$cfg['output'] = OUT_HTML; 
+// Leave this as is.
+$cfg['output'] = OUT_HTML;
 // $cfg['output'] = OUT_TEXT; // not yet implemented
 // $cfg['output'] = OUT_XML; // switches on demand
 
@@ -69,7 +68,7 @@ $cfg['output'] = OUT_HTML;
 //
 
 
-// EXTERNAL REFERENCE
+// EXTERNAL REFERENCE / SMART LINKS
 // Pick only one of the following options by uncommenting it and commenting the
 // the others.  No other options are valid.
 $cfg['html_more_info'] = 'wikipedia.org';
