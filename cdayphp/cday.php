@@ -218,6 +218,7 @@ else
     }
     
     
+    
 }	
 
 echo "<P>".gettext("That's all for today.")."</P>\n";

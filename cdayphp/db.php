@@ -255,7 +255,37 @@ class DataSourceRegistration
 	    
 	/* Sort */	    	    
 	
-	// to do
+	// to do: test sort
+	function cmp_events($e1, $e2)
+	{
+	    if ($e1['year'] == $e2['year'])
+	    {
+	    	    if ($e1['month'] == $e2['month'])
+		    {
+	    		if ($e1['day'] == $e2['day'])
+			{
+			    return 0;
+			}		
+			else
+			{
+	    		     return ($e1['month'] > $e2['month']) ? -1 : 1;
+			}
+		    }
+		    else
+		    {
+	    		 return ($e1['month'] > $e2['month']) ? -1 : 1;
+		    }
+
+	    }
+	    else
+	    {
+		 // to do: check negative years
+		 return ($e1['year'] > $e2['year']) ? -1 : 1;
+	    }
+	
+	}
+	
+	usort($this->events, "cmp_events");
 	    
 	    
 	return TRUE;
@@ -288,8 +318,11 @@ class DataSourceRegistration
 	
 	/* Multiple data sources requires events be read into memory and sorted */
 	
+	echo ("debug: this->events: ");print_r($this->events);
+	
 	if (FALSE == $this->events)
 	{
+	    echo ("debug: Multiple data sources, but no events...\n");
 	    /* Events are not in memory.  Sort() implies reading them. */
 	    $this->sort();
 	}
@@ -305,11 +338,18 @@ class DataSourceRegistration
     
     function rewind()
     {
-	assert(!is_array($this->events));
-	print("debug: get_type = ".gettype($this->events)."\n");
-	if (is_array($this->events))
+	//assert(!is_array($this->events));
+	if (1 == count($this->datasources))
 	{
-	    reset($this->events);
+	    $this->datasources[0]['mydb']->rewind();
+	}
+	else
+	{
+	    print("debug: get_type this->events = ".gettype($this->events)."\n");
+	    if (is_array($this->events))
+	    {
+		reset($this->events);
+	    }
 	}
     }
     
