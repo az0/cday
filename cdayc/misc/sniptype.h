@@ -4,7 +4,7 @@
 **  SNIPTYPE.H - Include file for SNIPPETS data types and commonly used macros
 */
 
-#ifndef SNIPTYPE__
+#ifndef SNIPTYPE__H
 #define SNIPTYPE__H
 
 #include <stdlib.h>                             /* For free()           *

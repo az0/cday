@@ -3,7 +3,6 @@
  *  By Andrew Ziem.
  *  Copyright (c) 1997, 1998, 1999, 2003.  All rights reserved.
  *  http://cday.sourceforge.net
- *  http://cday.sourceforge.net
  *
  *     LIBRARY.C -- library access routines
  *
@@ -18,7 +17,7 @@
   
 #define _GNU_SOURCE
 #include "library.h"
-  int
+  int
 file_exists (char *filename)
 {
   FILE *f;
@@ -41,68 +40,68 @@ file_exists (char *filename)
  * CompEvents()
  * Compare two events for sorting.
  */ 
-  int
+  int
 CompEvents (const void *C1, const void *C2) 
 {
-  int RetVal;
-  RetVal = 0;
+  int RetVal;
+  RetVal = 0;
   
     /* non-year events */
     if (0 != ((DATAENTRY *) C1)->year)
     
     {
-      RetVal = ((DATAENTRY *) C2)->year - ((DATAENTRY *) C1)->year;
-    }
-  
+      RetVal = ((DATAENTRY *) C2)->year - ((DATAENTRY *) C1)->year;
+    }
+  
     /* compare year-related events */
     if (0 == RetVal)
-    RetVal = stricmp (((DATAENTRY *) C2)->text, ((DATAENTRY *) C1)->text);
-  CompareResult = RetVal;
-  return RetVal >= 0 ? 0 : 1;
-}				/* CompChart() */
-int
+    RetVal = stricmp (((DATAENTRY *) C2)->text, ((DATAENTRY *) C1)->text);
+  CompareResult = RetVal;
+  return RetVal >= 0 ? 0 : 1;
+}				/* CompChart() */
+int
 sort_data (void) 
 {
-  DATAENTRY d;
-  int ListSort;
-  ListSort = LLScreate (SIZEOF_DATAENTRY);
-  if (ERR_MEMORY == ListSort)
+  DATAENTRY d;
+  int ListSort;
+  ListSort = LLScreate (SIZEOF_DATAENTRY);
+  if (ERR_MEMORY == ListSort)
     
     {
-      fprintf (stderr, "\nerror: insufficient memory\n");
-      fprintf (stderr,
+      fprintf (stderr, "\nerror: insufficient memory\n");
+      fprintf (stderr,
 		"warning: unable to initilize linked list for sorting (memory error)\n");
-      return FALSE;
-    }
-  if (!LLSnodePtr2First (ListEvents))
+      return FALSE;
+    }
+  if (!LLSnodePtr2First (ListEvents))
     
     {
-      fprintf (stderr,
+      fprintf (stderr,
 		"warning: unable to initilize linked list for sorting\n");
-      return FALSE;
-    }
-  
+      return FALSE;
+    }
+  
   do
     
     {
-      LLSnodeDataTo (ListEvents, &d);
-      LLSnodePtr2First (ListSort);
-      LLSnodeFind (ListSort, CompEvents, &d);
-      if (0 <= CompareResult)
-	LLSnodeInsertFrom (ListSort, &d);
+      LLSnodeDataTo (ListEvents, &d);
+      LLSnodePtr2First (ListSort);
+      LLSnodeFind (ListSort, CompEvents, &d);
+      if (0 <= CompareResult)
+	LLSnodeInsertFrom (ListSort, &d);
       
       else
-	LLSnodeAddFrom (ListSort, &d);
+	LLSnodeAddFrom (ListSort, &d);
       
 //      LLSnodeDelete(ListEvents);
-    }
-  while (LLSnodePtr2Next (ListEvents));
-  LLSdelete (ListEvents);
-  ListEvents = ListSort;
-  return TRUE;
-}				/* sort_data() */
+    }
+  while (LLSnodePtr2Next (ListEvents));
+  LLSdelete (ListEvents);
+  ListEvents = ListSort;
+  return TRUE;
+}				/* sort_data() */
 
-
+
 #include <glob.h>
 #include <fnmatch.h>
 #ifdef __GNUC__
@@ -135,12 +134,16 @@ filename_matches (char *fname)
   void
 add_library (char *fname) 
 {
-  glob_t globbuf;
+  glob_t globbuf;
   int i;
   int rc;
 
+#ifdef GLOB_TILDE
+  rc = glob (fname, GLOB_TILDE, NULL, &globbuf);
+#else
+  rc = glob (fname, 0, NULL, &globbuf);
 
-  rc = glob (fname, GLOB_TILDE, NULL, &globbuf);
+#endif
 
   if (mopts.debug)
   {
@@ -162,131 +165,131 @@ add_library (char *fname)
   globfree (&globbuf);
 
 
-}				/* add_library() */
-int
+}				/* add_library() */
+int
 add_entry (char *sinfo1, char *sinfo2, char savebit) 
 {
-  DATAENTRY dataentry;
-  char t, sb[2];
-  char smon[4], sday[4], syear[6];
-  
+  DATAENTRY dataentry;
+  char t, sb[2];
+  char smon[4], sday[4], syear[6];
+  
 /*    printf("debug: sinfo2 = '%s'\n", sinfo2);*/
     /* clear */ 
     bzero (&dataentry, SIZEOF_DATAENTRY);
-  t = sinfo1[0];
-  
+  t = sinfo1[0];
+  
     /* fill */ 
     if (opts.showbirthdays && t == 'B')
-    dataentry.type = T_BIRTHDAY;
+    dataentry.type = T_BIRTHDAY;
   
   else if (opts.showevents && t == 'S')
-    dataentry.type = T_EVENT;
+    dataentry.type = T_EVENT;
   
   else
-    return FALSE;		/* bad type */
-  sinfo1++;
-  strncpy (smon, sinfo1, 2);
-  sinfo1 = sinfo1 + 2;
-  strncpy (sday, sinfo1, 2);
-  sinfo1 = sinfo1 + 2;
-  strncpy (syear, sinfo1, 4);
-  sinfo1 = sinfo1 - 4;
-  sb[0] = savebit;
-  sb[1] = NUL;
-  if (atoi (sb) && atoi (sb) != greg.wday)
-    return FALSE;
-  if (atoi (smon) != greg.month || atoi (sday) != greg.mday)
-    return FALSE;
-  
+    return FALSE;		/* bad type */
+  sinfo1++;
+  strncpy (smon, sinfo1, 2);
+  sinfo1 = sinfo1 + 2;
+  strncpy (sday, sinfo1, 2);
+  sinfo1 = sinfo1 + 2;
+  strncpy (syear, sinfo1, 4);
+  sinfo1 = sinfo1 - 4;
+  sb[0] = savebit;
+  sb[1] = NUL;
+  if (atoi (sb) && atoi (sb) != greg.wday)
+    return FALSE;
+  if (atoi (smon) != greg.month || atoi (sday) != greg.mday)
+    return FALSE;
+  
 #if defined(__OS2__)
     if (mopts.debug)
     
     {
-      printf ("debug: atoi(smon) = %i\n", atoi (smon));
-      printf ("debug: atoi(syear, raw-premodified) = %i\n", atoi (syear));
-    }
+      printf ("debug: atoi(smon) = %i\n", atoi (smon));
+      printf ("debug: atoi(syear, raw-premodified) = %i\n", atoi (syear));
+    }
   
-#endif /*  */
-    dataentry.year = atoi (syear);
-  
+#endif /*  */
+    dataentry.year = atoi (syear);
+  
 #if defined(__EMX__) && !defined(__RSXNT__)
     if (dataentry.year > 10000)
-    dataentry.year = dataentry.year / 10;
+    dataentry.year = dataentry.year / 10;
   
-#endif /*  */
-    
+#endif /*  */
+    
     /* continued */ 
     if ('C' == savebit)
     
     {
-      DATAENTRY d2;
-      LLSnodePtr2Last (ListEvents);
-      LLSnodeDataTo (ListEvents, &d2);
-      dataentry.text =
+      DATAENTRY d2;
+      LLSnodePtr2Last (ListEvents);
+      LLSnodeDataTo (ListEvents, &d2);
+      dataentry.text =
 	MALLOC (strlen (sinfo2) + strlen (d2.text) + 2, char);
-      if (NULL == dataentry.text)
+      if (NULL == dataentry.text)
 	
 	{
-	  fprintf (stderr,
+	  fprintf (stderr,
 		    "error: memory full; unable to allocate %i bytes\n",
 		    strlen (sinfo2) + 1);
 	  return FALSE;
-	}
+	}
       
 /*	  
 	  printf("text1 = `%s`\n", dataentry.text);
 	  printf("text2 = `%s`\n", sinfo2);*/
-	strcpy (dataentry.text, d2.text);
-      strcat (dataentry.text, " ");
-      strcat (dataentry.text, sinfo2);
-      free (d2.text);
-      LLSnodeDelete (ListEvents);
-      LLSnodeAppendFrom (ListEvents, &dataentry);
-    }
+	strcpy (dataentry.text, d2.text);
+      strcat (dataentry.text, " ");
+      strcat (dataentry.text, sinfo2);
+      free (d2.text);
+      LLSnodeDelete (ListEvents);
+      LLSnodeAppendFrom (ListEvents, &dataentry);
+    }
   
   else
     
     {
       
 	/* original */ 
-	dataentry.text = MALLOC (strlen (sinfo2) + 1, char);
-      if (NULL == dataentry.text)
+	dataentry.text = MALLOC (strlen (sinfo2) + 1, char);
+      if (NULL == dataentry.text)
 	
 	{
-	  fprintf (stderr,
+	  fprintf (stderr,
 		    "error: memory full; unable to allocate %i bytes\n",
 		    strlen (sinfo2) + 1);
-	  return FALSE;
-	}
-      strcpy (dataentry.text, sinfo2);
-      LLSnodeAppendFrom (ListEvents, &dataentry);
-      events++;
-    }
-  return TRUE;
-}				/* add_entry() */
-void
+	  return FALSE;
+	}
+      strcpy (dataentry.text, sinfo2);
+      LLSnodeAppendFrom (ListEvents, &dataentry);
+      events++;
+    }
+  return TRUE;
+}				/* add_entry() */
+void
 search_datafile (char *fname) 
 {
-  FILE * in;
-  char line[MAX_FGETS_READ], *pstr, *pstr2, savebit;
-  if (mopts.debug)
+  FILE * in;
+  char line[MAX_FGETS_READ], *pstr, *pstr2, savebit;
+  if (mopts.debug)
     
     {
-      printf ("debug: searching database `%s`...\n", fname);
-      printf ("debug: raw-date(search) %i-%i-%i\n", greg.year, greg.month,
+      printf ("debug: searching database `%s`...\n", fname);
+      printf ("debug: raw-date(search) %i-%i-%i\n", greg.year, greg.month,
 	       greg.mday);
-    }
-  in = fopen (fname, "rt");
-  if (!in)
+    }
+  in = fopen (fname, "rt");
+  if (!in)
     
     {
-      fprintf (stderr, "cday: unable to open `%s` for reading\n", fname);
-      return;
-    }
-  while (NULL != fgets (line, MAX_FGETS_READ, in))
+      fprintf (stderr, "cday: unable to open `%s` for reading\n", fname);
+      return;
+    }
+  while (NULL != fgets (line, MAX_FGETS_READ, in))
     
     {
-      if (strlen (line) > 12 && '*' != line[0])
+      if (strlen (line) > 12 && '*' != line[0])
 	
 	{
 	  
@@ -330,78 +333,78 @@ search_datafile (char *fname)
 	    /* 01234567890 */ 
 	    /* B03011904 Glenn Miller */ 
 	    savebit = pstr[9];
-	  pstr[9] = NUL;
-	  pstr2 = &pstr[10];
-	  switch (pstr[0])
+	  pstr[9] = NUL;
+	  pstr2 = &pstr[10];
+	  switch (pstr[0])
 	    
 	    {
-	    case 'B':
-	    case 'S':
-	      
+	    case 'B':
+	    case 'S':
+	      
 //              printf("debug: '%c', '%s'\n", savebit, pstr2);
 		add_entry (pstr, pstr2, savebit);
-	      break;
-	    }
-	}
-    }
-  fclose (in);
-}				/* search_datafile() */
+	      break;
+	    }
+	}
+    }
+  fclose (in);
+}				/* search_datafile() */
 
-
+
 /* probably very inefficent, but it does work */ 
   void
 show_entry (char *string, int indent) 
 {
-  char *line, *end_line;
-  size_t spaces;
-  int last = 0, first = 0;
-  size_t len;
-  word_wrap (string, PAGE_WIDTH - indent);
-  line = string;
-  while (!last)
+  char *line, *end_line;
+  size_t spaces;
+  int last = 0, first = 0;
+  size_t len;
+  word_wrap (string, PAGE_WIDTH - indent);
+  line = string;
+  while (!last)
     
     {
-      end_line = strchr (line, '\n');
-      if (NULL == end_line)
+      end_line = strchr (line, '\n');
+      if (NULL == end_line)
 	
 	{
-	  last = 1;
-	  end_line = strchr (line, '\0');
-	}
-      len = end_line - line;
-      if (0 != first)
+	  last = 1;
+	  end_line = strchr (line, '\0');
+	}
+      len = end_line - line;
+      if (0 != first)
 	
 	{
-	  printf ("\n");
-	  if (indent)
-	    printf ("%*c", indent, ' ');
-	}
+	  printf ("\n");
+	  if (indent)
+	    printf ("%*c", indent, ' ');
+	}
       
       else
-	first++;
-      printf ("%*.*s", len, len, line);
-      line = end_line + 1;
-    }
-}				/* show_entry() */
-void 
+	first++;
+      printf ("%*.*s", len, len, line);
+      line = end_line + 1;
+    }
+}				/* show_entry() */
+void 
 show_data (TYPE showtype) 
 {
-  int first = 0;
-  DATAENTRY dataentry;
-  if (!LLSnodePtr2First (ListEvents))
-    return;
-  
+  int first = 0;
+  DATAENTRY dataentry;
+  if (!LLSnodePtr2First (ListEvents))
+    return;
+  
   do
     
     {
-      LLSnodeDataTo (ListEvents, &dataentry);
-      if (dataentry.type == showtype)
+      LLSnodeDataTo (ListEvents, &dataentry);
+      if (dataentry.type == showtype)
 	
 	{
-	  if (0 == first)
+	  if (0 == first)
 	    
 	    {
-	      switch (showtype)
+	      switch (showtype)
 		{
 		case T_EVENT:
 
