@@ -1,7 +1,7 @@
 
 #  makefile for GNU GCC
-
-
+#    DOS: DJGPP
+#    Linux: GCC
 
 
 # ------------------------------- defintions ---------------------------
@@ -15,7 +15,7 @@ LDFLAGS = -L. $(LIB_DEF)
 LIBS = $(INC_LIB)
 CLIBS = -L$(INC_LIB)
 
-SRC = commafmt.c daynum.c  fnsplit.c jdn_l.c lls.c \
+SRC = commafmt.c daynum.c jdn_l.c lls.c \
        ord_text.c scaldate.c w_wrap.c
 
 OBJ = $(SRC:.c=.o)
@@ -33,6 +33,6 @@ libmisc.a : $(OBJ)
 	ranlib libmisc.a
 
 clean :
-	$(RM) *.o
-	$(RM) *.a
+	rm -f *.a
+	rm -f *.o
 

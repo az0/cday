@@ -54,10 +54,12 @@ test : testcal.c cal/libcal.a misc/libmisc.a
 	./testcal
 
 clean :
-	rm *.o
-	rm *.a
-	rm cday
-	rm testcal
+	rm -f *.o
+	rm -f *.a
+	rm -f cday
+	rm -f testcal
+	#rm -f core
+	#rm -f *~
 	cd cal; make clean; cd ..
 	cd misc; make clean; cd ..
 
