@@ -67,16 +67,22 @@ if (FALSE != $mydbfile->get_error())
 
 /* Open target. */
 
-if (DB_PGSQL == $cfg['db'])
+if ('DB_PGSQL' == $cfg['db'])
 {
     require_once('db_pgsql.php');
+    echo ("cday_import.php: opening PostgreSQL connection\n");    
     $mydbsql = new DbPostgreSql($cfg['pgsql_connection']);
 }
-if (DB_MYSQL == $cfg['db'])
+else if ('DB_MYSQL' == $cfg['db'])
 {
     require_once('db_mysql.php');
-    $mydbsql = new DbMySql($cfg['mysql_host'], $cfg['mysql_user'], $cfg['mysql_password'], $cfg['mysql_file']);
+    echo ("CDAY Import: opening MySQL connection\n");
+    $mydbsql = new DbMySql($cfg['mysql_host'], $cfg['mysql_user'], $cfg['mysql_pass'], $cfg['mysql_file']);
 }    
+else
+{
+    echo ("CDAY import: Please define a valid type of database for cfg['db'] in cday_cfg.php.\n");
+}
 
 if (FALSE != $mydbsql->get_error())
 {
@@ -86,7 +92,7 @@ if (FALSE != $mydbsql->get_error())
 
 if (FALSE != $mydbfile->get_error())
 {
-    echo ("db_filel() error: ".$mydbfile->get_error()."\n");
+    echo ("db_file() error: ".$mydbfile->get_error()."\n");
     die();
 }
 
@@ -100,7 +106,7 @@ $mydbfile->set_memorize_mode(DB_MEMORIZE_ONE);
 $mydbfile->look('*','*');
 if (FALSE != $mydbfile->get_error())
 {
-    echo ("Error: mydbfile->look: ".$mydbfile->get_error()."\n");
+    echo ("CDAY import: error: mydbfile->look: ".$mydbfile->get_error()."\n");
     die();
 }
 

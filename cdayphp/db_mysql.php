@@ -268,7 +268,7 @@ class DbMySql extends Db
 	
 	
 	// anything found?
-	if ($num_found == mysql_num_rows($result))
+	if (0 == $num_found)
 	{
 	    $this->is_error = TRUE;
 	    $this->error_message = gettext("No data available");
