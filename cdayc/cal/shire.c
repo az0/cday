@@ -2,6 +2,7 @@
  *  CDAY Calendar-Almanac
  *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
+ *  http://cday.sourceforge.net 
  *
  *     SHIRE.C - Shire (Tolkein) calendar
  *

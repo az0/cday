@@ -2,6 +2,7 @@
  *  CDAY Calendar-Almanac
  *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
+ *  http://cday.sourceforge.net 
  *
  *     CAL.C -- calendar code
  *
@@ -22,7 +23,9 @@
  *
  */
 
+#include <stdlib.h>
 #include "cal.h"
+
 
 
 char *gregorian_days[7] = 
