@@ -5,12 +5,14 @@
 #include "data.h"
 #ifdef INC_DIRPOR
 #include "dirport.h"
-#endif	/*  */
+#endif	/* INC_DIRPORT */
 #include "lls.h"
 #include "w_wrap.h"
-void add_library (char *fname);
-void search_datafile (char *fname);
-void show_data (TYPE showtype);
-int sort_data (void);
-
+
+void library_file_add (char *fname);
+void library_file_read (char *fname);
+void library_show (TYPE showtype);
+int library_sort (void);
+
 #endif	/* __LIBRARY_H__ */
+

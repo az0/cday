@@ -286,7 +286,7 @@ main (int argc, char *argv[])
 	      if (0 == stricmp (&opt[1], "lib"))
 		
 		{
-		add_library (&opt[5]);
+		library_file_add (&opt[5]);
 		}
 	      
 	      else
@@ -362,7 +362,7 @@ main (int argc, char *argv[])
 	{
 	  if (file_exists (opt))
 	    {
-	      search_datafile (opt);
+	      library_file_read(opt);
 	    }
 	  else
 	    {
@@ -400,8 +400,8 @@ main (int argc, char *argv[])
 	{
 	  
 	    /* if no libraries added, scan current working directory */
-	    add_library ("./*");
-	    add_library ("./lib/*");	    
+	    library_file_add ("./*");
+	    library_file_add ("./lib/*");	    
 	}
       
 	/* show */ 
@@ -419,18 +419,18 @@ main (int argc, char *argv[])
 	{
 	  
 	    /* sort */ 
-	    sort_data ();
+	    library_sort ();
 	  
 	    /* show */ 
 	    if (opts.showbirthdays)
 	    
 	    {
-	      show_data (T_BIRTHDAY);
+	      library_show (T_BIRTHDAY);
 	    }
 	  if (opts.showevents)
 	    
 	    {
-	      show_data (T_EVENT);
+	      library_show (T_EVENT);
 	    }
 	  if (mopts.debug)
 	    

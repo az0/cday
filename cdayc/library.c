@@ -64,11 +64,11 @@ resource_exists (char *rname)
 
 
 /*
- * CompEvents()
+ * events_compare()
  * Compare two events for sorting.
  */ 
   int
-CompEvents (const void *C1, const void *C2) 
+events_compare (const void *C1, const void *C2) 
 {
   int RetVal;
   RetVal = 0;
@@ -87,7 +87,7 @@ CompEvents (const void *C1, const void *C2)
   return RetVal >= 0 ? 0 : 1;
 }				/* CompChart() */
 int
-sort_data (void) 
+library_sort (void) 
 {
   DATAENTRY d;
   int ListSort;
@@ -113,7 +113,7 @@ sort_data (void)
     {
       LLSnodeDataTo (ListEvents, &d);
       LLSnodePtr2First (ListSort);
-      LLSnodeFind (ListSort, CompEvents, &d);
+      LLSnodeFind (ListSort, events_compare, &d);
       if (0 <= CompareResult)
 	LLSnodeInsertFrom (ListSort, &d);
       
@@ -126,7 +126,7 @@ sort_data (void)
   LLSdelete (ListEvents);
   ListEvents = ListSort;
   return TRUE;
-}				/* sort_data() */
+}				/* library_sort() */
 
 
 #include <glob.h>
@@ -159,7 +159,7 @@ filename_matches (char *fname)
 
 /* search for library files to scan */ 
   void
-add_library (char *fname) 
+library_file_add (char *fname) 
 {
   glob_t globbuf;
   int i;
@@ -185,16 +185,17 @@ add_library (char *fname)
 /*	    printf("debug: globbuf.glpathv[%i] = %s\n", i,  globbuf.gl_pathv[i]);*/
 	  if (filename_matches (globbuf.gl_pathv[i]))
 	    {
-	      search_datafile (globbuf.gl_pathv[i]);
+	      library_file_read (globbuf.gl_pathv[i]);
 	    }
 	}
     }
   globfree (&globbuf);
 
 
-}				/* add_library() */
+}				/* library_file_add() */
+
 int
-add_entry (char *sinfo1, char *sinfo2, char savebit) 
+library_entry_add (char *sinfo1, char *sinfo2, char savebit) 
 {
   DATAENTRY dataentry;
   char t, sb[2];
@@ -293,9 +294,10 @@ add_entry (char *sinfo1, char *sinfo2, char savebit)
       events++;
     }
   return TRUE;
-}				/* add_entry() */
+}				/* library_entry_add() */
+
 void
-search_datafile (char *fname) 
+library_file_read (char *fname) 
 {
   FILE * in;
   char line[MAX_FGETS_READ], *pstr, *pstr2, savebit;
@@ -360,34 +362,13 @@ search_datafile (char *fname)
 	  if (strchr (line, 0x0A))
 	    {
 	      char *pszline;
-/*		    printf("debug: \"%s\" contains 0x0A\n", line);*/
 	      pszline = strchr (line, 0x0A);
 	      pszline[0] = '\0';
 	    }
 
-/*	  
-		if (0x0D == line[strlen(line-2)] || 0x0a == line[strlen(line-2)] )
-		{
-		    line[strlen(line)-2]='\0';
-		    printf("debug: post-mod line1 = \"%s\"\n", line);
-		    printf("line strlen -2, -1, 0= '%c' '%c' '%c'\n", line[strlen(line)-2],line[strlen(line)-1],line[strlen(line)]);	
-		}
-*/
-
-/*		
-		if (0x0D == line[strlen(line-1)] || 0x0a == line[strlen(line-1)])
-		{
-		    line[strlen(line)-1]='\0';
-		    printf("debug: post-mod line2 = %s\n", line);
-		}
-
-*/
-	  /*printf("debug: line = %s\n", line); */
 	  pstr = line;
 	  
-	    /* 01234567890 */ 
-	    /* B03011904 Glenn Miller */ 
-	    savebit = pstr[9];
+          savebit = pstr[9];
 	  pstr[9] = NUL;
 	  pstr2 = &pstr[10];
 	  switch (pstr[0])
@@ -396,19 +377,18 @@ search_datafile (char *fname)
 	    case 'B':
 	    case 'S':
 	      
-//              printf("debug: '%c', '%s'\n", savebit, pstr2);
-		add_entry (pstr, pstr2, savebit);
+		library_entry_add (pstr, pstr2, savebit);
 	      break;
 	    }
 	}
     }
   fclose (in);
-}				/* search_datafile() */
+}				/* library_file_read() */
 
 
 /* probably very inefficent, but it does work */ 
   void
-show_entry (char *string, int indent) 
+library_event_show (char *string, int indent) 
 {
   char *line, *end_line;
   size_t spaces;
@@ -440,9 +420,10 @@ show_entry (char *string, int indent)
       printf ("%*.*s", len, len, line);
       line = end_line + 1;
     }
-}				/* show_entry() */
+}				/* library_show_event() */
+
 void 
-show_data (TYPE showtype) 
+library_show (TYPE showtype) 
 {
   int first = 0;
   DATAENTRY dataentry;
@@ -496,7 +477,7 @@ show_data (TYPE showtype)
 	  if (0 != dataentry.year)
 	    printf ("In %4i ", dataentry.year);
 
-	  show_entry (dataentry.text, dataentry.year == 0 ? 2 : 8);
+	  library_event_show (dataentry.text, dataentry.year == 0 ? 2 : 8);
 	  if (DISPLAY_HTML == mopts.display_mode)
 	    printf ("<BR>\n");
 	  printf ("\n");
@@ -504,4 +485,4 @@ show_data (TYPE showtype)
     }
   while (LLSnodePtr2Next (ListEvents));
 
-}				/* show_data() */
+}				/* library_show() */
