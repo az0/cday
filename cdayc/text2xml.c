@@ -109,12 +109,12 @@ library_write_xml (char *out_file)
 	      fprintf (stderr,
 		       "cday: conversion from %s to UTF-8 not available",
 		       e.pszCharset);
-	       continue;
+	      continue;
 	    }
 	  else
-	  {
-	    perror ("iconv_open");
-	    continue;
+	    {
+	      perror ("iconv_open");
+	      continue;
 	    }
 	}
 
@@ -242,7 +242,7 @@ main (int argc, char *argv[])
     }
 
   library_file_read (argv[1], TRUE);
-  
+
   library_write_xml (argv[2]);
 
   if (events && LLSnodePtr2First (ListEvents))
