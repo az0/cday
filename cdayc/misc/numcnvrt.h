@@ -1,8 +1,8 @@
-/* +++Date last modified: 05-Jul-1997 */
-
 /*
 **  NUMCNVRT.H - Header file for SNIPPETS numerical <=> string conversions
 */
+
+/* Public domain from SNIPPETS, see snippets.org */
 
 #ifndef NUMCNVRT__H
 #define NUMCNVRT__H
@@ -10,7 +10,7 @@
 #include <stddef.h>     /* For size_t     */
 #include "sniptype.h"
 #include "round.h"
-#include "pi.h"
+/*#include "pi.h"*/
 
 #define R_ERROR -2                              /* EVAL.C Range error   */
 
