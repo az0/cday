@@ -1,0 +1,57 @@
+
+#  makefile for GNU GCC
+
+
+# ------------------------------- defintions ---------------------------
+
+CC = gcc
+
+INC = -I. -I./misc -I./cal $(INC_DEF)
+CFLAGS = $(INC) -W -O3
+LDFLAGS = -L. $(LIB_DEF)
+
+LIBS = $(INC_LIB)
+CLIBS = -L$(INC_LIB)
+
+SRC = calendar.c library.c data.c 
+
+OBJ = $(SRC:.c=.o)
+
+# ------------------------------- make stuff ---------------------------
+
+all : cday 
+
+
+#%.o : %.c %.h makefile
+#	$(CC) $(CFLAGS) -c $< -o $@
+
+#.c.o  : %.c %.h
+#	$(CC) $(CFLAGS) -c $< 
+
+data.o	: data.c data.h
+	$(CC) $(CFLAGS) -c data.c
+
+library.o : library.c library.h
+	gcc $(CFLAGS) -c library.c
+
+calendar.o : calendar.c calendar.h
+	gcc $(CFLAGS) -c calendar.c
+
+cal/libcal.a :
+	cd cal; make -f makefile; cd ..
+
+misc/libmisc.a :
+	cd misc; make -f makefile; cd ..
+
+libcday.a : $(OBJ)
+#	if exist libmisc.a del libcday.a
+	$(AR) rc libcday.a $(OBJ) 
+
+cday : libcday.a cal/libcal.a misc/libmisc.a
+	$(CC) $(INC) cday.c libcday.a cal/libcal.a misc/libmisc.a
+#	$(CC) $(INC) cday.c *.o cal/*.o misc/*.o
+
+clean :
+	rm *.o
+	
+

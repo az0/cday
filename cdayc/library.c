@@ -1,0 +1,466 @@
+/*
+ *  CDAY Calendar-Almanac
+ *  By Andrew Ziem.
+ *  Copyright (c) 1997, 1998, 1999, 2003.  All rights reserved.
+ *  http://cday.sourceforge.net
+ *  http://cday.sourceforge.net
+ *
+ *     LIBRARY.C -- library access routines
+ *
+ *
+ *  Problems and Concerns:
+ *    - handle leap day
+ *    - Day of Week (DoW) mishandled
+ *    - '!' mishandled (not handled)
+ *
+ *
+ */
+
+#define _GNU_SOURCE
+#include "library.h"
+
+
+int file_exists(char *filename)
+{
+    FILE *f;
+    
+    f = fopen(filename, "rb");
+    
+    if (!f)
+    {
+
+	return FALSE;
+    }
+    
+    fclose(f);    
+    return TRUE;	
+    
+}
+
+
+/*
+ * CompEvents()
+ * Compare two events for sorting.
+ */
+
+int CompEvents(const void *C1, const void *C2)
+{
+    int RetVal;
+
+
+    RetVal = 0;
+
+    /* non-year events */
+    if (0 != ((DATAENTRY *) C1)->year)
+    {
+	  RetVal = ((DATAENTRY *) C2)->year -
+		((DATAENTRY *) C1)->year;
+    }
+
+    /* compare year-related events */
+    if (0 == RetVal)
+	  RetVal = stricmp(((DATAENTRY *) C2)->text, ((DATAENTRY *) C1)->text);
+
+    CompareResult = RetVal;
+
+    return RetVal >= 0 ? 0 : 1;
+}					  /* CompChart() */
+
+int sort_data(void)
+{
+    DATAENTRY d;
+    int ListSort;
+
+
+    ListSort = LLScreate(SIZEOF_DATAENTRY);
+
+    if (ERR_MEMORY == ListSort)
+    {
+	  fprintf(stderr, "\nerror: insufficient memory\n");
+	  fprintf(stderr, "warning: unable to initilize linked list for sorting (memory error)\n");
+	  return FALSE;
+    }
+
+    if (!LLSnodePtr2First(ListEvents))
+    {
+	  fprintf(stderr, "warning: unable to initilize linked list for sorting\n");
+	  return FALSE;
+    }
+
+    do
+    {
+
+	  LLSnodeDataTo(ListEvents, &d);
+	  LLSnodePtr2First(ListSort);
+	  LLSnodeFind(ListSort, CompEvents, &d);
+	  if (0 <= CompareResult)
+		LLSnodeInsertFrom(ListSort, &d);
+	  else
+		LLSnodeAddFrom(ListSort, &d);
+//      LLSnodeDelete(ListEvents);
+
+    }
+    while (LLSnodePtr2Next(ListEvents));
+
+    LLSdelete(ListEvents);
+    ListEvents = ListSort;
+
+    return TRUE;
+
+}					  /* sort_data() */
+
+
+#include <glob.h>
+#include <fnmatch.h>
+
+#ifdef __GNUC__
+#define GLOB_FLAG FNM_CASEFOLD
+#else
+#define GLOB_FLAG 0
+#endif
+
+
+int filename_matches(char *fname)
+{
+    char *library_extensions[] =
+    { "own", "all", "jan", "feb", "mar", "apr", "may", "jun", "jul",
+    "aug", "sep", "oct", "nov", "dec"};
+    int i;
+
+    for (i = 0; i <= 14; i++)
+    {
+	if (fnmatch(library_extensions[i],  fname, GLOB_FLAG))
+	{
+	    return TRUE;
+	}
+    }
+
+    return FALSE;
+
+}
+
+/* search for library files to scan */
+void add_library(char *fname)
+{
+    glob_t globbuf;
+    int i;
+    int rc;
+    
+    
+    rc = glob(fname, GLOB_TILDE, NULL, &globbuf);
+
+/*    
+    printf("glob (%s) returns %i\n", fname, rc);
+    printf("debug: gl_pathc = %i\n", globbuf.gl_pathc);
+*/
+    if (0 == rc)
+    {
+	for (i = 0; i < globbuf.gl_pathc; i++)
+	{
+/*	    printf("debug: globbuf.glpathv[%i] = %s\n", i,  globbuf.gl_pathv[i]);*/
+	    if (filename_matches( globbuf.gl_pathv[i]))
+	    {
+		search_datafile(globbuf.gl_pathv[i]);
+	    }	    
+	}
+    }
+    globfree(&globbuf);
+    
+    
+
+
+}					  /* add_library() */
+
+
+
+int add_entry(char *sinfo1, char *sinfo2, char savebit)
+{
+    DATAENTRY dataentry;
+    char t, sb[2];
+    char smon[4], sday[4], syear[6];
+
+
+
+/*    printf("debug: sinfo2 = '%s'\n", sinfo2);*/
+    /* clear */
+    bzero(&dataentry, SIZEOF_DATAENTRY);
+
+    t = sinfo1[0];
+
+    /* fill */
+    if (opts.showbirthdays && t == 'B')
+	  dataentry.type = T_BIRTHDAY;
+    else if (opts.showevents && t == 'S')
+	  dataentry.type = T_EVENT;
+    else
+	  return FALSE;		  /* bad type */
+
+
+    sinfo1++;
+    strncpy(smon, sinfo1, 2);
+    sinfo1 = sinfo1 + 2;
+    strncpy(sday, sinfo1, 2);
+    sinfo1 = sinfo1 + 2;
+    strncpy(syear, sinfo1, 4);
+    sinfo1 = sinfo1 - 4;
+
+    sb[0] = savebit;
+    sb[1] = NUL;
+
+    if (atoi(sb) && atoi(sb) != greg.wday)
+	  return FALSE;
+
+    if (atoi(smon) != greg.month || atoi(sday) != greg.mday)
+	  return FALSE;
+
+#if defined(__OS2__)
+    if (mopts.debug)
+    {
+	  printf("debug: atoi(smon) = %i\n", atoi(smon));
+	  printf("debug: atoi(syear, raw-premodified) = %i\n", atoi(syear));
+    }
+#endif
+
+    dataentry.year = atoi(syear);
+
+#if defined(__EMX__) && !defined(__RSXNT__)
+    if (dataentry.year > 10000)
+	  dataentry.year = dataentry.year / 10;
+#endif
+
+
+    /* continued */
+    if ('C' == savebit)
+    {
+	  DATAENTRY d2;
+
+
+	  LLSnodePtr2Last(ListEvents);
+	  LLSnodeDataTo(ListEvents, &d2);
+
+	  dataentry.text = MALLOC(strlen(sinfo2) + strlen(d2.text) + 2, char);
+
+	  if (NULL == dataentry.text)
+	  {
+		fprintf(stderr, "error: memory full; unable to allocate %i bytes\n", strlen(sinfo2) + 1);
+		return FALSE;
+	  }
+	  
+/*	  
+	  printf("text1 = `%s`\n", dataentry.text);
+	  printf("text2 = `%s`\n", sinfo2);*/
+	
+
+	  strcpy(dataentry.text, d2.text);
+	  strcat(dataentry.text, " ");	  
+	  strcat(dataentry.text, sinfo2);
+
+	  free(d2.text);
+	  LLSnodeDelete(ListEvents);
+
+	  LLSnodeAppendFrom(ListEvents, &dataentry);
+
+    }
+    else
+    {
+	  /* original */
+
+	  dataentry.text = MALLOC(strlen(sinfo2) + 1, char);
+
+	  if (NULL == dataentry.text)
+	  {
+		fprintf(stderr, "error: memory full; unable to allocate %i bytes\n", strlen(sinfo2) + 1);
+		return FALSE;
+	  }
+
+	  strcpy(dataentry.text, sinfo2);
+
+	  LLSnodeAppendFrom(ListEvents, &dataentry);
+	  events++;
+    }
+
+    return TRUE;
+
+}					  /* add_entry() */
+
+
+void search_datafile(char *fname)
+{
+    FILE *in;
+    char line[MAX_FGETS_READ], *pstr, *pstr2, savebit;
+
+
+    if (mopts.debug)
+    {
+	  printf("debug: searching database %s...\n", fname);
+	  printf("debug2: raw-date(search) %i-%i-%i\n", greg.year, greg.month, greg.mday);
+    }
+
+    in = fopen(fname, "rt");
+
+    if (!in)
+    {
+       fprintf(stderr, "cday: unable to open `%s` for reading\n", fname);
+       return;
+    }
+
+    while (NULL != fgets(line, MAX_FGETS_READ, in))
+    {
+
+	  if (strlen(line) > 12 && '*' != line[0])
+	  {
+
+		/* remove trailing CR/LF*/
+		
+		if (strchr(line,0x0D))
+		{
+		    char *pszline;
+/*		    printf("debug: \"%s\" contains 0x0D\n", line);*/
+		    pszline = strchr(line, 0x0D);
+		    pszline[0] = '\0';
+		}	
+
+		if (strchr(line,0x0A))
+		{
+		    char *pszline;
+/*		    printf("debug: \"%s\" contains 0x0A\n", line);*/
+		    pszline = strchr(line, 0x0A);
+		    pszline[0] = '\0';
+		}	
+
+/*	  
+		if (0x0D == line[strlen(line-2)] || 0x0a == line[strlen(line-2)] )
+		{
+		    line[strlen(line)-2]='\0';
+		    printf("debug: post-mod line1 = \"%s\"\n", line);
+		    printf("line strlen -2, -1, 0= '%c' '%c' '%c'\n", line[strlen(line)-2],line[strlen(line)-1],line[strlen(line)]);	
+		}
+*/
+
+/*		
+		if (0x0D == line[strlen(line-1)] || 0x0a == line[strlen(line-1)])
+		{
+		    line[strlen(line)-1]='\0';
+		    printf("debug: post-mod line2 = %s\n", line);
+		}
+
+*/		
+		/*printf("debug: line = %s\n", line);*/
+		pstr = line;
+		/* 01234567890 */
+		/* B03011904 Glenn Miller */
+		savebit = pstr[9];
+		pstr[9] = NUL;
+		pstr2 = &pstr[10];
+
+		switch (pstr[0])
+		{
+		    case 'B':
+		    case 'S':
+
+//              printf("debug: '%c', '%s'\n", savebit, pstr2);
+			  add_entry(pstr, pstr2, savebit);
+			  break;
+
+		}
+	  }
+    }
+    fclose(in);
+
+}					  /* search_datafile() */
+
+
+/* probably very inefficent, but it does work */
+void show_entry(char *string, int indent)
+{
+    char *line, *end_line;
+    size_t spaces;
+    int last = 0, first = 0;
+    size_t len;
+
+
+    word_wrap(string, PAGE_WIDTH - indent);
+    line = string;
+
+    while (!last)
+    {
+	  end_line = strchr(line, '\n');
+
+	  if (NULL == end_line)
+	  {
+		last = 1;
+		end_line = strchr(line, '\0');
+	  }
+
+	  len = end_line - line;
+
+	  if (0 != first)
+	  {
+		printf("\n");
+		if (indent)
+		    printf("%*c", indent, ' ');
+	  }
+	  else
+		first++;
+
+	  printf("%*.*s", len, len, line);
+
+	  line = end_line + 1;
+    }
+}					  /* show_entry() */
+
+
+void
+  show_data(TYPE showtype)
+{
+    int first = 0;
+    DATAENTRY dataentry;
+
+
+    if (!LLSnodePtr2First(ListEvents))
+	  return;
+
+    do
+    {
+
+	  LLSnodeDataTo(ListEvents, &dataentry);
+
+	  if (dataentry.type == showtype)
+	  {
+		if (0 == first)
+		{
+		    switch (showtype)
+		    {
+			  case T_EVENT:
+
+				printf("\nOn this day...\n");
+				break;
+
+			  case T_BIRTHDAY:
+
+				printf("\nHappy Birthday to...\n");
+				break;
+
+			  case T_REMINDER:
+
+				printf("\nDon't forget...\n");
+				break;
+
+		    }
+
+		    ++first;
+
+		}
+
+		if (0 != dataentry.year)
+		    printf("In %4i ", dataentry.year);
+
+		show_entry(dataentry.text, dataentry.year == 0 ? 2 : 8);
+		printf("\n");
+	  }
+    }
+    while (LLSnodePtr2Next(ListEvents));
+
+}					  /* show_data() */
+
+

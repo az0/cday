@@ -1,0 +1,6 @@
+if [ not -a bash ]
+then
+    echo I exist
+else
+    echo I do not exist
+fi
