@@ -1,13 +1,14 @@
 <?php
 
-/*
-// READ ME
-// DO NOT run this from your web server.
-// Run this once to import text libraries to MySQL/PostgreSQL for 
-// faster operation.
+$wipe_mode = FALSE; // delete data before inserting
 
-// WARNING
-// DELETES all data from cday's table in MySQL/PostgreSQL.
+/*
+**
+** READ ME
+** DO NOT run this from your web server.
+** Run this once to import text libraries to MySQL/PostgreSQL for 
+** faster operation.
+**
 */
 
 if (!empty($_SERVER['GATEWAY_INTERFACE']))
@@ -48,8 +49,17 @@ $time_begin = time();
 $mydbfile->look(0,0);
 echo "Search took ".(time() - $time_begin)." seconds.\n";
 
-$mydbsql->wipe();
 
+
+if ($wipe_mode)
+{
+    $time_begin = time();
+    $mydbsql->wipe();
+    echo "Wipe took ".(time() - $time_begin)." seconds.\n";
+    
+}    
+
+$time_begin = time();
 $results = $mydbfile->get_matches();
 
 foreach ($results as $result)
@@ -68,7 +78,7 @@ foreach ($results as $result)
 	echo ("Error adding: ".$mydbsql->get_error()."\n");
     }
 }
-echo "Whole process took ".(time() - $time_begin)." seconds.\n";
+echo "Insert took ".(time() - $time_begin)." seconds.\n";
 
 
 ?>

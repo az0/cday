@@ -1,6 +1,27 @@
 <?php 
 
-$test = TRUE;
+/* 
+ * CDAY Almanac
+ * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
+ * http://cday.sourceforge.net
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ *
+ */
+
+$test_pgsql = FALSE;
 
 require_once('db.php');
 
@@ -227,9 +248,9 @@ class DbPostgreSql extends Db
 
 }
 
-if ($test)
+if ($test_pgsql)
 {
-    $mydb = new DbPostgreSql('localhost', 'root', 'secret', 'cday');
+    $mydb = new DbPostgreSql($cfg['pgsql_connection']);    
     
     if (FALSE != $mydb->get_error())
     {
@@ -238,12 +259,9 @@ if ($test)
     else
     {
 	$mydb->look();
-    
 	$items = $mydb->get_matches();
-	
 	print_r($items);
     }
-
 }
 
 ?>
