@@ -32,7 +32,4 @@ OPTS opts =
 MOPTS mopts;
 
 GREG greg;
-int ListEvents;
-int events;
-int CompareResult;
 

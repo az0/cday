@@ -43,6 +43,7 @@ misc/libmisc.a :
 libcday.a : $(OBJ)
 #	if exist libmisc.a del libcday.a
 	$(AR) rc libcday.a $(OBJ) 
+	ranlib libcday.a
 
 cday : libcday.a cal/libcal.a misc/libmisc.a
 	$(CC) $(INC) cday.c libcday.a cal/libcal.a misc/libmisc.a
@@ -51,4 +52,6 @@ cday : libcday.a cal/libcal.a misc/libmisc.a
 clean :
 	rm *.o
 	rm *.a
+	cd cal; make clean; cd ..
+	cd misc; make clean; cd..
 

@@ -334,7 +334,7 @@ show_banner (int force)
 
 }
 void
-show_usage (void)
+show_usage (int err)
 {
   show_banner (TRUE);
 
@@ -353,6 +353,8 @@ show_usage (void)
   printf ("http://ChristianAnswers.Net/jesus/\n");
   printf ("\n");
   printf ("For further information, see the enclosed documentation.\n");
+  if (err)
+    exit (EXIT_FAILURE);
   exit (EXIT_SUCCESS);
 }
 
@@ -363,8 +365,8 @@ show_version ()
   show_banner (TRUE);
   printf ("Portions public domain and copyright other authors.\n");
 
-//                        printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime revision %X).\n", _emx_rev);
-  //                          printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime version %X.%02X).\n", (_emx_rev >> 16) >> 8, (_emx_rev & 0xFFFF) & 0xFF);
+/*                        printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime revision %X).\n", _emx_rev); */
+/*                          printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime version %X.%02X).\n", (_emx_rev >> 16) >> 8, (_emx_rev & 0xFFFF) & 0xFF); */
   printf ("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME
 	  ".\n");
 
@@ -498,10 +500,10 @@ main (int argc, char *argv[])
 		  switch (toupper (opt[3]))
 
 		    {
-		    case 'E':
+		    case 'E':	/* cje */
 		      opts.showjewish = (opt[0] == '+');
 		      break;
-		    case 'D':
+		    case 'D':	/* cjd */
 		      opts.showjdn = (opt[0] == '+');
 		      break;
 		    case 'U':
@@ -517,16 +519,16 @@ main (int argc, char *argv[])
 		  switch (toupper (opt[3]))
 
 		    {
-		    case 'A':
+		    case 'A':	/* cma */
 		      opts.showmaya = (opt[0] == '+');
 		      break;
-		    case 'O':
+		    case 'O':	/* cmo */
 		      opts.showmoon = (opt[0] == '+');
 		      break;
 		    default:
 		      fprintf (stderr, "bad switch: %s\n", opt);
 		    }
-		case 'S':
+		case 'S':	/* cs */
 		  opts.showshire = (opt[0] == '+');
 		  break;
 		default:
@@ -540,13 +542,17 @@ main (int argc, char *argv[])
 	    case 'D':
 	      mopts.debug = (opt[0] == '+');
 	      break;
+	    case 'H':
+
+	      show_usage (FALSE);
+
 	    case 'L':
 
 #if defined(INC_DATABASE)
 	      /* 0123456 */
 	      /* -lib=dirname */
 	      opt[4] = NUL;
-	      if (0 == stricmp (&opt[1], "lib"))
+	      if (0 == strcasecmp (&opt[1], "lib"))
 
 		{
 		  library_file_add (&opt[5]);
@@ -615,8 +621,7 @@ main (int argc, char *argv[])
 	      break;
 	    default:
 
-//           printf("debug: argv[%i] = %s\n", i, argv[i]);
-	      show_usage ();
+	      show_usage (TRUE);
 	    }			/* switch */
 	}			/* if... */
 
@@ -631,7 +636,7 @@ main (int argc, char *argv[])
 	    {
 	      if (!resource_exists (opt))
 		{
-		  show_usage ();
+		  show_usage (TRUE);
 		}
 	    }
 	}

@@ -1,19 +1,35 @@
 /*
- * Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
- * http://cday.sourceforge.net
- * 
+ *  CDAY Calendar-Almanac
+ *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
+ *  http://cday.sourceforge.net
  *
+ *     SHIRE.C - Shire (Tolkein) calendar
+ *
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ *
+ */
+
+/*
  *
  * ACKNOWLEDGEMENTS
  * Translated from Tom Braun's Shire Perl module (Shire.pm).
  */
 
-/**
- * \file shire.c
- * Tolkein Shire calendar code
- * Calculates the date in the Tolkein Shire calendar. 
- */
 
+/* Uncomment here to test */
 /* #define TEST_SHIRE */
 
 #include "shire.h"
@@ -45,7 +61,8 @@ char *shire_holidays[]=
 
 char *shire_holidays[] =
   { " ", "2 Yule", "1 Lithe", "Midyear's day", "Overlithe", "2 Lithe",
-"1 Yule" };
+  "1 Yule"
+};
 
 /*
  * greg_daynum is day of year (0 to 355)
@@ -62,7 +79,7 @@ shire_date (int greg_year, int greg_month, int greg_day, int greg_daynum)
   my_shire_tm = &shire_tm1;	/* fix me: this seems sloppy */
 
   my_shire_tm->sh_yday = greg_daynum;
-  year = greg_year - 1900;
+  year = greg_year - 1900;
   my_shire_tm->sh_year = year + SHIRE_YEAR;
   /* printf("sh_year = %i\n", my_shire_tm->sh_year); */
   my_shire_tm->sh_holiday = 0;

@@ -10,7 +10,7 @@
 
 CC = gcc
 
-SRC = cal.c french.c gregor.c jewish.c julian.c  maya.c shire.c
+SRC = cal.c french.c gregor.c jewish.c julian.c maya.c shire.c stardate.c
 
 O=.o
 
@@ -36,16 +36,23 @@ jewish$(O) : jewish.c makefile
 
 maya$(O) : maya.c maya.h makefile
 	$(CC) $(CFLAGS) -c maya.c
-	
+
+stardate$(O) : stardate.c stardate.h makefile
+	$(CC) $(CFLAGS) -c stardate.c
+
+
+
+
 libcal.a : $(OBJ) 
 #	if exist libcal.a del libcal.a
 #	rm libcal.a
 	$(AR) rc libcal.a $(OBJ) 
+	ranlib libcal.a
 
 
 clean :
-	$(RM) *.a
-	$(RM) *.o
+	$(RM) -f *.a
+	$(RM) -f *.o
 #	if exist *.o del *.o
 #	if exist *.o del *.obj
 

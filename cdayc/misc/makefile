@@ -28,8 +28,9 @@ all : libmisc.a
 libmisc.a : $(OBJ)
 #if exist libmisc.a del libmisc.a
 	$(AR) rc libmisc.a $(OBJ) 
+	ranlib libmisc.a
 
 clean :
 	$(RM) *.o
-	
+	$(RM) *.a
 

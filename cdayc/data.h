@@ -5,9 +5,6 @@
 extern GREG greg;
 extern OPTS opts;
 extern MOPTS mopts;
-extern int ListEvents;
-extern int events;
-extern int CompareResult;
 
 /* declacred in JEWISH.C */ 
 extern char *JewishMonthName[14];

@@ -9,6 +9,10 @@
 #include "lls.h"
 #include "w_wrap.h"
 
+extern int ListEvents;
+extern int events;
+extern int CompareResult;
+
 
 void library_file_add (char *fname);
 void library_file_read (char *fname);

@@ -33,6 +33,12 @@
   
 #include <sys/stat.h>
 
+
+int ListEvents;
+int events;
+int CompareResult;
+
+
 #define _GNU_SOURCE
 #include "library.h"
   int
@@ -147,7 +153,7 @@ library_sort (void)
 
 #include <glob.h>
 #include <fnmatch.h>
-#ifdef __GNUC__
+#ifdef FNM_CASEFOLD
 #define GLOB_FLAG FNM_CASEFOLD
 #else
 #define GLOB_FLAG 0
