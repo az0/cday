@@ -413,7 +413,7 @@ show_banner (int force)
 {
   static int banner_sent;
 
-  if (!banner_sent)
+  if (!banner_sent || force)
     {
       printf (PROG_NAME " version " PROG_VER " -- " PROG_DATE "\n");
       printf ("Copyright (C) 2003 by Andrew Ziem.  All Rights Reserved.\n");
@@ -442,15 +442,16 @@ show_usage (int err)
   printf ("\n");
   printf ("DATE format is DD[-MM[-YYYY].\n");
   printf ("\n");
-  printf ("X specifies a calendar or type of event.\n");
+  printf
+    ("X specifies a comma-separated list of calendars or types of events:\n");
   printf (" calendars all calendars\n");
   printf (" french    French Revolutionary calendar\n");
   printf (" gregorian Gregorian calendar\n");
   printf (" gue       Great Underground Empire (Zork) calendar\n");
+  printf (" hebrew    Hebrew calendar\n");
   printf (" julian    Julian calendar\n");
-  printf (" jewish    Jewish calendar\n");
   printf (" jdn       Julian day numbers\n");
-  printf (" maya      Maya calendar\n");
+  printf (" mayan     Mayan calendar\n");
   printf (" moon      moon phase\n");
   printf (" shire     Shire (LOTR) calendar\n");
   printf (" events    all events\n");
@@ -642,72 +643,75 @@ main (int argc, char *argv[])
 	case 'h':
 	  {
 	    bit b;
+	    char *s;
 
 	    b = ('s' == c);
 
-	    // to do: allow for comma-separated values for shorter commands
+	    for (s = strtok (optarg, ","); s; s = strtok (NULL, ","))
+	      {
 
-	    if (0 == strcmp (optarg, "calendars"))
-	      {
-		opts.showfrench = opts.showgregorian = opts.showmaya =
-		  opts.showgue = opts.showjewish = opts.showjulian =
-		  opts.showjdn = opts.showshire = opts.showmoon = b;
+		if (0 == strcmp (s, "calendars"))
+		  {
+		    opts.showfrench = opts.showgregorian = opts.showmaya =
+		      opts.showgue = opts.showjewish = opts.showjulian =
+		      opts.showjdn = opts.showshire = opts.showmoon = b;
+		  }
+		else if (0 == strcmp (s, "french"))
+		  {
+		    opts.showfrench = b;
+		  }
+		else if (0 == strcmp (s, "gregorian"))
+		  {
+		    opts.showgregorian = b;
+		  }
+		else if (0 == strcmp (s, "gue"))
+		  {
+		    opts.showgue = b;
+		  }
+		else if (0 == strcmp (s, "julian"))
+		  {
+		    opts.showjulian = b;
+		  }
+		else if (0 == strcmp (s, "hebrew"))
+		  {
+		    opts.showjewish = b;
+		  }
+		else if (0 == strcmp (s, "jdn"))
+		  {
+		    opts.showjdn = b;
+		  }
+		else if (0 == strcmp (s, "mayan"))
+		  {
+		    opts.showmaya = b;
+		  }
+		else if (0 == strcmp (s, "moon"))
+		  {
+		    opts.showmoon = b;
+		  }
+		else if (0 == strcmp (s, "shire"))
+		  {
+		    opts.showshire = b;
+		  }
+		else if (0 == strcmp (s, "events"))
+		  {
+		    opts.showevents = opts.showbirthdays =
+		      opts.showreminders = b;
+		  }
+		else if (0 == strcmp (s, "birthday"))
+		  {
+		    opts.showbirthdays = b;
+		  }
+		else if (0 == strcmp (s, "general"))
+		  {
+		    opts.showevents = b;
+		  }
+		else
+		  {
+		    fprintf (stderr, "cday: unknown calendar or event: %s\n",
+			     s);
+		    exit (EXIT_FAILURE);
+		  }
 	      }
-	    else if (0 == strcmp (optarg, "french"))
-	      {
-		opts.showfrench = b;
-	      }
-	    else if (0 == strcmp (optarg, "gregorian"))
-	      {
-		opts.showgregorian = b;
-	      }
-	    else if (0 == strcmp (optarg, "gue"))
-	      {
-		opts.showgue = b;
-	      }
-	    else if (0 == strcmp (optarg, "julian"))
-	      {
-		opts.showjulian = b;
-	      }
-	    else if (0 == strcmp (optarg, "jewish"))
-	      {
-		opts.showjewish = b;
-	      }
-	    else if (0 == strcmp (optarg, "jdn"))
-	      {
-		opts.showjdn = b;
-	      }
-	    else if (0 == strcmp (optarg, "maya"))
-	      {
-		opts.showmaya = b;
-	      }
-	    else if (0 == strcmp (optarg, "moon"))
-	      {
-		opts.showmoon = b;
-	      }
-	    else if (0 == strcmp (optarg, "shire"))
-	      {
-		opts.showshire = b;
-	      }
-	    else if (0 == strcmp (optarg, "events"))
-	      {
-		opts.showevents = b;
-	      }
-	    else if (0 == strcmp (optarg, "birthday"))
-	      {
-		opts.showbirthdays = b;
-	      }
-	    else if (0 == strcmp (optarg, "general"))
-	      {
-		opts.showevents = b;
-	      }
-	    else
-	      {
-		fprintf (stderr, "cday: unknown calendar or event: %s\n",
-			 optarg);
-		exit (EXIT_FAILURE);
-	      }
-
 
 	  }
 	  break;

@@ -70,9 +70,7 @@ file_exists (char *fname)
 
   /* return if file is not a standard file */
 
-  /* should symbolic links be ignored? */
-
-  return (S_ISREG (stat_buf.st_mode));
+  return (S_ISREG (stat_buf.st_mode) || S_ISLNK (stat_buf.st_mode));
 
 #endif
 }
@@ -295,10 +293,17 @@ library_entry_add (char e_type, char *pszDate, char *pszMessage, char savebit)
   sb[0] = savebit;
   sb[1] = '\0';
 
+  /* If sb specifies a day of week, compare to current day of week. */
   if (atoi (sb) && atoi (sb) != greg.wday)
-    return FALSE;
+    {
+      return FALSE;
+    }
+
+  /* Compare library month and day to current month/day */
   if (atoi (smon) != greg.month || atoi (sday) != greg.mday)
-    return FALSE;
+    {
+      return FALSE;
+    }
 
   e.year = atoi (syear);
 
@@ -320,7 +325,7 @@ library_entry_add (char e_type, char *pszDate, char *pszMessage, char savebit)
 
 	{
 	  fprintf (stderr,
-		   "error: memory full; unable to allocate %i bytes\n",
+		   "cday: memory full; unable to allocate %i bytes\n",
 		   (int) strlen (pszMessage) + 1);
 	  return FALSE;
 	}
@@ -361,7 +366,7 @@ library_file_read (char *fname)
   if (mopts.debug)
 
     {
-      printf ("debug: searching database `%s`...\n", fname);
+      printf ("debug: searching database `%s'...\n", fname);
       printf ("debug: raw-date(search) %i-%i-%i\n", greg.year, greg.month,
 	      greg.mday);
     }
