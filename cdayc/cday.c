@@ -36,6 +36,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <sys/stat.h>
+#include <getopt.h>
 
 #define INC_DATABASE
 #define INC_CALENDAR
@@ -107,6 +109,41 @@ get_terminal_width (void)
   return 80;
 }
 
+
+/* Did the program run today?  For --once-daily */
+int
+get_ran_today ()
+{
+  struct stat statbuf;
+  struct tm *ptm;
+  time_t t_midnight;
+  int rc;
+
+  /* find time for last run */
+
+  rc = stat ("~/.cday", &statbuf);
+
+  if (-1 == rc)
+    {
+      fprintf (stderr, "cday: unable to stat ~/.cday");
+      return FALSE;
+    }
+
+  /* find time for midnight */
+
+  ptm = localtime (time (NULL));
+
+  printf ("debug: tm_hour = %i\n", ptm->tm_hour);
+
+  ptm->tm_hour = ptm->tm_min = ptm->tm_sec = 0;
+
+  t_midnight = mktime (ptm);
+
+  /* which is greater? */
+
+  return (statbuf.st_mtime > t_midnight);
+
+}
 
 void
 show_calendar (char *pszLongLabel, char *pszShortLabel, char *pszDescription)
@@ -362,6 +399,8 @@ show_banner (int force)
     {
       printf (PROG_NAME " version " PROG_VER " -- " PROG_DATE "\n");
       printf ("Copyright (C) 2003 by Andrew Ziem.  All Rights Reserved.\n");
+      printf
+	("This program comes with NO WARRANTY.  Redistribute freely under GPL.\n");
     }
 
 }
@@ -370,16 +409,35 @@ show_usage (int err)
 {
   show_banner (TRUE);
 
+  printf ("Usage: cday [OPTION]... [FILE...]");
+  printf ("Display dates in several calendars and list historical events.");
   printf ("\n");
-  printf ("usage: cday [arguments] [library files]\n");
+  printf ("FILE is a library of events.  See documentation for format.\n");
   printf ("\n");
-  printf ("Arguments:\n");
-  printf ("(+/-)c(x)       Add/remove calendar x\n");
-  printf ("-fdd[mm[yyyy]]  Force date in format ddmmyyyy\n");
-  printf ("-h              Print this usage information\n");
-  printf ("-l(+/-)         Enable/disable library support\n");
-/*  printf ("-lib=x          Scan library directory\n"); */
-  printf ("-v              Print version information\n");
+  printf (" -d, --date=DATE     use DATE instead of today\n");
+  printf (" -s, --show=X        show calendar or type of event X\n");
+  printf (" --html              print HTML codes\n");    
+  printf (" -h, --hide=X        hide calendar or type of event X\n");
+  printf (" -o, --once_daily    run once daily\n");
+  printf (" -v, --version       display version information\n");
+  printf ("\n");
+  printf ("DATE format is DD[-MM[-YYYY].\n");
+  printf ("\n");
+  printf ("X specifies a calendar or type of event.");
+  printf (" calendars all calendars\n");
+  printf (" french    French Revolutionary calendar\n");
+  printf (" gregorian Gregorian calendar\n");
+  printf (" gue       Great Underground Empire (Zork) calendar\n");
+  printf (" julian    Julian calendar\n");
+  printf (" jewish    Jewish calendar\n");
+  printf (" jdn       Julian day numbers\n");
+  printf (" maya      Maya calendar\n");
+  printf (" moon      moon phase\n");
+  printf (" shire     Shire (LOTR) calendar\n");
+  printf (" events    all events\n");
+  printf (" reminder  reminder events\n");
+  printf (" birthday  birthday events\n");
+  printf (" general   general events\n");
   printf ("\n");
   printf ("Who is Jesus Christ?\n");
   printf ("   http://ChristianAnswers.Net/jesus/\n");
@@ -436,14 +494,23 @@ show_version ()
   exit (EXIT_SUCCESS);
 }
 
+
+enum
+{
+  DEBUG_OPTION = CHAR_MAX + 1,
+  HTML_OPTION
+};
+
+
 int
 main (int argc, char *argv[])
 {
   time_t t;
   struct tm *my_tm;
-  int i;
+  int c;
+ 
 
-
+  /* Give variables default values. */
   opts.showfrench = opts.showgregorian = opts.showmaya =
     opts.showgue = opts.showjewish = opts.showjulian =
     opts.showjdn = opts.showshire = opts.showmoon = TRUE;
@@ -452,6 +519,8 @@ main (int argc, char *argv[])
 
   mopts.debug = mopts.quiet = mopts.is_cgi = FALSE;
   mopts.display_mode = DISPLAY_TEXT;
+
+  /* Is CGI detected? */
 
   if (NULL != getenv ("GATEWAY_INTERFACE"))
     {
@@ -462,6 +531,7 @@ main (int argc, char *argv[])
 	}
     }
 
+  /* If CGI enviroment, print headers. */
   if (mopts.is_cgi)
     {
 #ifdef THIS_NOT_TRUE
@@ -473,25 +543,7 @@ main (int argc, char *argv[])
       printf ("\n");
     }
 
-  if (DISPLAY_HTML == mopts.display_mode)
-    {
-      printf ("<HTML>\n");
-      printf ("<BODY>\n");
-    }
-
-#if defined(INC_DATABASE)
-  /* initilize clean-up */
-  atexit (exitfunc);
-
-  /* initilize linked list */
-  LLSsystemInit (3);
-  ListEvents = LLScreate (sizeof (EVENT));
-  ListLibraries = LLScreate (sizeof (LIBRARY));
-  if (ERR_MEMORY == ListEvents)
-    criterr ("unable to initilize primary linked list (memory error)\n");
-#endif /* INC_DATABASE */
-
-  /* set current time */
+  /* Set current time. */
   tzset ();
   t = time (NULL);
   my_tm = localtime (&t);
@@ -499,190 +551,6 @@ main (int argc, char *argv[])
   greg.month = my_tm->tm_mon + 1;	/* month of year (1..12) */
   greg.mday = my_tm->tm_mday;	/* day of month (1..31) */
 
-  /* initilize command line */
-  for (i = 1; i < argc; i++)
-
-    {
-      char opt[100], ss[10];
-
-      /* printf("debug: command line: %s\n",argv[i]); */
-      strncpy (opt, argv[i], 99);
-      if (opt[0] == '-' || opt[0] == '+')
-
-	{
-	  switch (toupper (opt[1]))
-
-	    {
-	    case 'C':
-
-	      /* calendars */
-	      switch (toupper (opt[2]))
-
-		{
-		case 'F':
-		  opts.showfrench = (opt[0] == '+');
-		  break;
-		case 'G':
-		  switch (toupper (opt[3]))
-
-		    {
-		    case 'R':
-		      opts.showgregorian = (opt[0] == '+');
-		      break;
-		    case 'U':
-		      opts.showgue = (opt[0] == '+');
-		      break;
-		    default:
-		      fprintf (stderr, "bad switch: %s\n", opt);
-		      break;
-		    }
-		case 'J':
-		  switch (toupper (opt[3]))
-
-		    {
-		    case 'E':	/* cje */
-		      opts.showjewish = (opt[0] == '+');
-		      break;
-		    case 'D':	/* cjd */
-		      opts.showjdn = (opt[0] == '+');
-		      break;
-		    case 'U':
-		      opts.showjulian = (opt[0] == '+');
-		      break;
-
-
-		    default:
-		      fprintf (stderr, "bad switch: %s\n", opt);
-		      break;
-		    }
-		case 'M':
-		  switch (toupper (opt[3]))
-
-		    {
-		    case 'A':	/* cma */
-		      opts.showmaya = (opt[0] == '+');
-		      break;
-		    case 'O':	/* cmo */
-		      opts.showmoon = (opt[0] == '+');
-		      break;
-		    default:
-		      fprintf (stderr, "bad switch: %s\n", opt);
-		    }
-		case 'S':	/* cs */
-		  opts.showshire = (opt[0] == '+');
-		  break;
-		default:
-		  opts.showfrench = opts.showgregorian = opts.showmaya =
-		    opts.showgue = opts.showjewish = opts.showjulian =
-		    opts.showjdn = opts.showshire = opts.showmoon =
-		    (opt[0] == '+');
-		  break;
-		}		/* 'C' (calendars */
-	      break;
-	    case 'D':
-	      mopts.debug = (opt[0] == '+');
-	      break;
-	    case 'H':
-
-	      show_usage (FALSE);
-
-	    case 'L':
-
-#if defined(INC_DATABASE)
-	      /* 0123456 */
-	      /* -lib=dirname */
-	      opt[4] = NUL;
-	      if (0 == strcasecmp (&opt[1], "lib"))
-
-		{
-		  library_file_add (&opt[5]);
-		}
-
-	      else
-		switch (toupper (opt[2]))
-
-		  {
-		  case 'E':
-		    opts.showevents = (opt[0] == '+');
-		    break;
-		  case 'B':
-		    opts.showbirthdays = (opt[0] == '+');
-		    break;
-		  case 'R':
-		    opts.showreminders = (opt[0] == '+');
-		    break;
-		  default:
-		    opts.showevents = opts.showbirthdays =
-		      opts.showreminders = (opt[0] == '+');
-		  }
-
-#else /*  */
-	      printf ("Sorry, library functions not linked.\n");
-
-#endif /*  */
-	      break;
-	    case 'F':
-	      if (mopts.debug)
-
-		{
-		  printf ("debug: raw date (pre-modified): %i-%i-%i\n",
-			  greg.year, greg.month, greg.mday);
-		  printf ("debug: f.opt = `%s`\n", opt);
-		}
-	      strncpy (ss, opt + 2, 2);
-	      ss[2] = NUL;
-	      greg.mday = atoi (ss);
-	      if (strlen (opt + 2) >= 4)
-
-		{
-		  strncpy (ss, opt + 4, 2);
-		  ss[2] = NUL;
-		  greg.month = atoi (strncpy (ss, opt + 4, 2));
-		}
-	      if (strlen (opt + 2) >= 7)
-		{
-		  strncpy (ss, opt + 6, 7);
-		  ss[7] = NUL;
-		  greg.year = atoi (ss);
-		}
-	      if (mopts.debug)
-
-		{
-		  printf ("debug: raw date (post-modified): %i-%i-%i\n",
-			  greg.year, greg.month, greg.mday);
-		}
-	      break;
-	    case 'V':
-	      show_version ();
-	      break;
-	    case 'S':
-	      opts.sort = (opt[0] == '+');
-	      break;
-	    default:
-	      show_usage (TRUE);
-	    }			/* switch */
-	}			/* if... */
-
-      else
-
-	{
-#if defined(INC_DATABASE)
-	  if (file_exists (opt))
-	    {
-	      library_file_add (opt);
-	    }
-	  else
-	    {
-	      if (!resource_exists (opt))
-		{
-#endif
-		  show_usage (TRUE);
-#if defined(INC_DATABASE)
-		}
-	    }
-#endif
-	}
-    }				/* for */
   if (!gregorian_check_date (greg.year, greg.month, greg.mday))
     criterr ("\ninvalid date:\n day=%d\n month=%d\n year=%d", greg.mday,
 	     greg.month, greg.year);
@@ -696,9 +564,102 @@ main (int argc, char *argv[])
   greg.wday = dow (greg.year, greg.month, greg.mday);
   greg.jdn = ymd_to_jdnl (greg.year, greg.month, greg.mday, 0);
 
+
+  while (1)
+    {
+
+      static struct option long_options[] = {
+	{"debug", no_argument, NULL, DEBUG_OPTION},
+	{"html", no_argument, NULL, HTML_OPTION},
+	{"once-daily", no_argument, NULL, 'o'},
+	{"show", required_argument, NULL, 's'},
+	{"hide", required_argument, NULL, 'h'},
+	{"date", required_argument, NULL, 'd'},
+	{0, 0, 0, 0}
+      };
+
+      int option_index = 0;
+
+      c = getopt_long (argc, argv, "s:h:d:o", long_options, &option_index);
+
+      if (-1 == c)
+	/* No more options */
+	break;
+
+      switch (c)
+	{
+	case 'd':
+	 {
+	    int y, m, d;
+	    int rc;
+
+	    rc = sscanf(optarg, "%02i-%02i-%04i", &d, &m, &y);
+	    printf("date rc = %i\n",rc);
+	    switch (rc)
+	    {
+		case 3:
+		    greg.year = y;
+		case 2:
+		    if (0 < m && m < 13)
+			greg.month = m;
+		    else
+			fprintf(stderr, "cday: invalid month %i\n", m);
+		case 1:
+		    if (0 < d && m < 32)
+			greg.mday = d;
+		    else
+			fprintf(stderr, "cday: invalid day %i\n", d);		    
+		    break;
+		case 0:
+		    fprintf(stderr, "cday: bad argument for DATE %s\n", optarg);
+		    break;
+	    }		    
+	 }
+	  break;
+	case 'o':
+	  mopts.once_daily = TRUE;
+	  break;
+	case 's':
+	  printf ("show `%s`\n", optarg);
+	  break;
+	case 'h':
+	  printf ("hide `%s`\n", optarg);
+	  break;
+	case DEBUG_OPTION:
+	  mopts.debug = TRUE;
+	  break;
+	case HTML_OPTION:
+	  mopts.display_mode = DISPLAY_HTML;
+	  break;
+
+	default:
+	  fprintf (stderr, "unknown command line parameter %c %s\n", optopt, optarg);
+	}			/* switch */
+
+    }				/* while */
+    
+
+  if (DISPLAY_HTML == mopts.display_mode)
+    {
+      printf ("<HTML>\n");
+      printf ("<BODY>\n");
+    }
+
+#if defined(INC_DATABASE)
+  /* Initilize clean-up to be executed at program close. */
+  atexit (exitfunc);
+
+  /* Initilize linked list to hold data. */
+  LLSsystemInit (3);
+  ListEvents = LLScreate (sizeof (EVENT));
+  ListLibraries = LLScreate (sizeof (LIBRARY));
+  if (ERR_MEMORY == ListEvents)
+    criterr ("unable to initilize primary linked list (memory error)\n");
+#endif /* INC_DATABASE */
+
+
 #if defined(INC_CALENDAR)
   show_calendars ();
-
 #endif /* show calendars */
 
 

@@ -35,24 +35,26 @@ typedef long JDN;
 typedef struct			/* command line options */
 {
   bit sort:1;
-  bit showmoon:1;		/* cmp */
-  bit showfrench:1;		/* cf */
-  bit showgue:1;		/* ce */
-  bit showgregorian:1;		/* cg */
-  bit showjewish:1;		/* cje */
-  bit showjulian:1;		/* cju */
-  bit showjdn:1;		/* cjd */
-  bit showmaya:1;		/* cma */
-  bit showshire:1;		/* cs */
-  bit showevents:1;		/* le */
-  bit showbirthdays:1;		/* lb */
-  bit showreminders:1;		/* lr */
+  bit showmoon:1;
+  bit showfrench:1;
+  bit showgue:1;
+  bit showgregorian:1;
+  bit showjewish:1;
+  bit showjulian:1;
+  bit showjdn:1;
+  bit showmaya:1;
+  bit showshire:1;
+  bit showevents:1;
+  bit showbirthdays:1;
+  bit showreminders:1;
 }
 OPTS;
 
-#define DISPLAY_TEXT 0
-#define DISPLAY_HTML 1
-#define DISPLAY_XML 2
+enum {
+ DISPLAY_TEXT,
+ DISPLAY_HTML,
+ DISPLAY_XML 
+};
 
 typedef struct
 {
@@ -60,6 +62,7 @@ typedef struct
   int quiet;
   int is_cgi;
   int display_mode;
+  int once_daily;
 }
 MOPTS;
 
