@@ -15,6 +15,8 @@
  *
  */  
   
+#include <sys/stat.h>
+
 #define _GNU_SOURCE
 #include "library.h"
   int
@@ -272,6 +274,9 @@ search_datafile (char *fname)
 {
   FILE * in;
   char line[MAX_FGETS_READ], *pstr, *pstr2, savebit;
+  struct stat stat_buf;
+  int rc;
+
   if (mopts.debug)
     
     {
@@ -279,6 +284,28 @@ search_datafile (char *fname)
       printf ("debug: raw-date(search) %i-%i-%i\n", greg.year, greg.month,
 	       greg.mday);
     }
+  rc = stat(fname, &stat_buf);
+  
+  /* return if file is not a standard file */
+
+  /* should symbolic links be ignored? */
+  
+  if (!S_ISREG(stat_buf.st_mode))
+  {
+	return;
+  }
+
+  if (-1 == rc)
+  {
+      if (mopts.debug)
+      {
+	 fprintf (stderr, "cday: unable to stat() `%s` for reading\n", fname);
+         return;
+      }
+  } 
+
+  /* open file */
+
   in = fopen (fname, "rt");
   if (!in)
     
@@ -286,6 +313,9 @@ search_datafile (char *fname)
       fprintf (stderr, "cday: unable to open `%s` for reading\n", fname);
       return;
     }
+    
+  /* read file */
+    
   while (NULL != fgets (line, MAX_FGETS_READ, in))
     
     {
