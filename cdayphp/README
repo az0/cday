@@ -54,6 +54,12 @@ INSTALLATION
       (example)
       http://localhost/cday.php
       
+   Remove unnecessary files.
+   
+      - If you are not using PostgreSQL, delete db_pgsql.php.
+      - If you are not using MySQL, delete db_mysql.php.
+      - If you are done importing data libraries, delete import_file.php.
+      
       
 CUSTOMIZATION / INTEGRATION (optional)
 
