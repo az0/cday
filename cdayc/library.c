@@ -240,7 +240,8 @@ library_file_add (char *fname)
   glob_t globbuf;
   int i;
   int rc;
-
+  
+  
 #ifdef GLOB_TILDE
   rc = glob (fname, GLOB_TILDE, NULL, &globbuf);
 #else
@@ -258,7 +259,7 @@ library_file_add (char *fname)
     {
       for (i = 0; i < globbuf.gl_pathc; i++)
 	{
-/*	    printf("debug: globbuf.glpathv[%i] = %s\n", i,  globbuf.gl_pathv[i]);*/
+/*	    printf("debug: globbuf.glpathv[%i] = %s\n", i,  globbuf.gl_pathv[i]); */
 	  if (filename_matches (globbuf.gl_pathv[i]))
 	    {
 	      /* library_file_read (globbuf.gl_pathv[i]); */
@@ -496,7 +497,7 @@ library_show (TYPE showtype)
 		case T_EVENT:
 
 		  if (DISPLAY_HTML == mopts.display_mode)
-		    printf ("<H3>On this day.../H3>\n");
+		    printf ("<H3>On this day...</H3>\n");
 		  else
 		    printf ("\nOn this day...\n");
 		  break;

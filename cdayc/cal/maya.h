@@ -32,8 +32,8 @@ typedef struct
 
 /* -- definitions ---------------------------------------------------- */ 
   
-//#define MAYA_FIRST_JDN    584285        /* one of several believed dates */
-#define MAYA_FIRST_JDN    584283          /* used by WHEN.EXE */
+/* #define MAYA_FIRST_JDN    584285 */
+#define MAYA_FIRST_JDN    584283  
 #define MAYA_FULL_ERA     13 * 144000
   
 /* -- prototypes ----------------------------------------------------- */ 

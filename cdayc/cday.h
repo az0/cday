@@ -34,8 +34,6 @@
 #define DIRECTORY_POSIX
 #endif
 
-
-
 /* MinG32, GCC for Windows */
 #if defined(__MINGW32__)
 #define __DOS__ 1
@@ -127,7 +125,9 @@
 #endif /*  */
 
 #if !defined(COMPILER_NAME)
-#error no compatible compiler found
+/* #error no compatible compiler found */
+#define COMPILER_NAME "unknown compiler"
+#define DIRECTORY_POSIX
 #endif /* COMPILE_NAME */
 
 /* -- #includes ------------------------------------------------------ */
@@ -207,8 +207,8 @@ typedef struct ffblk DIRSTRUCT;
 /* -- variables ------------------------------------------------------ */
 typedef unsigned int bit;	/* shorthand for C bit fields */
 typedef int TYPE;
-typedef signed int YEAR;
-typedef signed long JDN;
+typedef int YEAR;
+typedef long JDN;
 typedef struct			/* command line options */
 {
   bit sort:1;

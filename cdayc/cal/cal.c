@@ -152,7 +152,6 @@ gregorian_moon_phase (YEAR year, int diy)
   if (8 == phase)
     
     {
-      printf ("debug: phase 8!!!\n");
       phase = (((((diy + gregorian_epact (year)) * 6) + 11) % 177) / 22) % 8;
     }
  return phase;

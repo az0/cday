@@ -64,7 +64,7 @@ SdnToMayaDays (UINT32 JDN)
     return (UINT32) 0;
   ret = JDN - MAYA_FIRST_JDN;
 
-//    printf("ret1 = %i\n", ret);
+/*    printf("ret1 = %i\n", ret); */
 
   /* get correct era */
   while (ret >= MAYA_FULL_ERA)
@@ -72,7 +72,7 @@ SdnToMayaDays (UINT32 JDN)
     {
       ret = ret - MAYA_FULL_ERA;
 
-//          printf("ret2 = %i\n", ret);
+/*          printf("ret2 = %i\n", ret); */
     }
   return (UINT32) ret;
 }
@@ -135,7 +135,7 @@ SdnToTzolkin13 (UINT32 JDN)
   UINT32 i;
   i = (SdnToMayaDays (JDN) % 13) + 4;
 
-//    printf("debug: t13i = %i\n", i);
+/*    printf("debug: t13i = %i\n", i); */
   if (i < 0)
     i = i + 13;
   if (i > 13)
@@ -165,7 +165,7 @@ SdnToTzolkin20 (UINT32 JDN)
 void
 SdnToHaab (UINT32 JDN, int *pMonth, int *pDay)
 {
-  signed int doy;
+  int doy;
 
   /* number of days in current year */
   doy = (SdnToMayaDays (JDN) % 365) - 12 - 5;

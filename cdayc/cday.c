@@ -705,14 +705,23 @@ main (int argc, char *argv[])
       library_file_read_queued ();
 
       if (0 == events)
-
 	{
 
 	  /* if no libraries added, scan current working directory */
 	  library_file_add ("./*");
 	  library_file_add ("./lib/*");
+	  if (0 == events)
+	    {
+	      /* try universal directories */
+#if defined(__DOS__) || defined(__WIN32__)
+	      library_file_add ("c:\\program files\\cday\\lib\\*");
+#else
+	      library_file_add ("~/cday/lib/*");
+	      library_file_add ("/var/lib/cday/*");
+#endif
+	      library_file_read_queued ();
+	    }
 	}
-
       /* show */
 
       if ((opts.showbirthdays || opts.showevents) && events == 0)
