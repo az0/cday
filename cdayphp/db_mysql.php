@@ -26,7 +26,7 @@ class DbMySql extends Db
 	if (FALSE == $this->dbx)
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "Cannot establish connection to database software: ".mysql_error($this->dbx);
+	    $this->error_message = "Cannot establish connection to database software";
 	    return;
 	}
 	else
