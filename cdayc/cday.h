@@ -14,19 +14,15 @@
 
 /* GNU on Linux */
 #if defined (__gnu_linux__) || defined (__linux__) || defined (__linux) || defined (linux)
+#define __UNIX__ 1
 #define COMPILER_NAME     "GNU GCC"
-#define MAXDIR            255	/* this is bad but works for now */
-#define MAXPATH           255
-#define MAXDRIVE            5
-#define MAXFILE            60
-#define MAXEXT             15
 #define DIRECTORY_POSIX
-#define INC_FNSPLIT
 #endif
 
 
 /* MinG32, GCC for Windows */  
 #if defined(__MINGW32__)
+#define __DOS__ 1
 #define COMPILER_NAME     "GNU GCC MinGW32"
 #define MAXDIR            255    /* this is bad but works for now */
 #define MAXPATH           255
@@ -67,7 +63,7 @@
 #define DIRECTORY_DOS
 #endif /*  */
   
-/* Borland Borland C v5.0 */ 
+/* Borland C v5.0 */ 
 #if defined(__BORLANDC__)
 #if defined(__WIN32__) == 1
 #include <dos.h>
@@ -116,7 +112,7 @@
   
 #if !defined(COMPILER_NAME)
 #error no compatible compiler found
-#endif /*  */
+#endif /* COMPILE_NAME */
   
 /* -- #includes ------------------------------------------------------ */ 
   
@@ -130,8 +126,7 @@
 #if defined(INC_DIRPORT) && (defined(__EMX__) || defined(__RSXNT__))
 #include "dirport.h"         /* SNIPPETS */
 typedef DOSFileData DIRSTRUCT;
-
-#endif /*  */
+#endif /* EMX/GCC */
   
 #if !defined(INC_DIRPORT)
 #if defined(DIRECTORY_POSIX)
@@ -146,7 +141,7 @@ typedef struct ffblk DIRSTRUCT;
   
 #ifdef DIRECTORY_DOS
 #define FINDATTR            _A_NORMAL | _A_RDONLY | _A_ARCH
-#endif /*  */
+#endif /* DIRECTORY_DOS */
   
 #if defined(INC_FNSPLIT)
 #if defined(fnsplit)
@@ -184,9 +179,7 @@ typedef struct ffblk DIRSTRUCT;
 #define TRUE 1    /* only one is true: nothing is true */
   
 #define MALLOC(size,type)   (type *) malloc( (size) * sizeof( type ))
-  
-#define PAGE_WIDTH   78
-  
+
 #define ENGLISH
   
 #define NUL '\0'
@@ -264,5 +257,9 @@ DATAENTRY;
   
 /* -- prototypes ----------------------------------------------------- */ 
 extern void criterr (char const *errmsg, ...);
+
+int
+get_terminal_width (void);
+
 
 #endif	/* __CDAY_H__ */

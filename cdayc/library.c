@@ -98,10 +98,10 @@ events_compare (const void *C1, const void *C2)
   
     /* compare year-related events */
     if (0 == RetVal)
-    RetVal = stricmp (((DATAENTRY *) C2)->text, ((DATAENTRY *) C1)->text);
+    RetVal = strcasecmp (((DATAENTRY *) C2)->text, ((DATAENTRY *) C1)->text);
   CompareResult = RetVal;
   return RetVal >= 0 ? 0 : 1;
-}				/* CompChart() */
+}				/* events_compare() */
 int
 library_sort (void) 
 {
@@ -407,10 +407,9 @@ library_file_read (char *fname)
 library_event_show (char *string, int indent) 
 {
   char *line, *end_line;
-  size_t spaces;
   int last = 0, first = 0;
   size_t len;
-  word_wrap (string, PAGE_WIDTH - indent);
+  word_wrap (string, get_terminal_width() - indent);
   line = string;
   while (!last)
     

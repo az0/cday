@@ -50,5 +50,5 @@ cday : libcday.a cal/libcal.a misc/libmisc.a
 
 clean :
 	rm *.o
-	
+	rm *.a
 

@@ -14,7 +14,7 @@ LIBS = $(INC_LIB)
 CLIBS = -L$(INC_LIB)
 
 SRC = commafmt.c daynum.c  fnsplit.c jdn_l.c l2roman.c lls.c \
-       ord_text.c scaldate.c stricmp.c w_wrap.c
+       ord_text.c scaldate.c w_wrap.c
 
 OBJ = $(SRC:.c=.o)
 
