@@ -5,7 +5,7 @@
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: calendar.php,v 1.3 2003/09/21 05:10:34 andrewziem Exp $
+ * $Id: calendar.php,v 1.4 2003/09/21 15:47:45 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -209,12 +209,16 @@ MLENT     Lent
 MGOODFRI  Good Friday
 MPALMSUN  Palm Sunday
 */
+    $feast_ymd['month'] = -1;
+    $feast_ymd['day'] = -1;
+
     if ('EASTER' == $feastname)
     {
 	$feast_ymd = Gregorian_Easter($year);
     }
     else if ('ASHWEDN' == $feastname)    
     {
+	
     }
     else
     {
