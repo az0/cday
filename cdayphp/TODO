@@ -1,18 +1,25 @@
+PRIORITY 1
+
+* Import runs out memory with big libraries.  Read one event at a time instead
+  of entire files.
+
 * Is PostgreSQL up to date?
 
-* Look into persistent connections
+* Embed into web pages, such as portals.
+
+PRIORITY 2
 
 * Customize home page name (return to page X).  Other branding.
+
+* Internationalization.
+    * Spanish
+
+PRIORITY 3
+
+* Look into persistent connections
 
 * Store and retrieve citations.
 
 * Categorize events.
-
-* Embed into web pages, such as portals.
-
-* Internationalization.
-    * Spanish
     
 * Easter.  Done, right?
-
-* Big events show up beforehand... "soon section"

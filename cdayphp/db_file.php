@@ -33,8 +33,10 @@ require_once('calendar.php');
 
 class DbFile extends Db
 {
+    var $search_files; // files to be searched
     var $search_paths;
     var $months;
+    var $fp;
 
     function DbFile($in_paths)
     {
@@ -83,9 +85,9 @@ class DbFile extends Db
 	return TRUE;
     }
     
+    function look($month = FALSE, $day = FALSE, $year = FALSE)
     // Look for matches and save them internally.
     // Returns boolean indicating success.
-    function look($month = FALSE, $day = FALSE, $year = FALSE)
     {
 	if (FALSE == $month)
 	{
@@ -121,33 +123,44 @@ class DbFile extends Db
 	    return FALSE;
 	}	
 	
-	foreach ($file_list as $f)
+	if ($this->DB_MEMORIZE_ALL)
 	{
-	    $this->search_file($f);
+	    foreach ($file_list as $fname)
+	    {
+		$this->search_file($fname);
+	    }
+	}
+	else
+	{
+	    $this->search_files = $file_list;
+	    $this->fp = FALSE;
 	}
 	
 	return TRUE;
     }
     
-    // Searches a file for matches.  The file type is derived from Patrick Kincaid's TODAY/PC.
-    function search_file($file)
+    function search_file($one, $fname = NULL)
+    // Searches a file for matches.  
+    // If $one, then return first match.
+    // If not $one, then memorize all matches.
+    // The file format is derived from Patrick Kincaid's TODAY/PC.    
     {
 
 	// The LORD searches all hearts and understands
 	//	all the imaginations of the thoughts
 	
-	$f = fopen($file,'r');
+	// to do: open file?
 	
-	if (FALSE == $f)
+	if (!is_resource($this->fp))
 	{
-	    return;
+	    return FALSE;
 	}
 
-	while (!feof($f))
+	while (is_resource ($this->fp) and !feof($this->fp))
 	{
-	    $line = trim(fgets($f, 4096));    
+	    $line = trim(fgets($this->fp, 4096));    
 	    $type = substr($line, 0, 1);
-	    $natural_position = ftell($f);
+	    $natural_position = ftell($this->fp);
 	    if ('B' == $type || 'S' == $type)
 	    {
 		// birthdays, events
@@ -165,19 +178,27 @@ class DbFile extends Db
 		    $event['message'] = substr($line, 10);
 		    // sneak look at next line
 		    $next_found = FALSE;
-		    while (eregi("^".substr($line,0,9)."C", ($next_line = fgets($f, 4096)), $next_regs))
+		    while (eregi("^".substr($line,0,9)."C", ($next_line = fgets($this->fp, 4096)), $next_regs))
 		    {
 			$next_found = TRUE;
 			$event['message'] .= " ".substr($next_line, 10);
 		    }
 		    if (!$next_found)
 		    {
-			fseek($f,$natural_position);
+			fseek($this->fp,$natural_position);
 		    }
 		    
 		    if ($this->matches($event['month'],$event['day']))
 		    {	    
-			$this->memorize_event($event);
+			if ($one)		    
+			{
+			    return $event;
+			}
+			else
+			{
+			    $this->memorize_event($event);
+			}
+
 		    }
 		}
 	    }
@@ -197,7 +218,14 @@ class DbFile extends Db
 		    print_r($event);
 		    if ($this->matches_range($event['b_month'],$event['b_day'],$event['e_month'],$event['e_day']))
 		    {	    
-			$this->memorize_event($event);
+			if ($one)		    
+			{
+			    return $event;
+			}
+			else
+			{
+			    $this->memorize_event($event);
+			}			
 		    }
 		}
 	    
@@ -215,21 +243,77 @@ class DbFile extends Db
 		    {
 			if (is_moveable_feast_today($event['moveable_feast'], $this->year, $this->month, $this->day))
 			{
-    			    $this->memorize_event($event);			
+			    if ($one)		    
+			    {
+				return $event;
+			    }
+			    else
+			    {
+				$this->memorize_event($event);
+			    }			
+			    
 			}
 		    }	
 		    else
 		    {
-    			$this->memorize_event($event);		    
+			if ($one)		    
+			{
+			    return $event;
+			}
+			else
+			{
+			    $this->memorize_event($event);
+			}			
+			
 		    }	    
 		}
 	    }
 	    
 	    
 	}
-	
-	fclose($f);
+    
+
     }
+    
+    
+    
+    function get_one_event()
+    {
+	$event = FALSE;
+	
+	while ($event == FALSE)
+	{
+	    if ($this->fp and feof($this->fp))
+	    {
+		fclose($this->fp);
+		$this->fp = FALSE;
+	    }
+	    if (!$this->fp)
+	    {	
+		if (!is_array($this->search_files))
+		{
+		    return FALSE;
+		}
+		$fname = array_pop($this->search_files);
+		if (NULL == $fname)
+		{
+		    return FALSE;
+		}
+		else
+		{
+		    echo ("debug: opening $fname\n");
+		    $this->fp = fopen($fname,'r');
+		}
+	    }
+	    $event = $this->search_file(TRUE);
+	    if ($event)
+	    return $event;
+	}	    
+	
+	return FALSE;
+
+    }
+    
     
     function get_month_extension($month)
     {	

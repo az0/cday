@@ -21,6 +21,8 @@
  *
  */
 
+define(DB_MEMORIZE_ALL, 1);
+define(DB_MEMORIZE_ONE, 2);
 
 class Db
 {
@@ -31,6 +33,7 @@ class Db
     var $year;
     var $events;
     var $events_position;
+    var $memorize_mode; // ALL or ONE 
     
     function Db()
     {
@@ -39,6 +42,7 @@ class Db
     }
     
     function get_error()
+    /* Returns a string explaining last error. */
     {
 	if ($this->is_error)
 	{
@@ -49,6 +53,7 @@ class Db
     
 
     function memorize_event($event)
+    /* Add one event to program memory. */
     {
 	// "And which of you by being anxious can add one day to his span
 	// 	of life?" -- Jesus, Matthew 6:27
@@ -56,7 +61,18 @@ class Db
 	return TRUE;
     }
     
+    function set_memorize_mode($mode)
+    /* Using DB_MEMORIZE_ONE saves memory. */
+    {
+	if ($mode == DB_MEMORIZE_ALL || $mode == DB_MEMORIZE_ONE)
+	{
+	    $this->memorize_mode = $mode;
+	}
+    }
+    
     function get_matches()
+    /* Return all found events in huge array. */
+    /* Valid with DB_MEMORIZE_ALL. */
     {
 	if (!is_array($this->events) or empty($this->events))
 	{
@@ -69,6 +85,8 @@ class Db
     }
 
     function get_match($type = 'all')
+    /* Return one event from memory. */
+    /* Valid with DB_MEMORIZE_ALL. */    
     {
         //echo "pos=".$this->events_position." count=".count($this->events)."\n";    
 	for (;$this->events_position < count($this->events); $this->events_position++)
@@ -81,7 +99,6 @@ class Db
 	    if ($type == 'all' or $type == $this->events[$this->events_position]['type'])
 	    {
 		return ($this->events[$this->events_position++]);
-
 	    }
 	
 	}

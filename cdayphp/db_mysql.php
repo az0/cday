@@ -114,22 +114,18 @@ class DbMySql extends Db
 		"dow TINYINT UNSIGNED, ".
 		"e_month TINYINT UNSIGNED, ". // NOT NULL for reminders
 		"e_day TINYINT UNSIGNED, ". // NOT NULL for reminders
-		"year SMALLINT, ". // NULL for reminders
+		"year SMALLINT, ". // NULL for reminders and others
 		"moveable_feast CHAR(9), ". // Easter, Ash Wednesday, et. al.
 		"country CHAR(3), ". // ISO 3166
 		"lang CHAR(3), ". // RFC 3066 <http://www.ietf.org/rtf/rfc3066.txt>
 		"message VARCHAR(255), ".
 		"INDEX (day,month,year,moveable_feast), ".
-//		"INDEX (month), ".		
-//		"INDEX (year), ".				
-//		"INDEX (moveable_feast), ".						
 		"UNIQUE (eid)) ";
     	    $rc = mysql_query($sql, $this->dbx);
 	    if (FALSE == $rc)
 	    {
 		$this->is_error = TRUE;
 		$this->error_message = gettext("Cannot auto-create table: ").mysql_error($this->dbx);
-		//echo "sql = $sql\n";
 		return (FALSE);    
 	    }
 	}
@@ -145,7 +141,6 @@ class DbMySql extends Db
 	if (FALSE == $month)
 	{
 	    $month = (int) date('n');
-
 	}
 	
 	if (FALSE == $day)

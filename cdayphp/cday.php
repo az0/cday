@@ -23,15 +23,9 @@
 
 ob_start(); /* output buffering */
 
-require_once('cfg.php');
+require_once('cday_cfg.php');
+require_once('cday_global.php');
 
-if (!function_exists('gettext'))
-{
-    function gettext ($string)
-    {
-	return $string;
-    }
-}
 
 // get month, year, day from HTTP info, defaulting to today
 if (array_key_exists('m',$_GET) and ereg("[0-9]{1,2}",$_GET['m']))

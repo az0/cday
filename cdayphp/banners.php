@@ -22,7 +22,7 @@
  */
 
 
-require_once('cfg.php');
+require_once('cday_cfg.php');
 
 // NOTE: language is spelled language not langauge
 

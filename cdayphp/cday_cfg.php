@@ -8,7 +8,9 @@
 // 2. Configure the database type
 //    a. If SQL-type, configure hostname, username, password, database.
 //    b. If file, configure directory.
-// 3. If MySQL or PostgreSQL, run import_file.php.
+// 3. If using PostgreSQL, initilize database structures using
+//    create.postgres.sql file.
+// 4. If MySQL or PostgreSQL, run import_file.php.
 //    a. From command line, run the command:
 //       php import_file.php
 
@@ -38,6 +40,7 @@ $cfg['db'] = DB_MYSQL;
 
 // If using DB_FILE, configure text libraries here.
 // You will need to use these once to import text libraries.
+// Separate multiple directories using a colon.
 $cfg['file_path'] = ".:./lib:../lib:../../lib";
 
 // Configure MySQL connection here, if applicable.

@@ -5,42 +5,63 @@ $run_from_webserver = FALSE; // do not leave set to TRUE
 
 /*
 **
-** READ ME
+** CAUTION
+** Don't leave this script for anyone to run this from your web server.
+** Either:
+**   - Leave run_from_webserver as FALSE and use the command line.
+***  - Set leave_from_web_server to TRUE once, use it, and then set it to FALSE.
+**   - Deleting this file after you use it is OK.
 **
-** DO NOT run this from your web server.
-**
-** This file should NOT be accessible by your web server.  Reown it (e.g.,
-** using chown) or remove it.
+** If anyone could access this from your webserver, he could mess up
+** by slowing it down or rewriting your database (by rewriting it).
 **
 ** Run this once to import text libraries to MySQL/PostgreSQL for 
-** faster operation.  From the command line, type [php import_file.php].
+** faster operation.  From the command line, type
+**
+**    php import_file.php
 **
 **	
 **
 */
 
-//$current_username = posix_getpwnam
-
-if (!$run_from_webserver and (!empty($_SERVER['GATEWAY_INTERFACE'])))
+function is_env_webserver()
+/* Guess whether the script is running in a web server environment. */
+{
 // to do: add current user = apache
+//$current_username = posix_getpwnam
+  return (!empty($_SERVER['GATEWAY_INTERFACE']));
+}
+
+if (!$run_from_webserver and is_env_webserver())
 {
     echo ("<P>This script does not run from web servers.</P>\n");
     die();
 }
 
-require_once('cfg.php');
+require_once('cday_cfg.php');
 require_once('db_file.php');
+require_once('cday_global.php');
 
-/* open source */
+if (is_env_webserver())
+{
+    set_time_limit(20 * 60); // 20 minutes maximum execution time
+    echo ("</PRE>\n");
+}
+
+
+/* Open data source. */
+
+echo ("CDAY import: Opening data source and target...\n");
+
 $mydbfile = new DbFile($cfg['file_path']);
 
 if (FALSE != $mydbfile->get_error())
 {
     echo ("db_file() error: ".$mydbfile->get_error()."\n");
-    return FALSE;
+    die();
 }
 
-/* target */
+/* Open target. */
 
 if (DB_PGSQL == $cfg['db'])
 {
@@ -56,19 +77,22 @@ if (DB_MYSQL == $cfg['db'])
 if (FALSE != $mydbsql->get_error())
 {
     echo ("db_(my/pg)sql() error: ".$mydbsql->get_error()."\n");
-    return FALSE;
+    die();
 }
 
 if (FALSE != $mydbfile->get_error())
 {
     echo ("db_filel() error: ".$mydbfile->get_error()."\n");
-    return FALSE;
+    die();
 }
 
 
-/* operation begins here with search */
+/* Operation begins here with search. */
+
+echo ("CDAY import: Getting events from source...\n");
 
 $time_begin = time();
+$mydbfile->set_memorize_mode(DB_MEMORIZE_ONE);
 $mydbfile->look('*','*');
 if (FALSE != $mydbfile->get_error())
 {
@@ -77,7 +101,7 @@ if (FALSE != $mydbfile->get_error())
 }
 
 
-echo ("Search took ".(time() - $time_begin)." seconds.\n");
+echo ("CDAY import: Search took ".(time() - $time_begin)." seconds.\n");
 
 /* wipe old data, if requested */
 
@@ -88,7 +112,7 @@ if ($wipe_mode)
     echo "Wipe took ".(time() - $time_begin)." seconds.\n";
 }else
 {
-    echo ("Omitting wiping stage...\n");
+    echo ("CDAY import: Omitting wiping stage...\n");
     echo ("NOTE: If you want to replace existing data, enable the wipe stage.\n");
 }
 
@@ -96,28 +120,43 @@ $time_begin = time();
 
 /* get local copy of data */
 
-$results = $mydbfile->get_matches();
+//$results = $mydbfile->get_matches();
 
+echo ("CDAY import: Writing data to target...\n");
+
+/*
 if (!$results)
 {
     echo ("Error: mydbfile->get_matches: ".$mydbfile->get_error()."\n");
     die();
 }
 else
+*/
+
+$event_counter = 0;
+
+while ($event = $mydbfile->get_one_event())
 {
     /* loop write to target */
-    foreach ($results as $result)
-    {
-        $rc = $mydbsql->put_event($result);
+    
+    $event_counter++;
+    
+    $rc = $mydbsql->put_event($event);
 
-	if (!$rc)
-	{
-	    echo ("Error adding: ".$mydbsql->get_error()."\n");
-	}	
+    if (!$rc)
+    {
+	echo ("Error adding: ".$mydbsql->get_error()."\n");
     }
 }
-echo "Insert took ".(time() - $time_begin)." seconds.\n";
+echo ("Insert of $event_counter events took ".(time() - $time_begin)." seconds.\n");
+if ($event_counter > 0)
+{
+    echo ("Inserted at rate ".$event_counter / (time() - $time_begin). " events/second.\n");
+}
 
 /* done */
+
+if (is_env_webserver())
+    echo ("</PRE>\n");
 
 ?>
