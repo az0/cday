@@ -121,6 +121,12 @@ function find_name($s)
 	return ($s);    
 }
 
+function xmlentities($s)
+{
+    $s2 = str_replace('&', '&amp;', $s);
+    return ($s2);
+}
+
 
 function show_xml()
 /* RSS for news aggretators and content syndication. */
@@ -168,7 +174,7 @@ function show_xml()
 	    $events_holidays++;	    
 	    if ($events_holidays > 1)
 		echo ("&lt;br&gt;\n");
-	    echo ($event['message']);
+	    echo (xmlentities($event['message']));
 	}
 	
 	if ($events_holidays > 0)
@@ -194,7 +200,7 @@ function show_xml()
 	    $events_birthdays++;	    
 	    if ($events_birthdays > 1)
 		echo ("&lt;br&gt;\n");
-	    echo ($event['message']);
+	    echo (xmlentities($event['message']));
 	}
 	
 	if ($events_birthdays > 0)
@@ -217,7 +223,7 @@ function show_xml()
 	    $events_events++;	    
 	    if ($events_events > 1)
 		echo ("&lt;br&gt;\n");
-	    echo ($event['message']);
+	    echo (xmlentities($event['message']));
 	}
 	
 	if ($events_events > 0)
