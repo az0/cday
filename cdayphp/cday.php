@@ -3,7 +3,7 @@
 error_reporting(E_ALL); // for debugging
 
 /* 
- * CDAY Almanac
+ * CDAY Almanac 0.52
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
