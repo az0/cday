@@ -38,7 +38,6 @@
 
 #include <string.h>
 #include <stdio.h>
- 
 #include "maya.h"
 
 char *MayaTzolkinDays[] = { "Ahau",	/* 0 */

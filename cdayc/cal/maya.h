@@ -45,4 +45,9 @@ extern void SdnToHaab (JDN jdn, int *pMonth, int *pDay);
 #endif
 
 
+#ifdef __cplusplus
+}
+#endif
+
+
 #endif	/* __MAYA_H__ */
