@@ -30,7 +30,7 @@ $test_dbfile = FALSE;
 require_once('db.php');
 
 /* DbXML
- *  - reads XML from file (or HTTP)
+ *  - reads XML from file (from local FS or HTTP)
  *  - writes XML to file or stdout
  */
 

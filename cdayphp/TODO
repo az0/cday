@@ -1,8 +1,5 @@
 PRIORITY 1
 
-* Import runs out memory with big libraries.  Read one event at a time instead
-  of entire files.
-
 * Is PostgreSQL up to date?
 
 * Embed into web pages, such as portals.
@@ -15,6 +12,8 @@ PRIORITY 2
     * Spanish
 
 PRIORITY 3
+
+* Translate calendar code from CDAY C.
 
 * Look into persistent connections
 

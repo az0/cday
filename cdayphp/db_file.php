@@ -39,6 +39,7 @@ class DbFile extends Db
     var $fp;
 
     function DbFile($in_paths)
+    // constructor
     {
 	$paths = explode(":",$in_paths);
 	foreach ($paths as $path)
@@ -60,6 +61,7 @@ class DbFile extends Db
     }
 
     function matches($month,$day)
+    // does MM/DD match current criteria?
     {
 
 	if ($this->month > 0 and ($month != $this->month))
@@ -278,6 +280,9 @@ class DbFile extends Db
     
     
     function get_one_event()
+    // Gets one event directly from the file.
+    // Different from other method because it does not read entire file
+    // into memory.
     {
 	$event = FALSE;
 	
@@ -343,6 +348,10 @@ class DbFile extends Db
     }
     
     function find_files($path)
+    // Find files in the path with the following extensions: 
+    //  - .own
+    //  - .all
+    //  - .[month, first 3 characters]
     {
     	if ($dir = opendir($path))
 	{
@@ -360,7 +369,8 @@ class DbFile extends Db
 	{
 	    return($found_files);
 	}
-	
+
+	// no matches	
 	return(FALSE);
 	
     }
