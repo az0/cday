@@ -9,6 +9,9 @@ $run_from_webserver = FALSE; // do not leave set to TRUE
 **
 ** DO NOT run this from your web server.
 **
+** This file should NOT be accessible by your web server.  Reown it (e.g.,
+** using chown) or remove it.
+**
 ** Run this once to import text libraries to MySQL/PostgreSQL for 
 ** faster operation.  From the command line, type [php import_file.php].
 **
@@ -16,7 +19,9 @@ $run_from_webserver = FALSE; // do not leave set to TRUE
 **
 */
 
-if (!$run_from_webserver and !empty($_SERVER['GATEWAY_INTERFACE']))
+$current_username = posix_getpwnam
+
+if (!$run_from_webserver and (!empty($_SERVER['GATEWAY_INTERFACE'])||))
 {
     echo ("<P>This script does not run from web servers.</P>\n");
     die();

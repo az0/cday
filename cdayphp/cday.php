@@ -87,11 +87,13 @@ die("no matching database");
 
 if (array_key_exists('xml', $_GET))
 {
+    $cfg['output'] = OUT_XML;
     show_xml();
 }
 else
 {
-    include('banners.php');
+    if (TRUE == $cfg['html_banner'])
+        include('banners.php');
     ob_end_flush();
     show_html();
 }
@@ -129,7 +131,7 @@ function show_xml()
 {
     global $mydb;
     
-    ob_end_clean();
+    ob_end_clean(); /* wiping buffer destroys extra whitespace which damages XML */
     
     header("Content-type: text/xml");
     echo ("<?xml version=\"1.0\"?>\n");
@@ -150,7 +152,7 @@ function show_xml()
 	echo ("<channel>\n");
 	echo ("<title>CDAY Almanac</title>\n");
 	echo ("<link>http://".$_SERVER['SERVER_NAME'].$_SERVER['SCRIPT_NAME']."</link>\n");
-	echo ("<description>Today in history, holidays</description>\n");
+	echo ("<description>Today in history, birthdays, holidays</description>\n");
 	echo ("<generator>CDAY</generator>\n");
 	echo ("<skipDays>1</skipDays>\n"); /* to do: change this to hours to midnight */
 	
@@ -546,7 +548,8 @@ echo ("</FORM>\n");
 
 echo ("<A href=\"$PHP_SELF?xml=rss\">XML(RSS)</A>\n");
 
-show_banner_html();
+if ($cfg['html_banner'])
+    show_banner_html();
 
 ?>
 

@@ -39,7 +39,7 @@ class DbPostgreSql extends Db
 	    if (!dl('pgsql'))
 	    {
 		$this->is_error = TRUE;
-		$this->error_message = "PostgreSQL extensions not loaded: Contact system administrator";
+		$this->error_message = gettext("PostgreSQL extensions not loaded");
 		return;
 	    }
 	}

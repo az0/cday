@@ -39,7 +39,7 @@ class DbMySql extends Db
 	    if (!dl('mysql'))
 	    {
 		$this->is_error = TRUE;
-		$this->error_message = "MySQL extensions not loaded";
+		$this->error_message = gettext("MySQL extensions not loaded");
 		return;
 	    }
 	}
@@ -52,7 +52,7 @@ class DbMySql extends Db
 	if (FALSE == $this->dbx)
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "Cannot establish connection to database software";
+	    $this->error_message = gettext("Cannot establish connection to database software");
 	    return;
 	}
 	else
@@ -64,7 +64,7 @@ class DbMySql extends Db
 	    if (FALSE == $rc)
 	    {
 		$this->is_error = TRUE;
-		$this->error_message = "Database does not exist and cannot auto-create ".mysql_error($this->dbx);
+		$this->error_message = gettext("Database does not exist and cannot auto-create ").mysql_error($this->dbx);
 		return(FALSE);    
 	    }
 	    else
@@ -72,7 +72,7 @@ class DbMySql extends Db
 		if (!mysql_select_db($db_dbname, $this->dbx))
 		{
 	    	    $this->is_error = TRUE;
-		    $this->error_message = "Cannot open database file: ".mysql_error($this->dbx);
+		    $this->error_message = gettext("Cannot open database file: ").mysql_error($this->dbx);
 		    return (FALSE);    
 		
 		}
@@ -86,7 +86,7 @@ class DbMySql extends Db
 	if (!$result)
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "Cannot query tables in database: ".mysql_error($this->dbx);
+	    $this->error_message = gettext("Cannot query tables in database: ").mysql_error($this->dbx);
 	    return (FALSE);    
 		
 	}
@@ -128,7 +128,7 @@ class DbMySql extends Db
 	    if (FALSE == $rc)
 	    {
 		$this->is_error = TRUE;
-		$this->error_message = "Cannot auto-create table: ".mysql_error($this->dbx);
+		$this->error_message = gettext("Cannot auto-create table: ").mysql_error($this->dbx);
 		//echo "sql = $sql\n";
 		return (FALSE);    
 	    }
@@ -195,7 +195,7 @@ class DbMySql extends Db
 	if (!$result)
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "Cannot query database: ".mysql_error($this->dbx);
+	    $this->error_message = gettext("Cannot query database: ").mysql_error($this->dbx);
 	    return FALSE;
 	}
 	    
@@ -221,7 +221,7 @@ class DbMySql extends Db
 	    if (!$result)
 	    {
 		$this->is_error = TRUE;
-		$this->error_message = "Cannot query database: ".mysql_error($this->dbx);
+		$this->error_message = gettext("Cannot query database: ").mysql_error($this->dbx);
 		return FALSE;
 	    }
 	    
@@ -243,7 +243,7 @@ class DbMySql extends Db
 	if (!$result)
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "Cannot query database: ".mysql_error($this->dbx);
+	    $this->error_message = gettext("Cannot query database: ").mysql_error($this->dbx);
 	    return FALSE;
 	}
 	    
@@ -269,7 +269,7 @@ class DbMySql extends Db
 	if ($num_found == mysql_num_rows($result))
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "No data available";
+	    $this->error_message = gettext("No data available");
 	    return FALSE;
 	}
 	
@@ -331,7 +331,7 @@ class DbMySql extends Db
 	else
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "Unknown event type $type";
+	    $this->error_message = gettext("Unknown event type")." $type";
 	    return FALSE;
 	}
 
@@ -342,7 +342,7 @@ class DbMySql extends Db
 	if (!$result)
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "Cannot save data: ".mysql_error($this->dbx).": $sql";
+	    $this->error_message = gettext("Cannot save data: ").mysql_error($this->dbx).": $sql";
 	    return FALSE;
 	}
 	

@@ -52,6 +52,7 @@ class DbFile extends Db
     	    $this->search_paths[] = getcwd();	
 	}
 	
+	/* do not internationalize these months */	
 	$this->months = array('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
 
     }
@@ -116,7 +117,7 @@ class DbFile extends Db
 	if (FALSE == $file_list)
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "No data files found";
+	    $this->error_message = gettext("No data files found");
 	    return FALSE;
 	}	
 	

@@ -61,7 +61,7 @@ class Db
 	if (!is_array($this->events) or empty($this->events))
 	{
 	    $this->is_error = TRUE;
-	    $this->error_message = "No data";
+	    $this->error_message = gettext("No data available");
 	    return FALSE;
 	}
 	
