@@ -7,7 +7,7 @@ error_reporting(E_ALL); // for debugging
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: cday.php,v 1.24 2003/09/22 14:17:27 andrewziem Exp $
+ * $Id: cday.php,v 1.25 2003/09/29 14:39:05 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -238,7 +238,7 @@ echo "<A href=\"cday.php?m=".date('n',$today + 25*60*60)."&d=".date('j',$today +
 // to do: remove tomorrow random, because one day there will be no tomorrow
 
 // begin jump menu
-echo ("<FORM methood=\"get\" action=\"cday.php\">\n");
+echo ("<FORM method=\"get\" action=\"cday.php\">\n");
 echo ("<SELECT name=\"m\" title=\"jump day\">\n");
 // echo ("<!-- $month -->");
 for ($i = 1; $i <= 12; $i++)
