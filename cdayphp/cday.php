@@ -400,15 +400,14 @@ else
 
 echo "<P>".gettext("That's all for today.")."</P>\n";
 
-// begin yesterday/tomorrow navigation
+/* begin yesterday/tomorrow navigation */
 echo "<A href=\"cday.php?m=".date('n',$today - 24*60*60)."&d=".date('j',$today - 24*60*60)."&y=".date('Y',$today - 24*60*60)."\">&lt;&lt; ".gettext("Yesterday")."</A>\n";
 
 if (date('Ymd',$today) != date('Ymd',time()))
 {
     echo "<A href=\"cday.php\">".gettext("Today")."</A>\n";
 }    
-echo "<A href=\"cday.php?m=".date('n',$today + 24*60*60)."&d=".date('j',$today + 24*60*60)."&y=".date('Y',$today + 24*60*60)."\">".gettext("Tomorrow")." &gt;&gt;</A>\n";
-// to do: fix for DST when 24 is not enough
+echo "<A href=\"cday.php?m=".date('n',$today + 25*60*60)."&d=".date('j',$today + 25*60*60)."&y=".date('Y',$today + 25*60*60)."\">".gettext("Tomorrow")." &gt;&gt;</A>\n";
 // to do: remove tomorrow random, because one day there will be no tomorrow
 
 // begin jump menu
