@@ -49,9 +49,9 @@ int
 get_terminal_width (void)
 {
   int ttyfd;
-  char *sz_ttyname;
+#ifdef TIOCGWINSZ
   struct winsize ws;
-
+#endif
 
 
   /* to do: implement command line override (for pipe to file) */
@@ -62,9 +62,10 @@ get_terminal_width (void)
       return 80;
     }
 
+#ifdef TIOCGWINSZ
   /* if stdout tty, use TIOCGWINSZ ioctl */
-  /* to do: is /dev/tty always right? */
-  ttyfd = open ("/dev/tty", O_RDWR);
+
+  ttyfd = open ((char *) ttyname (0), O_RDWR);
 
   if (-1 != ttyfd)
     {
@@ -72,6 +73,7 @@ get_terminal_width (void)
       close (ttyfd);
       return (ws.ws_col);
     }
+#endif
 
   /* check COLUMNS env var */
 

@@ -32,7 +32,7 @@
  */  
   
 #include <sys/stat.h>
-
+#include <strings.h>
 
 int ListEvents;
 int events;

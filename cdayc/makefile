@@ -53,5 +53,5 @@ clean :
 	rm *.o
 	rm *.a
 	cd cal; make clean; cd ..
-	cd misc; make clean; cd..
+	cd misc; make clean; cd ..
 

@@ -15,7 +15,7 @@
 /* GCC on Apple */
 #if defined (__APPLE__) && defined (__GNUC__)
 #define __UNIX__ 1
-#define COMPILER_NAME     "GNU GCC Apple"
+#define COMPILER_NAME     "Apple GNU GCC"
 #define DIRECTORY_POSIX
 #endif
 
@@ -23,14 +23,14 @@
 /* GNU on Linux */
 #if defined (__gnu_linux__) || defined (__linux__) || defined (__linux) || defined (linux)
 #define __UNIX__ 1
-#define COMPILER_NAME     "GNU GCC"
+#define COMPILER_NAME     "Linux GNU GCC"
 #define DIRECTORY_POSIX
 #endif
 
-/* Solaris */
+/* GCC on Solaris */
 #if defined (__sun__) || defined (__sun)
 #define __UNIX__ 1
-#define COMPILER_NAME     "GNU GCC Apple"
+#define COMPILER_NAME     "Solaris GNU GCC"
 #define DIRECTORY_POSIX
 #endif
 
@@ -77,7 +77,7 @@
 #define __32__
 #define __FLAT__
 #define DIRECTORY_DOS
-#endif /*  */
+#endif /* DJGPP */
 
 /* Borland C v5.0 */
 #if defined(__BORLANDC__)
@@ -93,7 +93,7 @@
 #endif /*  */
 #define bzero(void, size)    memset(void, 0x00, size)
 #define DIRECTORY_DOS
-#endif /*  */
+#endif /* BORLANDC */
 
 /* Borland Turbo C v3.00 */
 #if defined(__TURBOC__) && !defined(__BORLANDC__)
