@@ -21,7 +21,7 @@
  *
  */
 
-$test = FALSE;
+$test_mysql = FALSE;
 
 require_once('db.php');
 
@@ -276,9 +276,9 @@ class DbMySql extends Db
 
 }
 
-if ($test)
+if ($test_mysql)
 {
-    $mydb = new DbMySql('localhost', 'root', 'secret', 'cday');
+    $mydb = new DbMySql($cfg['mysql_host'], $cfg['mysql_user'], $cfg['mysql_password'], $cfg['mysql_file']);
     
     if (FALSE != $mydb->get_error())
     {

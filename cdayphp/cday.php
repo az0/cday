@@ -225,14 +225,14 @@ else
 <BODY>
 <?php
 
-echo "<P>CDAY Calendar-Almanac</P>\n";
+echo "<P>CDAY Almanac</P>\n";
 
 //echo "<P>Today is ".strftime("%c",$today). "</P>\n";
 echo "<P>Today is ".date("l, F j, Y",$today). ".</P>\n";
 
 if (FALSE != $mydb->get_error())
 {
-    echo $mydb->get_error()."\n";
+    echo ($mydb->get_error()."\n");
 }
 else
 {
@@ -318,7 +318,8 @@ else
 echo "<P>That's all for today.</P>\n";
 
 echo "<A href=\"cday.php?m=".date('n',$today - 24*60*60)."&d=".date('j',$today - 24*60*60)."&y=".date('Y',$today - 24*60*60)."\">&lt;&lt; Yesterday</A>\n";
-if (date('mn',$today) != date('mn',time()))
+
+if (date('Ymd',$today) != date('Ymd',time()))
 {
     echo "<A href=\"cday.php\">Today</A>\n";
 }    
