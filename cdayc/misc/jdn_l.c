@@ -71,7 +71,7 @@
 #define LASTJULJDN  2361221L    /* jdn of same */
 #endif
 
-typedef signed long JDN;  /* in 16DOS: 32bit: -2,147,483,648 to 2,147,483,647 */
+typedef long JDN;  /* in 16DOS: 32bit: -2,147,483,648 to 2,147,483,647 */
 
 JDN ymd_to_jdnl(int y, int m, int d, int julian)
 {

@@ -37,21 +37,5 @@ void easter(int year, int *easter_month, int *easter_day);
 
 int moon_age(int month, int day, int year);
 
-/*
-**  Date parser from PARSDATE.C
-*/
-
-typedef enum {USA, ISO, EUROPE} Syntax_T;
-
-Boolean_T parse_date(const char *str, unsigned *year, unsigned *month,
-                     unsigned *day, Syntax_T syntax);
-
-/*
-**  Time parser from PARSTIME.C
-*/
-
-Boolean_T parse_time(const char *str, unsigned *hours, unsigned *mins,
-                     unsigned *secs);
-
 
 #endif /* DATETIME__H */

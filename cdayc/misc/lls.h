@@ -120,7 +120,9 @@ int  LLSnodePtr2Prev( int List );
 int  LLSnodeInt( int List );
 long LLSnodeLong( int List );
 void * LLSnodePtr( int List );
+#ifdef USE_FAR
 void FAR * LLSnodeFptr( int List );
+#endif
 
 /* 'return' typeless data. The return value is the size of the data.
    The data is transferred to Destination.

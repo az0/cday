@@ -40,7 +40,7 @@
 #include <assert.h>         /* debugging */
 
 #if defined( __TURBOC__ ) && !defined( __BORLANDC__ )
- #include <stdio.h> /* required for early Turbo compilers with assert() */
+#include <stdio.h> /* required for early Turbo compilers with assert() */
 #endif
 
 #include "lls.h"            /* also includes extkword.h if necessary    */
@@ -712,10 +712,12 @@ void * LLSnodePtr( int List )
     return *((void **) &ListControl[ List ].current->next->data );
 }
 
+#ifdef FAR
 void FAR * LLSnodeFptr( int List )
 {
     return *((void FAR **) &ListControl[ List ].current->next->data );
 }
+#endif
 
 int LLSnodeDataTo( int List, void * Destination )
 {
