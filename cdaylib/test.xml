@@ -17,6 +17,7 @@
 <!ATTLIST date month CDATA #IMPLIED>
 <!ATTLIST date day CDATA #IMPLIED>
 <!ATTLIST date wday CDATA #IMPLIED>
+<!ATTLIST date wdayc CDATA #IMPLIED>
 <!ATTLIST date holiday CDATA #IMPLIED>
 <!ATTLIST message language CDATA #IMPLIED>
 <!ATTLIST message charset CDATA #IMPLIED>
