@@ -506,7 +506,7 @@ main (int argc, char *argv[])
       char opt[100], ss[10];
 
       /* printf("debug: command line: %s\n",argv[i]); */
-      strcpy (opt, argv[i]);
+      strncpy (opt, argv[i], 99);
       if (opt[0] == '-' || opt[0] == '+')
 
 	{
