@@ -267,34 +267,34 @@ library_file_add (char *fname)
 }				/* library_file_add() */
 
 int
-library_entry_add (char *sinfo1, char *sinfo2, char savebit)
+library_entry_add (char e_type, char *pszDate, char *pszMessage, char savebit)
 {
   EVENT e;
-  char t, sb[2];
+  char sb[2];
   char smon[4], sday[4], syear[6];
 
   /* clear */
   bzero (&e, sizeof (EVENT));
-  t = sinfo1[0];
 
   /* fill */
-  if (opts.showbirthdays && t == 'B')
+  if (opts.showbirthdays && e_type == 'B')
     e.type = T_BIRTHDAY;
 
-  else if (opts.showevents && t == 'S')
+  else if (opts.showevents && e_type == 'S')
     e.type = T_EVENT;
 
   else
     return FALSE;		/* bad type */
-  sinfo1++;
-  strncpy (smon, sinfo1, 2);
-  sinfo1 = sinfo1 + 2;
-  strncpy (sday, sinfo1, 2);
-  sinfo1 = sinfo1 + 2;
-  strncpy (syear, sinfo1, 4);
-  sinfo1 = sinfo1 - 4;
+
+  strncpy (smon, pszDate, 2);	/* copy month */
+  pszDate += 2;			/* advance month */
+  strncpy (sday, pszDate, 2);	/* copy day */
+  pszDate += 2;
+  strncpy (syear, pszDate, 4);	/* copy year */
+  pszDate += 2;
   sb[0] = savebit;
   sb[1] = '\0';
+
   if (atoi (sb) && atoi (sb) != greg.wday)
     return FALSE;
   if (atoi (smon) != greg.month || atoi (sday) != greg.mday)
@@ -315,19 +315,19 @@ library_entry_add (char *sinfo1, char *sinfo2, char savebit)
       EVENT e2;
       LLSnodePtr2Last (ListEvents);
       LLSnodeDataTo (ListEvents, &e2);
-      e.text = malloc (strlen (sinfo2) + strlen (e2.text) + 2);
+      e.text = malloc (strlen (pszMessage) + strlen (e2.text) + 2);
       if (NULL == e.text)
 
 	{
 	  fprintf (stderr,
 		   "error: memory full; unable to allocate %i bytes\n",
-		   (int) strlen (sinfo2) + 1);
+		   (int) strlen (pszMessage) + 1);
 	  return FALSE;
 	}
 
       strcpy (e.text, e2.text);
       strcat (e.text, " ");
-      strcat (e.text, sinfo2);
+      strcat (e.text, pszMessage);
       free (e2.text);
       LLSnodeDelete (ListEvents);
       LLSnodeAppendFrom (ListEvents, &e);
@@ -337,15 +337,15 @@ library_entry_add (char *sinfo1, char *sinfo2, char savebit)
 
     {
       /* original */
-      e.text = malloc (strlen (sinfo2) + 1);
+      e.text = malloc (strlen (pszMessage) + 1);
       if (NULL == e.text)
 
 	{
 	  fprintf (stderr, "error: unable to allocate %i bytes memory\n",
-		   (int) strlen (sinfo2) + 1);
+		   (int) strlen (pszMessage) + 1);
 	  return FALSE;
 	}
-      strcpy (e.text, sinfo2);
+      strcpy (e.text, pszMessage);
       LLSnodeAppendFrom (ListEvents, &e);
       events++;
     }
@@ -356,7 +356,7 @@ void
 library_file_read (char *fname)
 {
   FILE *in;
-  char line[MAX_FGETS_READ], *pstr, *pstr2, savebit;
+  char line[MAX_FGETS_READ], *pszDate, *pszMessage, savebit;
 
   if (mopts.debug)
 
@@ -406,17 +406,18 @@ library_file_read (char *fname)
 	      pszline[0] = '\0';
 	    }
 
-	  pstr = line;
+	  pszDate = line;	/* points to MMDDYYY or MMDDMMDD */
 
-	  savebit = pstr[9];
-	  pstr[9] = '\0';
-	  pstr2 = &pstr[10];
-	  switch (pstr[0])
+	  savebit = pszDate[9];	/* may contain weekday or Continued */
+	  pszMessage = &pszDate[10];	/* points to text */
+	  pszDate[9] = '\0';
+	  pszDate++;
+	  switch (line[0])
 
 	    {
 	    case 'B':
 	    case 'S':
-	      library_entry_add (pstr, pstr2, savebit);
+	      library_entry_add (line[0], pszDate, pszMessage, savebit);
 	      break;
 	    }
 	}
