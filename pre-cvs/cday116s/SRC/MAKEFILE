@@ -1,0 +1,37 @@
+
+#    makefile for use with CDAY
+#
+
+dos32:
+	$(MAKE) -f makefile.gnu cday \
+	CC="gcc -O" O=".o" A=".a" AR="ar" \
+	LFLAGS="-s" EXENAME="cday386.exe"
+
+# DOS 16-bit version not yet functional...
+dos16:
+	$(MAKE) -f makefile.bor cday
+
+dos16bc5:
+	$(MAKE) -DCC=bcc -f makefile.bor cday
+
+os2:
+	$(MAKE) -f makefile.gnu cday \
+	CC="gcc -O" O=".o" AR="ar" \
+	LFLAGS="-s -Zstack 512"  \
+	EXENAME="cday2.exe"
+
+# still working on this the RT-less version
+os2-rtless:
+	$(MAKE) -f makefile.gnu cday \
+	CC="gcc -O" O=".obj" A=".lib" \
+	AR="emxomfar" RANLIB="emxomfar s" \
+	LFLAGS="-s -Zcrtdll -Zstack 512  \
+	EXENAME="cday2.exe"
+
+win32:
+	$(MAKE) -f makefile.gnu cday \
+	CC="gcc -Zwin32 -O" O=".o" A=".a" AR="ar" \
+	LFLAGS="-s -Zsys -Zstack 512" EXENAME="cday95.exe"
+
+
+
