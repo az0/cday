@@ -147,7 +147,7 @@ typedef DOSFileData DIRSTRUCT;
 #if !defined(INC_DIRPORT)
 #if defined(DIRECTORY_POSIX)
 #include <dirent.h>
-#else // DOS-type directories, not POSIX
+#else /* DOS-type directories, not POSIX */
 #include <dir.h>
 typedef struct ffblk DIRSTRUCT;
 
@@ -208,7 +208,7 @@ typedef struct ffblk DIRSTRUCT;
 typedef unsigned int bit;	/* shorthand for C bit fields */
 typedef int TYPE;
 typedef signed int YEAR;
-typedef signed long JDN;	/* in 16DOS: 32bit: -2,147,483,648 to 2,147,483,647 */
+typedef signed long JDN;
 typedef struct			/* command line options */
 {
   bit sort:1;
@@ -263,13 +263,22 @@ GREG;
 #define T_BIRTHDAY 3
 typedef struct
 {
-  YEAR year;			/* zero means year unknown */
+  YEAR year;			/* zero means year unknown or n/a */
   TYPE type;			/* T_... (above) */
   char *text;
 }
-DATAENTRY;
+EVENT;
 
-#define SIZEOF_DATAENTRY sizeof(DATAENTRY)
+typedef struct
+{
+  char *fname;
+}
+LIBRARY;
+
+extern GREG greg;
+extern OPTS opts;
+extern MOPTS mopts;
+
 
 /* -- prototypes ----------------------------------------------------- */
 extern void criterr (char const *errmsg, ...);

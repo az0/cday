@@ -41,7 +41,7 @@ enum ListErrors         /* return values for LLScheck()                 */
     LIST_ERR_HEAD,      /* NULL first node pointer                      */
     LIST_NOT_CREATED,   /* List deleted or not created                  */
     LIST_INV_NUMBER,    /* List number out of range                     */
-    LIST_SYSTEM_NULL,   /* List system not initialized                  */
+    LIST_SYSTEM_NULL    /* List system not initialized                  */
 };
             /* NOTE: 'invalid last node pointer' errors will ONLY occur */
             /* when LLS.c is compiled with USE_LASTPTR defined ...      */

@@ -1,4 +1,3 @@
-/* +++Date last modified: 05-Jul-1997 */
 
 /* =======================================================================
     LLS.c           Generic Singly Linked Lists for fixed size data.
@@ -8,7 +7,8 @@
 
                     v1.00  94-08-21
                     v1.01  95-10-21  Changed ListCountInit to unsigned.
-		    v1.02  03-15-21  Changed LLS.h to lls.h
+		    v1.02  03-05-21  Changed LLS.h to lls.h
+		    v1.03  03-06-08  Added FREE and MALLOC from other file
 
                     Compile with NDEBUG not defined for debugging version.
                     Compile with NDEBUG defined for production version.
@@ -33,6 +33,9 @@
  /_|__|             A.Reitsma, Delft, The Netherlands.
 /  | \  --------------------------------------------------------------- */
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <stdarg.h>         /* variable arg handling */
 #include <assert.h>         /* debugging */
 
@@ -40,7 +43,6 @@
  #include <stdio.h> /* required for early Turbo compilers with assert() */
 #endif
 
-#include "ll_defs.h"        /* debugging incl MALLOC (re-) definition   */
 #include "lls.h"            /* also includes extkword.h if necessary    */
 
 #define NO_PROBLEMS LIST_NO_PROBLEMS /* local redefinition */
@@ -66,6 +68,9 @@ struct ListHead
 };
 
 #define ERR_MEMORY          -1
+
+#define MALLOC(size,type)   (type *) malloc( (size) * sizeof( type ))
+#define FREE(mem)           free( mem )
 
 #define NODE_MALLOC(list)   (struct Node *) \
                             MALLOC( ListControl[ list ].itemsize \

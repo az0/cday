@@ -1,9 +1,9 @@
 
 #  makefile for CDAY and GNU C compilers:
-#     GNU GCC 3.22
-#     EMX v0.9c
-#     RSXNT v1.4
-#     DJGPP v2
+#     GNU GCC
+#     EMX
+#     RSXNT
+#     DJGPP
 #
 
 # ------------------------------- definitions --------------------------
@@ -40,19 +40,11 @@ maya$(O) : maya.c maya.h makefile
 stardate$(O) : stardate.c stardate.h makefile
 	$(CC) $(CFLAGS) -c stardate.c
 
-
-
-
 libcal.a : $(OBJ) 
-#	if exist libcal.a del libcal.a
-#	rm libcal.a
 	$(AR) rc libcal.a $(OBJ) 
 	ranlib libcal.a
-
 
 clean :
 	$(RM) -f *.a
 	$(RM) -f *.o
-#	if exist *.o del *.o
-#	if exist *.o del *.obj
 

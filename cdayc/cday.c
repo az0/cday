@@ -23,6 +23,7 @@
  */
 
 
+
 #include <fcntl.h>
 #include <sys/ioctl.h>
 
@@ -36,13 +37,20 @@
 #include "scaldate.h"
 #include "datetime.h"
 
-#include "data.h"
 #if defined(INC_DATABASE)
 #include "library.h"
 #endif /* INC_CALENDAR */
 #if defined(INC_CALENDAR)
 #include "cal.h"
 #endif /* INC_CALENDAR  */
+
+
+OPTS opts;
+
+MOPTS mopts;
+
+GREG greg;
+
 
 
 int
@@ -308,21 +316,36 @@ exitfunc (void)
   if (events && LLSnodePtr2First (ListEvents))
 
     {
-      DATAENTRY dataentry;
+      EVENT event;
 
       do
 
 	{
-	  LLSnodeDataTo (ListEvents, &dataentry);
-	  FREE (dataentry.text);
+	  LLSnodeDataTo (ListEvents, &event);
+	  FREE (event.text);
 	}
       while (LLSnodePtr2Next (ListEvents));
       events = 0;
     }
+
+  if (libraries && LLSnodePtr2First (ListLibraries))
+
+    {
+      LIBRARY library;
+
+      do
+
+	{
+	  LLSnodeDataTo (ListLibraries, &library);
+	  FREE (library.fname);
+	}
+      while (LLSnodePtr2Next (ListLibraries));
+      libraries = 0;
+    }
 }				/* exitfunc() */
+#endif /* INC_DATABSE */
 
 
-#endif /*  */
 void
 show_banner (int force)
 {
@@ -409,9 +432,16 @@ show_version ()
 int
 main (int argc, char *argv[])
 {
-  time_t t;			/* long same as time_t */
+  time_t t;
   struct tm *my_tm;
   int i;
+
+
+  opts.showfrench = opts.showgregorian = opts.showmaya =
+    opts.showgue = opts.showjewish = opts.showjulian =
+    opts.showjdn = opts.showshire = opts.showmoon = TRUE;
+
+  opts.showevents = opts.showbirthdays = opts.showreminders = TRUE;
 
   mopts.debug = mopts.quiet = mopts.is_cgi = FALSE;
   mopts.display_mode = DISPLAY_TEXT;
@@ -427,7 +457,7 @@ main (int argc, char *argv[])
 
   if (mopts.is_cgi)
     {
-#ifdef NKAJS
+#ifdef THIS_NOT_TRUE
       printf ("HTTP/1.1 200 OK\r\n");
       printf ("Date: %s\n", asctime (localtime (&t)));
       printf ("Connection: close\r\n");	/* to do: check on this */
@@ -443,16 +473,17 @@ main (int argc, char *argv[])
     }
 
 #if defined(INC_DATABASE)
-  /* initilize safeties */
+  /* initilize clean-up */
   atexit (exitfunc);
 
   /* initilize linked list */
-  LLSsystemInit (2);
-  ListEvents = LLScreate (SIZEOF_DATAENTRY);
+  LLSsystemInit (3);
+  ListEvents = LLScreate (sizeof (EVENT));
+  ListLibraries = LLScreate (sizeof (LIBRARY));
   if (ERR_MEMORY == ListEvents)
     criterr ("unable to initilize primary linked list (memory error)\n");
+#endif /* INC_DATABASE */
 
-#endif /*  */
   /* set current time */
   tzset ();
   t = time (NULL);
@@ -602,7 +633,6 @@ main (int argc, char *argv[])
 		  greg.month = atoi (strncpy (ss, opt + 4, 2));
 		}
 	      if (strlen (opt + 2) >= 7)
-
 		{
 		  strncpy (ss, opt + 6, 7);
 		  ss[7] = NUL;
@@ -630,17 +660,21 @@ main (int argc, char *argv[])
       else
 
 	{
+#if defined(INC_DATABASE)
 	  if (file_exists (opt))
 	    {
-	      library_file_read (opt);
+	      library_file_add (opt);
 	    }
 	  else
 	    {
 	      if (!resource_exists (opt))
 		{
+#endif
 		  show_usage (TRUE);
+#if defined(INC_DATABASE)
 		}
 	    }
+#endif
 	}
     }				/* for */
   if (!gregorian_check_date (greg.year, greg.month, greg.mday))
@@ -661,10 +695,12 @@ main (int argc, char *argv[])
 
 #endif /* show calendars */
 
+
 #if defined(INC_DATABASE)
   if (opts.showevents || opts.showbirthdays)
-
     {
+      library_file_read_queued ();
+
       if (0 == events)
 
 	{
@@ -675,6 +711,7 @@ main (int argc, char *argv[])
 	}
 
       /* show */
+
       if ((opts.showbirthdays || opts.showevents) && events == 0)
 	{
 	  if (DISPLAY_HTML == mopts.display_mode)
@@ -707,6 +744,11 @@ main (int argc, char *argv[])
 	      printf ("\ndebug: %i total events\n", events);
 	    }
 	}
+    }
+#else
+  if (mopts.debug)
+    {
+      printf ("debug: not displaying database because not linked\n");
     }
 
 #endif /* INC_DATABASE */

@@ -6,6 +6,8 @@
 
 # ------------------------------- defintions ---------------------------
 
+CC = gcc
+
 INC = -I.  $(INC_DEF)
 CFLAGS = -O3 -Wall $(INC)
 LDFLAGS = -L. $(LIB_DEF)
@@ -13,7 +15,7 @@ LDFLAGS = -L. $(LIB_DEF)
 LIBS = $(INC_LIB)
 CLIBS = -L$(INC_LIB)
 
-SRC = commafmt.c daynum.c  fnsplit.c jdn_l.c l2roman.c lls.c \
+SRC = commafmt.c daynum.c  fnsplit.c jdn_l.c lls.c \
        ord_text.c scaldate.c w_wrap.c
 
 OBJ = $(SRC:.c=.o)

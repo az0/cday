@@ -60,9 +60,10 @@ int weeknum(int year, int month, int day)
 
       dn += (j1n = (int)((jan1date - (long)ISO_CAL) % 7L)) - 1;
       wn = dn / 7;
-//      if (ISO_CAL)
-//            wn += (j1n < 4);
-//      else
+/*      if (ISO_CAL)
+            wn += (j1n < 4);
+      else
+*/      
       ++wn;
       return wn;
 }

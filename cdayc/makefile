@@ -13,7 +13,7 @@ LDFLAGS = -L. $(LIB_DEF)
 LIBS = $(INC_LIB)
 CLIBS = -L$(INC_LIB)
 
-SRC = library.c data.c 
+SRC = library.c 
 
 OBJ = $(SRC:.c=.o)
 
@@ -45,9 +45,13 @@ libcday.a : $(OBJ)
 	$(AR) rc libcday.a $(OBJ) 
 	ranlib libcday.a
 
-cday : libcday.a cal/libcal.a misc/libmisc.a
-	$(CC) $(INC) cday.c libcday.a cal/libcal.a misc/libmisc.a
+cday : cday.c cday.h libcday.a cal/libcal.a misc/libmisc.a
+	$(CC) $(INC) -o cday cday.c libcday.a cal/libcal.a misc/libmisc.a
 #	$(CC) $(INC) cday.c *.o cal/*.o misc/*.o
+
+test : testcal.c cal/libcal.a misc/libmisc.a
+	$(CC) $(INC) -o testcal testcal.c cal/libcal.a misc/libmisc.a
+	./testcal
 
 clean :
 	rm *.o

@@ -18,7 +18,7 @@
 /* -- structures ----------------------------------------------------- */ 
   
 #ifndef __MINGW32__
-typedef unsigned long UINT32;	// try basetsd.h
+typedef unsigned long UINT32;	/* try basetsd.h */
 #endif	/*  */
 typedef struct 
 {

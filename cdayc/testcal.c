@@ -1,8 +1,41 @@
+/*
+ *  CDAY Calendar-Almanac
+ *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
+ *  http://cday.sourceforge.net
+ *
+ *    TESTCAL.C -- tests calendar math
+ *
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ *
+ */
+
+
+
+/*
+ * TO DO
+ *  - add other calendars
+ *  - make easier to read
+ *
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
-#include "calendar.h"
+#include "cday.h"
 #include "scaldate.h"
 
 
@@ -35,11 +68,11 @@ main ()
   printf ("Testing CDAY calendar math...\n");
 
   printf ("** daynum.c\n");
-  printf ("time.h:  yday = %i\n", my_tm->tm_yday);
+  printf ("time.h:  yday = %i\n", my_tm->tm_yday + 1); /* originally 0 to 365 */
   printf ("daynu.c: yday = %i\n",
-	  daynum (my_tm->tm_year + 1900, my_tm->tm_mon + 1, my_tm->tm_mday));
+	  daynum (my_tm->tm_year + 1900, my_tm->tm_mon + 1, my_tm->tm_mday)); /* 1 to 366 */
   printf ("matches: %s\n",
-	  ok (my_tm->tm_yday,
+	  ok (my_tm->tm_yday + 1,
 	      daynum (my_tm->tm_year + 1900, my_tm->tm_mon + 1,
 		      my_tm->tm_mday)));
   scalar = ymd_to_scalar (2003, 05, 25);
@@ -49,7 +82,7 @@ main ()
   printf ("ymd_to_scalar and back: %s\n", ok (iok, TRUE));
   
 /*long ymd_to_scalar (unsigned yr, unsigned mo, unsigned day)
-void scalar_to_ymd (long scalar, unsigned *yr, unsigned *mo, unsigned *day)*/
+void scalar_to_ymd (long scalar, unsigned *yr, unsigned *mo, unsigned *day)*/
     printf ("** Shire (2003-05-25):\n");
   my_shire_tm = shire_date (2003, 05, 25, 144);
 
@@ -62,5 +95,7 @@ void scalar_to_ymd (long scalar, unsigned *yr, unsigned *mo, unsigned *day)*/
 	  my_shire_tm->sh_mon);
   printf ("year: %i %s\n", my_shire_tm->sh_year,
 	  ok (my_shire_tm->sh_year, 7467));
+	  
+  exit(EXIT_SUCCESS);
 
 }
