@@ -2,11 +2,10 @@
 #define __LIBRARY_H__
 
 #include "cday.h"
-#ifdef INC_DIRPORT
-#include "dirport.h"
-#endif	/* INC_DIRPORT */
-#include "lls.h"
-#include "w_wrap.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 extern int ListLibraries;
 extern int libraries;
@@ -21,6 +20,10 @@ void library_file_queue (char *fname);
 void library_file_read_queued (void);
 void library_show (TYPE showtype);
 int library_sort (void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif	/* __LIBRARY_H__ */
 

@@ -1,6 +1,6 @@
 /*
  *  CDAY Calendar-Almanac
- *  Copyright (c), 2004 2003 by Andrew Ziem.  All rights reserved.
+ *  Copyright (c) 2003, 2004 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
  *  http://cday.sourceforge.net  
  *
@@ -36,9 +36,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <sys/stat.h>
 #include <getopt.h>
+#include <time.h>
 #include <wordexp.h>
+#include <limits.h>
+#include "lls.h"
 
 #define INC_DATABASE
 #define INC_CALENDAR
@@ -54,6 +58,7 @@
 #include "maya.h"
 #endif /* INC_CALENDAR  */
 
+#include "sniptype.h"
 
 OPTS opts;
 
@@ -248,7 +253,7 @@ get_ran_today ()
   if (-1 == rc)
     {
       // cannot stat (e.g., not found)
-      return FALSE;
+      return 0;
     }
 
 
@@ -524,7 +529,7 @@ show_banner (int force)
   if (!banner_sent || force)
     {
       printf (PROG_NAME " version " PROG_VER " -- " PROG_DATE "\n");
-      printf ("Copyright (C) 2003 by Andrew Ziem.  All Rights Reserved.\n");
+      printf ("Copyright (C) 2003, 2004 by Andrew Ziem.  All Rights Reserved.\n");
       printf
 	("This program comes with NO WARRANTY.  Redistribute freely under GPL.\n");
       printf ("\n");
@@ -534,7 +539,7 @@ show_banner (int force)
 void
 show_usage (int err)
 {
-  show_banner (TRUE);
+  show_banner (1);
 
   printf ("Usage: cday [OPTION]... [FILE...]\n");
   printf ("Display dates in several calendars and list historical events.\n");
@@ -581,7 +586,7 @@ show_usage (int err)
 void
 show_version ()
 {
-  show_banner (TRUE);
+  show_banner (1);
 
   if (NULL == getenv ("TZ"))
     {
@@ -637,11 +642,11 @@ main (int argc, char *argv[])
   /* Give variables default values. */
   opts.showfrench = opts.showgregorian = opts.showmaya =
     opts.showgue = opts.showjewish = opts.showjulian =
-    opts.showjdn = opts.showshire = opts.showmoon = TRUE;
+    opts.showjdn = opts.showshire = opts.showmoon = 1;
 
-  opts.showevents = opts.showbirthdays = opts.showreminders = TRUE;
+  opts.showevents = opts.showbirthdays = opts.showreminders = 1;
 
-  mopts.debug = mopts.quiet = mopts.is_cgi = FALSE;
+  mopts.debug = mopts.quiet = mopts.is_cgi = 0;
   mopts.display_mode = DISPLAY_TEXT;
 
   /* Is CGI detected? */
@@ -650,7 +655,7 @@ main (int argc, char *argv[])
     {
       if (NULL != strstr (getenv ("GATEWAY_INTERFACE"), "CGI"))
 	{
-	  mopts.is_cgi = TRUE;
+	  mopts.is_cgi = 1;
 	  mopts.display_mode = DISPLAY_HTML;
 	}
     }
@@ -755,7 +760,7 @@ main (int argc, char *argv[])
 	  break;
 
 	case 'o':
-	  mopts.once_daily = TRUE;
+	  mopts.once_daily = 1;
 	  break;
 
 	case 's':
@@ -837,7 +842,7 @@ main (int argc, char *argv[])
 	  break;
 
 	case DEBUG_OPTION:
-	  mopts.debug = TRUE;
+	  mopts.debug = 1;
 	  break;
 
 	case HTML_OPTION:
@@ -845,7 +850,7 @@ main (int argc, char *argv[])
 	  break;
 
 	case '?':
-	  show_usage (FALSE);
+	  show_usage (0);
 	  break;
 
 	default:
@@ -861,7 +866,7 @@ main (int argc, char *argv[])
       /* non-option argv-elements */
       while (optind < argc)
 	{
-	  library_file_add (argv[optind], FALSE);
+	  library_file_add (argv[optind], 0);
 	  optind++;
 	}
     }
@@ -948,8 +953,8 @@ main (int argc, char *argv[])
 	    printf ("debug: searching for more events\n");
 
 	  /* if no libraries added, scan current working directory */
-	  library_file_add ("./*", FALSE);
-	  library_file_add ("./lib/*", FALSE);
+	  library_file_add ("./*", 0);
+	  library_file_add ("./lib/*", 0);
 
 	  library_file_read_queued ();
 
@@ -957,10 +962,10 @@ main (int argc, char *argv[])
 	    {
 	      /* try universal directories */
 #if defined(__DOS__) || defined(__WIN32__)
-	      library_file_add ("c:\\program files\\cday\\lib\\*", FALSE);
+	      library_file_add ("c:\\program files\\cday\\lib\\*", 0);
 #else
-	      library_file_add ("~/cday/lib/*", FALSE);
-	      library_file_add ("/var/lib/cday/*", FALSE);
+	      library_file_add ("~/cday/lib/*", 0);
+	      library_file_add ("/var/lib/cday/*", 0);
 #endif
 	      library_file_read_queued ();
 	    }

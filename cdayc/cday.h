@@ -23,9 +23,6 @@
 
 #define PROG_DATE            __DATE__
 
-#define FALSE 0	
-#define TRUE 1
-
 
 /* -- variables ------------------------------------------------------ */
 typedef unsigned int bit;	/* shorthand for C bit fields */

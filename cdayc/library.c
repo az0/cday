@@ -1,6 +1,6 @@
 /*
  *  CDAY Calendar-Almanac
- *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
+ *  Copyright (c) 2003, 2004 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
  *  http://cday.sourceforge.net 
  *
@@ -39,6 +39,12 @@
 #include <sys/stat.h>
 #include "scaldate.h"
 #include "cal/cal.h"
+#ifdef INC_DIRPORT
+#include "dirport.h"
+#endif	/* INC_DIRPORT */
+#include "lls.h"
+#include "w_wrap.h"
+
 
 int ListLibraries;
 int libraries;
@@ -138,14 +144,14 @@ library_sort (void)
       fprintf (stderr, "\nerror: insufficient memory\n");
       fprintf (stderr,
 	       "warning: unable to initilize linked list for sorting (memory error)\n");
-      return FALSE;
+      return 0;
     }
   if (!LLSnodePtr2First (ListEvents))
 
     {
       fprintf (stderr,
 	       "warning: unable to initilize linked list for sorting\n");
-      return FALSE;
+      return 0;
     }
 
   do
@@ -165,7 +171,7 @@ library_sort (void)
   while (LLSnodePtr2Next (ListEvents));
   LLSdelete (ListEvents);
   ListEvents = ListSort;
-  return TRUE;
+  return 1;
 }				/* library_sort() */
 
 
@@ -191,14 +197,14 @@ filename_matches (char *fname, int force)
 	{
 	  /* matches one extension */
 	  if (force || i <= 1)
-	    return TRUE;
+	    return 1;
 	  /* month? */
 	  if (2 <= i && (i - 1) == greg.month)
-	    return TRUE;
+	    return 1;
 	}
     }
 
-  return FALSE;
+  return 0;
 
 }
 
@@ -239,7 +245,7 @@ library_file_read_queued (void)
   do
     {
       LLSnodeDataTo (ListLibraries, &l);
-      library_file_read (l.fname, FALSE);
+      library_file_read (l.fname, 0);
     }
   while (LLSnodePtr2Next (ListLibraries));
 
@@ -337,13 +343,13 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
       if (!gregorian_check_date (2000, m1, d1))
 	{
 	  fprintf (stderr, "cday: invalid date: %i-%i (md)\n", m1, d1);
-	  return FALSE;
+	  return 0;
 	}
     }
   else if (!gregorian_check_date (y, m1, d1))
     {
       fprintf (stderr, "cday: invalid date: %i-%i-%i (ymd)\n", y, m1, d1);
-      return FALSE;
+      return 0;
     }
 
   if (!force)
@@ -351,20 +357,20 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
       /* If wday specifies a day of week, compare to current day of week. */
       if (T_BIRTHDAY != e_type && -1 != wday && wday != greg.wday)
 	{
-	  return FALSE;
+	  return 0;
 	}
 
       /* Compare library month and day to current month/day */
       if ((T_EVENT == e_type || T_BIRTHDAY == e_type)
 	  && (m1 != greg.month || d1 != greg.mday))
 	{
-	  return FALSE;
+	  return 0;
 	}
 
       if (T_REMINDER == e_type
 	  && !date_between (greg.month, greg.mday, m1, d1, m2, d2))
 	{
-	  return FALSE;
+	  return 0;
 	}
     }
 
@@ -387,7 +393,7 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
     {
       fprintf (stderr, "error: unable to allocate %i bytes memory\n",
 	       (int) strlen (pszMessage) + 1);
-      return FALSE;
+      return 0;
     }
   strcpy (e.pszMessage, pszMessage);
 
@@ -398,7 +404,7 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
       fprintf (stderr, "error: unable to allocate %i bytes memory\n",
 	       (int) strlen (pszLanguage) + 1);
       free (e.pszMessage);
-      return FALSE;
+      return 0;
     }
   strcpy (e.pszLanguage, pszLanguage);
 
@@ -410,7 +416,7 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
 	       (int) strlen (pszCharset) + 1);
       free (e.pszMessage);
       free (e.pszLanguage);
-      return FALSE;
+      return 0;
     }
   strcpy (e.pszCharset, pszCharset);
 
@@ -418,7 +424,7 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
   LLSnodeAppendFrom (ListEvents, &e);
   events++;
 
-  return TRUE;
+  return 1;
 }
 
 void
