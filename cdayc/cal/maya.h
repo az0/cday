@@ -9,7 +9,7 @@
  
 /* -- structures ----------------------------------------------------- */ 
   
-typedef unsigned long JDN;
+typedef unsigned long MAYA_JDN;
 
 typedef struct 
 {
@@ -35,10 +35,10 @@ extern "C" {
 
 extern char *MayaTzolkinDays[];
 extern char *MayaHaabMonths[];
-extern char *SdnToMayaLongcountStr (JDN jdn, char *retstr);
-extern int SdnToTzolkin13 (JDN jdn);
-extern int SdnToTzolkin20 (JDN jdn);
-extern void SdnToHaab (JDN jdn, int *pMonth, int *pDay);
+extern char *SdnToMayaLongcountStr (MAYA_JDN jdn, char *retstr);
+extern int SdnToTzolkin13 (MAYA_JDN jdn);
+extern int SdnToTzolkin20 (MAYA_JDN jdn);
+extern void SdnToHaab (MAYA_JDN jdn, int *pMonth, int *pDay);
 
 #ifdef __cplusplus
 }

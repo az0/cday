@@ -1,15 +1,10 @@
 /*
  *  CDAY Calendar-Almanac
- *  Copyright (C) 2003 by Andrew Ziem. All Rights Resreved.
+ *  Copyright (C) 2003, 2004 by Andrew Ziem. All Rights Resreved.
  *
  *
  */
  
-/*
- * From <http://www.openbsd.org/porting.html>
- *  - Avoid include files that include other includes that
- */
-
 #ifndef __CDAY_H__
 #define __CDAY_H__
 
@@ -19,7 +14,7 @@
 #define MAX_FGETS_READ       1024
 
 #define PROG_NAME            "CDAY Calendar-Almanac"
-#define PROG_VER             "1.21 alpha"
+#define PROG_VER             "1.21"
 
 #define PROG_DATE            __DATE__
 
@@ -28,7 +23,7 @@
 typedef unsigned int bit;	/* shorthand for C bit fields */
 typedef int TYPE;
 typedef int YEAR;
-typedef long JDN;
+typedef unsigned long JDN;
 typedef struct			/* command line options */
 {
   bit sort:1;

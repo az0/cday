@@ -59,12 +59,12 @@ char *MayaHaabMonths[] = { "Uayeb",	/* extra period at end of year */
  *
  * returns: number of days in era (0 through MAYA_FULL_ERA)
  */
-JDN
-SdnToMayaDays (JDN jdn)
+MAYA_JDN
+SdnToMayaDays (MAYA_JDN jdn)
 {
-  JDN ret;
+  MAYA_JDN ret;
   if (MAYA_FIRST_JDN > jdn)
-    return (JDN) 0;
+    return (MAYA_JDN) 0;
   ret = jdn - MAYA_FIRST_JDN;
 
   /* get correct era */
@@ -74,21 +74,21 @@ SdnToMayaDays (JDN jdn)
       ret = ret - MAYA_FULL_ERA;
 
     }
-  return (JDN) ret;
+  return (MAYA_JDN) ret;
 }
 
 
 /*
- * given: JDN
+ * given: MAYA_JDN
  *
  * returns: Maya Loungcount components 
  *
  */
 void
-SdnToMayaLongcount (JDN jdn, int *pBaktun, int *pKatun, int *pTun,
+SdnToMayaLongcount (MAYA_JDN jdn, int *pBaktun, int *pKatun, int *pTun,
 		    int *pUnial, int *pKin)
 {
-  JDN i;
+  MAYA_JDN i;
   i = SdnToMayaDays (jdn);
   *pBaktun = i / 144000;
   i = i % 144000;
@@ -106,15 +106,15 @@ SdnToMayaLongcount (JDN jdn, int *pBaktun, int *pKatun, int *pTun,
 
 
 /*
- * given: JDN
+ * given: MAYA_JDN
  *
  * returns: string containing Maya long count
  *
  */
 char *
-SdnToMayaLongcountStr (JDN jdn, char *retstr)
+SdnToMayaLongcountStr (MAYA_JDN jdn, char *retstr)
 {
-  JDN i;
+  MAYA_JDN i;
   MAYALONGCOUNT mlc;
   i = SdnToMayaDays (jdn);
   i = i % 260;
@@ -128,12 +128,12 @@ SdnToMayaLongcountStr (JDN jdn, char *retstr)
 
 
 /*
- * returns: 1 to 13 of Maya Tzolkin date given a JDN 
+ * returns: 1 to 13 of Maya Tzolkin date given a MAYA_JDN 
  */
 int
-SdnToTzolkin13 (JDN jdn)
+SdnToTzolkin13 (MAYA_JDN jdn)
 {
-  JDN i;
+  MAYA_JDN i;
   i = (SdnToMayaDays (jdn) % 13) + 4;
 
   if (i > 13)
@@ -145,10 +145,10 @@ SdnToTzolkin13 (JDN jdn)
 
 
 /*
- * returns: 0 (Ahau) to 19 (Caunac) of Maya Tzolkin date given a JDN
+ * returns: 0 (Ahau) to 19 (Caunac) of Maya Tzolkin date given a MAYA_JDN
  */
 int
-SdnToTzolkin20 (JDN jdn)
+SdnToTzolkin20 (MAYA_JDN jdn)
 {
   MAYALONGCOUNT mlc;
   SdnToMayaLongcount (jdn, &mlc.baktun, &mlc.katun, &mlc.tun, &mlc.unial,
@@ -161,7 +161,7 @@ SdnToTzolkin20 (JDN jdn)
  * returns: month (1..18, 0=Uayeb) and day (0..19) of Maya Haab calendar
  */
 void
-SdnToHaab (JDN jdn, int *pMonth, int *pDay)
+SdnToHaab (MAYA_JDN jdn, int *pMonth, int *pDay)
 {
   int doy;
 
@@ -194,7 +194,7 @@ SdnToHaab (JDN jdn, int *pMonth, int *pDay)
 int
 main ()
 {
-  JDN jdn;
+  MAYA_JDN jdn;
   char str[100];
   int hm, hd;
   printf ("APRIL 15 1999\n");
@@ -202,11 +202,11 @@ main ()
   SdnToMayaLongcountStr (jdn, str);
   printf ("longcount (%lu): %s\n", jdn, str);
   printf ("Tzolkin: %i  %s(%i)\n", SdnToTzolkin13 (jdn),
-	  MayaTzolkinDays[SdnToTzolkin20 (JDN)], SdnToTzolkin20 (JDN));
+	  MayaTzolkinDays[SdnToTzolkin20 (MAYA_JDN)], SdnToTzolkin20 (MAYA_JDN));
   SdnToHaab (jdn, &hm, &hd);
   printf ("Haab: %i %s(%i)\n", hd, MayaHaabMonths[hm], hm);
   printf ("\nBEGINNING OF CALENDAR\n");
-  JDN = MAYA_FIRST_JDN;
+  MAYA_JDN = MAYA_FIRST_JDN;
   SdnToMayaLongcountStr (MAYA_FIRST_JDN, str);
   printf ("longcount (%lu): %s\n", jdn, str);
   printf (" --> should be 13.0.0.0.0\n");
