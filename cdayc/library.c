@@ -33,10 +33,12 @@
  *
  */
 
-#include <sys/stat.h>
-#include <string.h>
+#include <assert.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
 #include "scaldate.h"
+#include "cal/cal.h"
 
 int ListLibraries;
 int libraries;
@@ -134,7 +136,8 @@ events_compare (const void *C1, const void *C2)
     }
 
   if (0 == RetVal)
-    RetVal = strcasecmp (((EVENT *) C2)->text, ((EVENT *) C1)->text);
+    RetVal =
+      strcasecmp (((EVENT *) C2)->pszMessage, ((EVENT *) C1)->pszMessage);
   CompareResult = RetVal;
   return RetVal >= 0 ? 0 : 1;
 }				/* events_compare() */
@@ -252,7 +255,7 @@ library_file_read_queued (void)
   do
     {
       LLSnodeDataTo (ListLibraries, &l);
-      library_file_read (l.fname);
+      library_file_read (l.fname, FALSE);
     }
   while (LLSnodePtr2Next (ListLibraries));
 
@@ -338,7 +341,26 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
 
   e.type = e.year = 0;
   e.m1 = e.d1 = e.d2 = e.m2 = e.wday = -1;
-  e.text = NULL;
+  e.pszMessage = NULL;
+
+
+  /* validate */
+
+  assert (pszMessage != NULL);
+
+  if (0 == e.year)
+    {
+      if (!gregorian_check_date (2000, m1, d1))
+	{
+	  fprintf (stderr, "cday: invalid date: %i-%i (md)\n", m1, d1);
+	  return FALSE;
+	}
+    }
+  else if (!gregorian_check_date (y, m1, d1))
+    {
+      fprintf (stderr, "cday: invalid date: %i-%i-%i (ymd)\n", y, m1, d1);
+      return FALSE;
+    }
 
   if (!force)
     {
@@ -366,23 +388,47 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
 
   if (e_type == T_REMINDER)
     {
-      printf ("debug: adding reminder %s\n", pszMessage);
+/*      printf ("debug: adding reminder %s\n", pszMessage);*/
       e.m2 = m2;
       e.d2 = d2;
     }
   e.type = e_type;
+  e.wday = wday;
   e.year = y;
   e.m1 = m1;
   e.d1 = d1;
-  e.text = malloc (strlen (pszMessage) + 1);
-  if (NULL == e.text)
+  e.pszMessage = malloc (strlen (pszMessage) + 1);
+  if (NULL == e.pszMessage)
 
     {
       fprintf (stderr, "error: unable to allocate %i bytes memory\n",
 	       (int) strlen (pszMessage) + 1);
       return FALSE;
     }
-  strcpy (e.text, pszMessage);
+  strcpy (e.pszMessage, pszMessage);
+
+  e.pszLanguage = malloc (strlen (pszLanguage) + 1);
+  if (NULL == e.pszLanguage)
+
+    {
+      fprintf (stderr, "error: unable to allocate %i bytes memory\n",
+	       (int) strlen (pszLanguage) + 1);
+      free (e.pszMessage);
+      return FALSE;
+    }
+  strcpy (e.pszLanguage, pszLanguage);
+
+  e.pszCharset = malloc (strlen (pszCharset) + 1);
+  if (NULL == e.pszCharset)
+
+    {
+      fprintf (stderr, "error: unable to allocate %i bytes memory\n",
+	       (int) strlen (pszCharset) + 1);
+      free (e.pszMessage);
+      free (e.pszLanguage);
+      return FALSE;
+    }
+  strcpy (e.pszCharset, pszCharset);
 
   /* add record */
   LLSnodeAppendFrom (ListEvents, &e);
@@ -392,7 +438,7 @@ library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
 }
 
 void
-library_file_read (char *fname)
+library_file_read (char *fname, int force)
 {
   FILE *in;
   char line[MAX_FGETS_READ], szLanguage[30], szCharset[30], szCategory[30];
@@ -511,13 +557,26 @@ library_file_read (char *fname)
 	    }
 
 	  pszDate = &line[1];
+	  pszDate[8] = '\0';
 
 	  if (T_EVENT == e_type || T_BIRTHDAY == e_type)
 	    {
 	      int rc;
+	      char szMonth[3], szDay[3], szYear[5];
 
 	      /* date format: MMDD[YYYY] */
-	      rc = sscanf (pszDate, "%02i%02i%04i", &m1, &d1, &y);
+	      /* rc = sscanf (pszDate, "%02i%02i%0004i", &m1, &d1, &y); */
+	      rc = sscanf (pszDate, "%02s%02s%04s", szMonth, szDay, szYear);
+
+	      m1 = atoi (szMonth);
+	      d1 = atoi (szDay);
+	      y = atoi (szYear);
+
+	      if (2 == rc)
+		{
+		  y = 0;
+		  /* fprintf (stderr, "cday: debug: rc != 3, s=%s, y =%i\n", pszDate, y); */
+		}
 
 	    }
 	  else if (T_REMINDER == e_type)
@@ -549,134 +608,35 @@ library_file_read (char *fname)
 		{
 		  pszMessage2 =
 		    malloc (strlen (pszMessage) + 1 + 1 + strlen (&line[10]));
+		    if (NULL == pszMessge2)
+		    {
+			perror("malloc");
+			free(pszMessage);
+			return;
+		    }
 		  sprintf (pszMessage2, "%s %s", pszMessage, &line[10]);
 		  free (pszMessage);
 		  pszMessage = pszMessage2;
 		  pszMessage2 = NULL;
-		  if (mopts.debug)
-		    printf ("debug: Continued = %s\n", pszMessage);
 		  fpos = ftell (in);
 		}
 	    }
 
+	  /* return file position */
+
 	  if (0 != fseek (in, fpos, SEEK_SET))
 	    {
-	      perror ("seeking");
+	      perror ("fseek");
 	    }
+
+	  /* save event */
 
 	  library_entry_add (e_type, y, wday, m1, d1, m2, d2,
 			     pszMessage, szLanguage, szCharset,
-			     szCategory, FALSE);
+			     szCategory, force);
 
 	  free (pszMessage);
 	}
     }
   fclose (in);
 }				/* library_file_read() */
-
-
-
-void
-library_event_show (char *string, int indent)
-{
-  char *line, *end_line;
-  int last = 0, first = 0;
-  size_t len;
-  word_wrap (string, get_terminal_width () - indent);
-  line = string;
-  while (!last)
-
-    {
-      end_line = strchr (line, '\n');
-      if (NULL == end_line)
-
-	{
-	  last = 1;
-	  end_line = strchr (line, '\0');
-	}
-      len = end_line - line;
-      if (0 != first)
-
-	{
-	  printf ("\n");
-	  if (indent)
-	    printf ("%*c", indent, ' ');
-	}
-
-      else
-	first++;
-      printf ("%*.*s", (int) len, (int) len, line);
-      line = end_line + 1;
-    }
-}				/* library_show_event() */
-
-void
-library_show (TYPE showtype)
-{
-  int first = 0;
-  EVENT e;
-
-
-  if (!LLSnodePtr2First (ListEvents))
-    return;
-
-  do
-
-    {
-      LLSnodeDataTo (ListEvents, &e);
-      if (e.type == showtype)
-
-	{
-	  if (0 == first)
-
-	    {
-	      switch (showtype)
-		{
-		case T_EVENT:
-
-		  if (DISPLAY_HTML == mopts.display_mode)
-		    printf ("<H3>On this day...</H3>\n");
-		  else
-		    printf ("\nOn this day...\n");
-		  break;
-
-		case T_BIRTHDAY:
-
-		  if (DISPLAY_HTML == mopts.display_mode)
-		    printf ("<H3>Happy Birthday to...</H3>\n");
-
-		  else
-
-		    printf ("\nHappy Birthday to...\n");
-		  break;
-
-		case T_REMINDER:
-
-		  if (DISPLAY_HTML == mopts.display_mode)
-		    {
-		      printf ("<H3>Don't forget...</H3>\n");
-		    }
-		  else
-		    {
-		      printf ("\nDon't forget...\n");
-		    }
-		  break;
-
-		}
-
-	      ++first;
-
-	    }
-
-	  if (0 != e.year)
-	    printf ("In %4i ", e.year);
-
-	  library_event_show (e.text, e.year == 0 ? 2 : 8);
-	  if (DISPLAY_HTML == mopts.display_mode)
-	    printf ("<BR>\n");
-	  printf ("\n");
-	}
-    }
-  while (LLSnodePtr2Next (ListEvents));
-
-}				/* library_show() */

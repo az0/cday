@@ -49,6 +49,9 @@ cday : cday.c cday.h libcday.a cal/libcal.a misc/libmisc.a
 	$(CC) $(INC) -o cday cday.c libcday.a cal/libcal.a misc/libmisc.a
 #	$(CC) $(INC) cday.c *.o cal/*.o misc/*.o
 
+text2xml : text2xml.c libcday.a cal/libcal.a
+	$(CC) $(INC) -o text2xml text2xml.c libcday.a misc/libmisc.a cal/libcal.a
+
 test : testcal.c cal/libcal.a misc/libmisc.a
 	$(CC) $(INC) -o testcal testcal.c cal/libcal.a misc/libmisc.a
 	./testcal

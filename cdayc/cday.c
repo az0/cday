@@ -62,6 +62,111 @@ MOPTS mopts;
 GREG greg;
 
 
+void
+library_event_show (char *string, int indent)
+{
+  char *line, *end_line;
+  int last = 0, first = 0;
+  size_t len;
+  word_wrap (string, get_terminal_width () - indent);
+  line = string;
+  while (!last)
+
+    {
+      end_line = strchr (line, '\n');
+      if (NULL == end_line)
+
+	{
+	  last = 1;
+	  end_line = strchr (line, '\0');
+	}
+      len = end_line - line;
+      if (0 != first)
+
+	{
+	  printf ("\n");
+	  if (indent)
+	    printf ("%*c", indent, ' ');
+	}
+
+      else
+	first++;
+      printf ("%*.*s", (int) len, (int) len, line);
+      line = end_line + 1;
+    }
+}				/* library_show_event() */
+
+void
+library_show (TYPE showtype)
+{
+  int first = 0;
+  EVENT e;
+
+
+  if (!LLSnodePtr2First (ListEvents))
+    return;
+
+  do
+
+    {
+      LLSnodeDataTo (ListEvents, &e);
+      if (e.type == showtype)
+
+	{
+	  if (0 == first)
+
+	    {
+	      switch (showtype)
+		{
+		case T_EVENT:
+
+		  if (DISPLAY_HTML == mopts.display_mode)
+		    printf ("<H3>On this day...</H3>\n");
+		  else
+		    printf ("\nOn this day...\n");
+		  break;
+
+		case T_BIRTHDAY:
+
+		  if (DISPLAY_HTML == mopts.display_mode)
+		    printf ("<H3>Happy Birthday to...</H3>\n");
+
+		  else
+
+		    printf ("\nHappy Birthday to...\n");
+		  break;
+
+		case T_REMINDER:
+
+		  if (DISPLAY_HTML == mopts.display_mode)
+		    {
+		      printf ("<H3>Don't forget...</H3>\n");
+		    }
+		  else
+		    {
+		      printf ("\nDon't forget...\n");
+		    }
+		  break;
+
+		}
+
+	      ++first;
+
+	    }
+
+	  if (0 != e.year)
+	    printf ("In %4i ", e.year);
+
+	  library_event_show (e.pszMessage, e.year == 0 ? 2 : 8);
+	  if (DISPLAY_HTML == mopts.display_mode)
+	    printf ("<BR>\n");
+	  printf ("\n");
+	}
+    }
+  while (LLSnodePtr2Next (ListEvents));
+
+}				/* library_show() */
+
 
 int
 get_terminal_width (void)
@@ -384,7 +489,10 @@ exitfunc (void)
 
 	{
 	  LLSnodeDataTo (ListEvents, &event);
-	  FREE (event.text);
+	  FREE (event.pszCategory);
+	  FREE (event.pszCharset);
+	  FREE (event.pszLanguage);
+	  FREE (event.pszMessage);
 	}
       while (LLSnodePtr2Next (ListEvents));
       events = 0;
@@ -560,9 +668,9 @@ main (int argc, char *argv[])
   LLSsystemInit (3);
   ListEvents = LLScreate (sizeof (EVENT));
   ListLibraries = LLScreate (sizeof (LIBRARY));
-  if (ERR_MEMORY == ListEvents)
+  if (ERR_MEMORY == ListEvents || ERR_MEMORY == ListLibraries)
     {
-      criterr ("unable to initilize primary linked list (memory error)\n");
+      criterr ("error initilizing linked list (memory error)\n");
     }
 #endif /* INC_DATABASE */
 
@@ -847,6 +955,9 @@ main (int argc, char *argv[])
 	  /* if no libraries added, scan current working directory */
 	  library_file_add ("./*", FALSE);
 	  library_file_add ("./lib/*", FALSE);
+
+	  library_file_read_queued ();
+
 	  if (0 == events)
 	    {
 	      /* try universal directories */
