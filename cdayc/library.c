@@ -608,7 +608,7 @@ library_file_read (char *fname, int force)
 		{
 		  pszMessage2 =
 		    malloc (strlen (pszMessage) + 1 + 1 + strlen (&line[10]));
-		  if (NULL == pszMessge2)
+		  if (NULL == pszMessage2)
 		    {
 		      perror ("malloc");
 		      free (pszMessage);
