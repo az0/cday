@@ -133,7 +133,7 @@ $banners[]="<a href=\"http://ChristianAnswers.Net/gospel/noentry.html\"><img src
 
 
 // seed random
-srand((float) microtime() * 10000000);
+srand($month+$day+$year);
 
 $banner = $banners[array_rand($banners)];
 

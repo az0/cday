@@ -1,26 +1,31 @@
 <?php
 
-$wipe_mode = FALSE; // delete data before inserting
+$wipe_mode = TRUE; // delete data before inserting
+$run_from_webserver = FALSE; // do not leave set to TRUE
 
 /*
 **
 ** READ ME
+**
 ** DO NOT run this from your web server.
+**
 ** Run this once to import text libraries to MySQL/PostgreSQL for 
-** faster operation.
+** faster operation.  From the command line, type [php import_file.php].
+**
+**	
 **
 */
 
-if (!empty($_SERVER['GATEWAY_INTERFACE']))
+if (!$run_from_webserver and !empty($_SERVER['GATEWAY_INTERFACE']))
 {
-    echo ("<P>This does not run from web servers.</P>\n");
+    echo ("<P>This script does not run from web servers.</P>\n");
     die();
 }
 
 require_once('cfg.php');
 require_once('db_file.php');
 
-$mydbfile = new DbFile();
+$mydbfile = new DbFile($cfg['file_path']);
 
 if (DB_PGSQL == $cfg['db'])
 {
@@ -41,14 +46,29 @@ if (FALSE != $mydbfile->get_error())
 
 if (FALSE != $mydbsql->get_error())
 {
-    echo ("db_xxsql() error: ".$mydbsql->get_error()."\n");
+    echo ("db_(my/pg)sql() error: ".$mydbsql->get_error()."\n");
     return FALSE;
 }
 
-$time_begin = time();
-$mydbfile->look(0,0);
-echo "Search took ".(time() - $time_begin)." seconds.\n";
+if (FALSE != $mydbfile->get_error())
+{
+    echo ("db_filel() error: ".$mydbfile->get_error()."\n");
+    return FALSE;
+}
 
+
+
+
+$time_begin = time();
+$mydbfile->look('*','*');
+if (FALSE != $mydbfile->get_error())
+{
+    echo ("Error: mydbfile->look: ".$mydbfile->get_error()."\n");
+    die();
+}
+
+
+echo ("Search took ".(time() - $time_begin)." seconds.\n");
 
 
 if ($wipe_mode)
@@ -56,26 +76,30 @@ if ($wipe_mode)
     $time_begin = time();
     $mydbsql->wipe();
     echo "Wipe took ".(time() - $time_begin)." seconds.\n";
-    
-}    
+}else
+{
+    echo ("Omitting wiping stage...\n");
+    echo ("NOTE: If you want to replace existing data, enable the wipe stage.\n");
+}
 
 $time_begin = time();
 $results = $mydbfile->get_matches();
 
-foreach ($results as $result)
+if (!$results)
 {
-    if ('B' == $result['type'] or 'S' == $result['type'])
+    echo ("Error: mydbfile->get_matches: ".$mydbfile->get_error()."\n");
+    die();
+}
+else
+{
+    foreach ($results as $result)
     {
-	$rc = $mydbsql->record_item($result['type'],$result['text'],$result['year'],$result['month'],$result['day']);
-    }
-    elseif ('R' == $result['type'])
-    {
-	//print_r($result);sleep(1000);
-	$rc = $mydbsql->record_item($result['type'],$result['text'],FALSE,$result['b_month'],$result['b_day'],$result['e_month'],$result['e_day']);    
-    }
-    if (FALSE == $rc)
-    {
-	echo ("Error adding: ".$mydbsql->get_error()."\n");
+        $rc = $mydbsql->put_event($result);
+
+	if (!$rc)
+	{
+	    echo ("Error adding: ".$mydbsql->get_error()."\n");
+	}	
     }
 }
 echo "Insert took ".(time() - $time_begin)." seconds.\n";

@@ -45,7 +45,7 @@ class DbPostgreSql extends Db
 	}
 	
 	$this->is_error = FALSE;
-	$this->items_position = 0;
+	$this->events_position = 0;
 	
 	//$this->dbx = @pg_connect("user=$db_user password=$db_password dbname=$db_dbname");
 	//$this->dbx = pg_connect("dbname=$db_dbname");
@@ -93,23 +93,33 @@ class DbPostgreSql extends Db
 	
     } // end database connection ok
 }
-    
-    function look($month = FALSE, $day = FALSE)
+
+    function look($month = FALSE, $day = FALSE, $year = FALSE)
     {
 	if ($this->is_error)
 	{
-	    return(FALSE);
+	    return FALSE;
 	}
 	
-	if (FALSE == $month or FALSE == $day)
+	if (FALSE == $month)
 	{
 	    $month = (int) date('n');
-	    $day = (int) date('d');
+
 	}
 	
-	// birthdays, regular events
+	if (FALSE == $day)
+	{
+	    $day = (int) date('d');	
+	}
+
+	if (FALSE == $year)
+	{
+	    $year = (int) date('Y');	
+	}
+    
+	// birthdays, regular events, holidays
 	
-	$where = "WHERE (event_type = 'B' or event_type = 'S')";
+	$where = "WHERE (type = 'B' or type = 'S' or type='H')";
 	
 	if ($month> 0 and $day > 0)
 	{
@@ -155,7 +165,7 @@ class DbPostgreSql extends Db
 	    
 	while ($row = pg_fetch_array($result))
 	{
-	    $this->add_item($row['message'], $row['event_type'], $row['year'], $row['month'], $row['day']);
+	    $this->memorize_event($row);
 	    $num_found++;
 	}
 	
@@ -165,7 +175,7 @@ class DbPostgreSql extends Db
 	
 	if ($month > 0 and $day > 0)	
 	{
-    	    $where = " WHERE event_type = 'R' and month <= $month and $month <= e_month and day <= $day and $day <= e_day ";
+    	    $where = " WHERE type = 'R' and month <= $month and $month <= e_month and day <= $day and $day <= e_day ";
 	    $sql = "SELECT * FROM events $where";
 
     	    //echo "sql = $sql\n";
@@ -181,7 +191,7 @@ class DbPostgreSql extends Db
 	    
 	    while ($row = pg_fetch_array($result))
 	    {
-		$this->add_item($row['message'], $row['event_type'], FALSE, $row['month'], $row['day'], $row['e_month'], $row['e_day']);
+		$this->memorize_event($row);
 		$num_found++;
 	    }
 	    
@@ -202,27 +212,44 @@ class DbPostgreSql extends Db
     
     }
     
-    function record_item($type, $text, $year, $month, $day, $e_month= FALSE, $e_day =FALSE)
+    function put_event($event)
     {
+	extract($event);
+    
 	if (function_exists('pg_escape_string'))
 	{
-	    $text = pg_escape_string($text);
+	    $message = pg_escape_string($message);
 	}
 	else
 	{
-	    $text = addslashes($text);
+	    $message = addslashes($message);
 	}
 	
-	if ('B' == $type or 'S' == $type)
+	if ('B' == $type or 'S' == $type or 'H' == $type)
 	{
-	    $fields = " (event_type, message, year, month, day) ";
-	    $values = " VALUES ('$type', '$text', $year, $month, $day) ";
+	    // birthdays, events, holidays
+	    $fields = " (type, message, year, month, day) ";
+	    $values = " VALUES ('$type', '$message', $year, $month, $day) ";
+	}
+	elseif ('M' == $type)
+	{
+	    // moveable feasts (e.g. Easter)
+	    $fields = " (type, message, moveable_feast) ";
+	    $values = " VALUES ('$type', '$message', '$moveable_feast') ";    
 	}
 	elseif ('R' == $type)
 	{
-	    $fields = " (event_type, message, month, day, e_month, e_day) ";
-	    $values = " VALUES ('$type', '$text', $month, $day, $e_month, $e_day) ";
+	    // reminders (which may span a range)
+	    $fields = " (type, message, month, day, e_month, e_day) ";
+	    $values = " VALUES ('$type', '$message', $month, $day, $e_month, $e_day) ";
 	}	    
+	else
+	{
+	    $this->is_error = TRUE;
+	    $this->error_message = "Unknown event type $type";
+	    return FALSE;
+	}
+	
 	$sql = "INSERT INTO events $fields $values ";
 
 	$result = pg_query($this->dbx, $sql);
@@ -231,10 +258,10 @@ class DbPostgreSql extends Db
 	{
 	    $this->is_error = TRUE;
 	    $this->error_message = "Cannot save data: ".pg_result_error($result).": $sql";
-	    return (FALSE);
+	    return FALSE;
 	}
 	
-	return(TRUE);
+	return TRUE;
     
     }
     
@@ -259,8 +286,8 @@ if ($test_pgsql)
     else
     {
 	$mydb->look();
-	$items = $mydb->get_matches();
-	print_r($items);
+	$events = $mydb->get_matches();
+	print_r($events);
     }
 }
 

@@ -25,24 +25,33 @@
 // 	thing made that was made."
 
 
-$test = FALSE;
+$test_dbfile = FALSE;
 
 require_once('db.php');
+require_once('calendar.php');
+
 
 class DbFile extends Db
 {
-    var $search_path;
+    var $search_paths;
     var $months;
 
-    function DbFile()
+    function DbFile($in_paths)
     {
-	
-	$this->search_path[] = getcwd();
-	if (is_dir(getcwd()."/lib"))
+	$paths = explode(":",$in_paths);
+	foreach ($paths as $path)
 	{
-	    $this->search_path[] = getcwd()."/lib";
+	    if (is_dir($path))
+	    {
+		$this->search_paths[] = $path;
+	    }
 	}
-
+	
+	if (!is_array($this->search_paths) or 0 == array_count_values($this->search_paths))
+	{
+    	    $this->search_paths[] = getcwd();	
+	}
+	
 	$this->months = array('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
 
     }
@@ -70,23 +79,31 @@ class DbFile extends Db
 	if ($this->day > 0 and !($b_day <= $this->day) and ($this->day<= $e_day))	
 	    return(FALSE);
 	
-
 	return TRUE;
-    
     }
     
-    function look($month = -1, $day = -1)
+    // Look for matches and save them internally.
+    // Returns boolean indicating success.
+    function look($month = FALSE, $day = FALSE, $year = FALSE)
     {
-	if (-1 == $month or -1 == $day)
+	if (FALSE == $month)
 	{
 	    $month = (int) date('n');
-	    $day = (int) date('d');
 	}
+	if (FALSE == $day)
+	{
+	    $day = (int) date('d');
+	}	
+	if (FALSE == $year)
+	{
+	    $year = (int) date('Y');
+	}
+		
         $this->month = $month;
 	$this->day = $day;
-	
-	
-	foreach ($this->search_path as $search_path)
+	$this->year = $year;	
+
+	foreach ($this->search_paths as $search_path)
 	{
 	    $rc = $this->find_files($search_path);
 	    
@@ -98,16 +115,20 @@ class DbFile extends Db
 	
 	if (FALSE == $file_list)
 	{
-	    return (FALSE);
+	    $this->is_error = TRUE;
+	    $this->error_message = "No data files found";
+	    return FALSE;
 	}	
 	
 	foreach ($file_list as $f)
 	{
-	
 	    $this->search_file($f);
 	}
+	
+	return TRUE;
     }
     
+    // Searches a file for matches.  The file type is derived from Patrick Kincaid's TODAY/PC.
     function search_file($file)
     {
 
@@ -128,53 +149,82 @@ class DbFile extends Db
 	    $natural_position = ftell($f);
 	    if ('B' == $type || 'S' == $type)
 	    {
+		// birthdays, events
     		if (eregi("^([BS])([0-9]{2})([0-9]{2})([0-9 ]{4}) ", $line, $regs))
 		{
-		    //print_r($regs);
-		    $month = $regs[2];
-		    $day = $regs[3];
-		    $year = $regs[4];
+		    unset($event);
+		    $event['type'] = $regs[1];
+		    $event['month'] = (int) $regs[2];
+		    $event['day'] = (int) $regs[3];
+		    $event['year'] = (int) $regs[4];
 		    if ('    ' == $regs[4])
 		    {
-			$year = 'NULL';
+			$event['year'] = 'NULL';
 		    }
-		    $text = substr($line, 10);
+		    $event['message'] = substr($line, 10);
 		    // sneak look at next line
 		    $next_found = FALSE;
 		    while (eregi("^".substr($line,0,9)."C", ($next_line = fgets($f, 4096)), $next_regs))
 		    {
 			$next_found = TRUE;
-			$text .= " ".substr($next_line, 10);
+			$event['message'] .= " ".substr($next_line, 10);
 		    }
-		    
 		    if (!$next_found)
 		    {
 			fseek($f,$natural_position);
 		    }
 		    
-		    if ($this->matches($month,$day))
+		    if ($this->matches($event['month'],$event['day']))
 		    {	    
-			$this->add_item($text, $type, $year, $month, $day);
+			$this->memorize_event($event);
 		    }
 		}
 	    }
 	    elseif ('R' == $type)
 	    {
-    		if (eregi("^([R])([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2}) ", $line, $regs))
-		{
-    		    //print_r($regs);sleep(5);
-		    $b_month = $regs[2];
-		    $b_day = $regs[3];
-		    $e_month = $regs[4];
-		    $e_day = $regs[5];
-		    $text = substr($line, 10);
-		    if ($this->matches_range($b_month,$b_day,$b_month,$b_day))
+		// reminders (range specified)
+    		if (eregi("^([R])([0-9]{2})([0-9]{2})([0-9 ]{2})([0-9 ]{2})([0-9 ]{1})", $line, $regs))
+		{		    
+		    unset($event);	
+		    $event['type'] = 'R';		    	
+		    $event['b_month'] = (int) $regs[2];
+		    $event['b_day'] = (int) $regs[3];
+		    $event['e_month'] = (int) $regs[4];
+		    $event['e_day'] = (int) $regs[5];
+		    $event['dow'] = (int) $regs[6];
+		    $event['message'] = substr($line, 10);
+		    print_r($event);
+		    if ($this->matches_range($event['b_month'],$event['b_day'],$event['e_month'],$event['e_day']))
 		    {	    
-			$this->add_item($text, $type, FALSE, $b_month, $b_day,$e_month,$e_day);
+			$this->memorize_event($event);
 		    }
 		}
 	    
 	    }
+	    elseif ('M' == $type)
+	    {
+		if (eregi("^([M])([[:alnum:]]+) ", $line, $regs))
+		{    	    
+		// moveable feasts (e.g. Easter)
+		    $event['type'] = 'M';		    			
+		    $event['message'] = substr($line, 10);
+		    $event['moveable_feast'] = $regs[2];
+		    
+		    if ($this->day > 0 and $this->month > 0)
+		    {
+			if (is_moveable_feast_today($event['moveable_feast'], $this->year, $this->month, $this->day))
+			{
+    			    $this->memorize_event($event);			
+			}
+		    }	
+		    else
+		    {
+    			$this->memorize_event($event);		    
+		    }	    
+		}
+	    }
+	    
+	    
 	}
 	
 	fclose($f);
@@ -209,7 +259,6 @@ class DbFile extends Db
     
     function find_files($path)
     {
-    
     	if ($dir = opendir($path))
 	{
 	    while (($fname = readdir($dir)) != FALSE)
@@ -234,12 +283,20 @@ class DbFile extends Db
 };
 
 
-if ($test)
+if ($test_dbfile)
 {
-    $MyDbFile = new DbFile();
+    require_once('cfg.php');
     
-    $MyDbFile->look(0,0);
+    echo ("Initilizing DbFile for test...\n");
+    $MyDbFile = new DbFile($cfg['file_path']);
+
+    echo ("Looking...\n");    
+    $MyDbFile->look(4,11);
+    
+    echo ("Getting matches...\n");    
     $items = $MyDbFile->get_matches();
+
+    echo ("Matches...\n");        
     print_r($items);
 }
 

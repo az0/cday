@@ -173,10 +173,10 @@ function find_name($s)
     (Acts 16:30).  This implies you have to stop trying to be morally
     perfect to save yourself.  Being morally perfect won't save you.  Going
     to church won't save you.  God knows that, and frankly, it makes you 
-    seem silly.  Stop.  Believe in Jesus's perfection and its basis to 
+    seem silly.  Stop.  Believe in Jesus' perfection and its basis to 
     save you.  If your faith needs a little brick and mortar, remember Jesus
     rose from the dead.  It's both a fact and a miracle, a confirmation of 
-    Jesus's identity.
+    Jesus' identity.
     
     Good, you're forgiven.  (Sigh.) 
 
@@ -192,7 +192,7 @@ function find_name($s)
     Then, speak for God.  Be God's witness for others, and tell them about
     him. You might as well, you've been reading this for five minutes.
     
-    Finally, encourge your spiritual brothers and sisters--and be encouraged--
+    Finally, encourage your spiritual brothers and sisters--and be encouraged--
     by meeting with them. Don't be a Lone Ranger Christian.  It doesn't work.  
     Find others who believe in the Bible.
     
@@ -236,18 +236,34 @@ if (FALSE != $mydb->get_error())
 }
 else
 {
-    if (FALSE == $mydb->look($month,$day))
+    if (!$mydb->look($month,$day,$year))
     {
 	echo ("<P>Error: Cannot find events: ".$mydb->get_error()."</P>\n");	
     }
     
-    $events_birthdays = $events_events = $events_reminders = 0;
+    $events_birthdays = $events_events = $events_reminders = $events_holidays = 0;
+
+    while (FALSE != ($event = $mydb->get_match('H')))
+    {
+	if (0 == $events_holidays)
+	{
+	    echo "<H3>".gettext("Holidays")."</H3>\n";    
+	}
+	$events_holidays++;
+	echo ("<P>".$event['message']." </P>\n");
+    }
+    if ($events_holidays > 0)
+    {
+	echo "</P>\n";
+    }
     
-    while (FALSE != ($item = $mydb->get_match('B')))
+    $mydb->rewind();    
+    
+    while (FALSE != ($event = $mydb->get_match('B')))
     {
 	if (0 == $events_birthdays)
 	{
-	    echo "<H3>Birthdays</H3>\n";
+	    echo "<H3>".gettext("Birthdays")."</H3>\n";
 	    echo "<P>";
 	}
 	if ($events_birthdays > 0)
@@ -255,18 +271,18 @@ else
 	    echo "<BR>";
 	}
 	$events_birthdays++;
-	if (strpos($item['text'],',',0))
+	if (strpos($event['message'],',',0))
 	{
-	    $name = find_name($item['text']);
-	    $description = substr($item['text'], strlen($name));
+	    $name = find_name($event['message']);
+	    $description = substr($event['message'], strlen($name));
 	}
 	else
 	{
-	    $name = $item['text'];	
+	    $name = $event['message'];	
 	    $description = FALSE;
 	}
 	
-	echo ($item['year']." ");
+	echo ($event['year']." ");
 	echo ("<A href=\"http://www.wikipedia.org/w/wiki.phtml?search=".urlencode($name)."\" target=\"_blank\">$name</A>");
 	if (strlen($description)>1)
 	{
@@ -281,11 +297,11 @@ else
     
     $mydb->rewind();
     
-    while (FALSE != ($item = $mydb->get_match('S')))
+    while (FALSE != ($event = $mydb->get_match('S')))
     {
 	if (0 == $events_events)
 	{
-	    echo "<H3>Events</H3>\n";    
+	    echo "<H3>".gettext("Events")."</H3>\n";    
 	    echo "<P>";
 	}elseif ($events_events > 0)
 	{
@@ -293,7 +309,7 @@ else
 	}
 	
 	$events_events++;
-	echo ($item['year']." ".$item['text']."\n");
+	echo ($event['year']." ".$event['message']."\n");
     }
     if ($events_events > 0)
     {
@@ -302,29 +318,66 @@ else
     
     $mydb->rewind();    
 
-    while (FALSE != ($item = $mydb->get_match('R')))
+    while (FALSE != ($event = $mydb->get_match('R')))
     {
 	if (0 == $events_reminders)
 	{
-	    echo "<H3>Reminders</H3>\n";    
+	    echo "<H3>".gettext("Reminders")."</H3>\n";    
 	}
-	$events_reminderss++;
-	echo ("<P>".$item['text']." </P>\n");
+	$events_reminders++;
+	echo ("<P>".$event['message']." </P>\n");
     }
     
     
 }	
 
-echo "<P>That's all for today.</P>\n";
+echo "<P>".gettext("That's all for today.")."</P>\n";
 
-echo "<A href=\"cday.php?m=".date('n',$today - 24*60*60)."&d=".date('j',$today - 24*60*60)."&y=".date('Y',$today - 24*60*60)."\">&lt;&lt; Yesterday</A>\n";
+// begin yesterday/tomorrow navigation
+echo "<A href=\"cday.php?m=".date('n',$today - 24*60*60)."&d=".date('j',$today - 24*60*60)."&y=".date('Y',$today - 24*60*60)."\">&lt;&lt; ".gettext("Yesterday")."</A>\n";
 
 if (date('Ymd',$today) != date('Ymd',time()))
 {
-    echo "<A href=\"cday.php\">Today</A>\n";
+    echo "<A href=\"cday.php\">".gettext("Today")."</A>\n";
 }    
-echo "<A href=\"cday.php?m=".date('n',$today + 24*60*60)."&d=".date('j',$today + 24*60*60)."&y=".date('Y',$today + 24*60*60)."\">Tomorrow &gt;&gt;</A>\n";
+echo "<A href=\"cday.php?m=".date('n',$today + 24*60*60)."&d=".date('j',$today + 24*60*60)."&y=".date('Y',$today + 24*60*60)."\">".gettext("Tomorrow")." &gt;&gt;</A>\n";
 // to do: remove tomorrow random, because one day there will be no tomorrow
+
+// begin jump menu
+echo ("<FORM methood=\"get\" action=\"cday.php\">\n");
+echo ("<SELECT name=\"m\" title=\"jump day\">\n");
+echo ("<!-- $month -->");
+for ($i = 1; $i <= 12; $i++)
+{
+    if ($i == $month)
+    {
+	$default = " SELECTED";
+    }
+    else
+    {
+	$default = "";
+    }
+    echo ("<OPTION value=\"$i\"$default>".date('M',mktime(0,0,0,$i,$day,$year))."</OPTION>\n");
+}
+echo ("</SELECT>\n");
+
+echo ("<SELECT name=\"d\">\n");
+for ($i = 1; $i <= 31; $i++)
+{
+    if ($i == $day)
+    {
+	$default = " SELECTED";
+    }
+    else
+    {
+	$default = "";
+    }
+    echo ("<OPTION value=\"$i\"$default>$i</OPTION>\n");
+}
+echo ("</SELECT>\n");
+
+echo ("<INPUT type=\"submit\" value=\"Go\">\n");
+echo ("</FORM>\n");
 
 include('banners.php');
 

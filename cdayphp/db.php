@@ -28,13 +28,14 @@ class Db
     var $error_message;
     var $month;
     var $day;
-    var $items;
-    var $items_position;
+    var $year;
+    var $events;
+    var $events_position;
     
     function Db()
     {
 	$this->is_error = FALSE;
-	$this->items_position = 0;
+	$this->events_position = 0;
     }
     
     function get_error()
@@ -47,37 +48,39 @@ class Db
     }
     
 
-    function add_item($text, $type, $year, $month, $day, $e_month = FALSE, $e_day = FALSE)
+    function memorize_event($event)
     {
 	// "And which of you by being anxious can add one day to his span
 	// 	of life?" -- Jesus, Matthew 6:27
-	
-	if ('B' == $type or 'S' == $type)
-	{
-	    $item = array('text' => $text, 'type' => $type, 'year' => $year, 'month' => $month, 'day' => $day);
-	}
-	elseif ('R' == $type)
-	{
-	    $item = array('text' => $text, 'type' => $type, 'b_month' => $month, 'b_day' => $day, 'e_month' => $e_month, 'e_day' => $e_day);		
-	    //print_r($item);sleep(5);	    
-	}
-	$this->items[] = $item;	
+	$this->events[] = $event;	
+	return TRUE;
     }
     
     function get_matches()
     {
-	return ($this->items);
+	if (!is_array($this->events) or empty($this->events))
+	{
+	    $this->is_error = TRUE;
+	    $this->error_message = "No data";
+	    return FALSE;
+	}
+	
+	return ($this->events);
     }
 
     function get_match($type = 'all')
     {
-        //echo "pos=".$this->items_position." count=".count($this->items)."\n";    
-	for (;$this->items_position < count($this->items); $this->items_position++)
+        //echo "pos=".$this->events_position." count=".count($this->events)."\n";    
+	for (;$this->events_position < count($this->events); $this->events_position++)
 	{
-	    //echo "type = ".$this->items[$this->items_position]['type']."\n";
-	    if ($type == 'all' or $type == $this->items[$this->items_position]['type'])
+	    //echo "type = ".$this->events[$this->events_position]['type']."\n";
+	    if ('M' == $this->events[$this->events_position]['type'])
 	    {
-		return ($this->items[$this->items_position++]);
+		 $this->events[$this->events_position]['type'] = 'H';
+	    }
+	    if ($type == 'all' or $type == $this->events[$this->events_position]['type'])
+	    {
+		return ($this->events[$this->events_position++]);
 
 	    }
 	
@@ -87,7 +90,7 @@ class Db
     
     function rewind()
     {
-	$this->items_position = 0;
+	$this->events_position = 0;
     }
     
 

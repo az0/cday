@@ -24,6 +24,8 @@
 $test_mysql = FALSE;
 
 require_once('db.php');
+require_once('calendar.php');
+
 
 class DbMySql extends Db
 {
@@ -33,14 +35,17 @@ class DbMySql extends Db
     function DbMySql($db_host, $db_user, $db_password, $db_dbname)
     {	
 	if (!extension_loaded('mysql'))
-	{
-	    $this->is_error = TRUE;
-	    $this->error_message = "MySQL extensions not loaded: Contact system administrator";
-	    return;
+	{	
+	    if (!dl('mysql'))
+	    {
+		$this->is_error = TRUE;
+		$this->error_message = "MySQL extensions not loaded";
+		return;
+	    }
 	}
 	
 	$this->is_error = FALSE;
-	$this->items_position = 0;
+	$this->events_position = 0;
 	
 	$this->dbx = @mysql_connect($db_host, $db_user, $db_password);
 	
@@ -103,16 +108,21 @@ class DbMySql extends Db
 	    echo("<!-- auto-creating tables -->\n");
 	    $sql = "CREATE TABLE events (".
 		"eid INT PRIMARY KEY AUTO_INCREMENT, ".
-		"event_type CHAR, ".
+		"type CHAR, ".
 		"month TINYINT UNSIGNED NOT NULL, ".
 		"day TINYINT UNSIGNED NOT NULL, ".
 		"dow TINYINT UNSIGNED, ".
 		"e_month TINYINT UNSIGNED, ". // NOT NULL for reminders
 		"e_day TINYINT UNSIGNED, ". // NOT NULL for reminders
 		"year SMALLINT, ". // NULL for reminders
+		"moveable_feast CHAR(9), ". // Easter, Ash Wednesday, et. al.
 		"country CHAR(3), ". // ISO 3166
 		"lang CHAR(3), ". // RFC 3066 <http://www.ietf.org/rtf/rfc3066.txt>
 		"message VARCHAR(255), ".
+		"INDEX (day,month,year,moveable_feast), ".
+//		"INDEX (month), ".		
+//		"INDEX (year), ".				
+//		"INDEX (moveable_feast), ".						
 		"UNIQUE (eid)) ";
     	    $rc = mysql_query($sql, $this->dbx);
 	    if (FALSE == $rc)
@@ -125,22 +135,32 @@ class DbMySql extends Db
 	}
     }
     
-    function look($month = FALSE, $day = FALSE)
+    function look($month = FALSE, $day = FALSE, $year = FALSE)
     {
 	if ($this->is_error)
 	{
-	    return(FALSE);
+	    return FALSE;
 	}
 	
-	if (FALSE == $month or FALSE == $day)
+	if (FALSE == $month)
 	{
 	    $month = (int) date('n');
-	    $day = (int) date('d');
+
 	}
 	
-	// birthdays, regular events
+	if (FALSE == $day)
+	{
+	    $day = (int) date('d');	
+	}
+
+	if (FALSE == $year)
+	{
+	    $year = (int) date('Y');	
+	}
 	
-	$where = "WHERE (event_type = 'B' or event_type = 'S')";
+	// birthdays, regular events, holidays
+	
+	$where = "WHERE (type = 'B' or type = 'S' or type='H')";
 	
 	if ($month> 0 and $day > 0)
 	{
@@ -170,99 +190,163 @@ class DbMySql extends Db
 	}    
 	$sql = "SELECT * FROM events $where ORDER BY YEAR";
 	
-	//echo "sql = $sql\n";
-	//sleep(3);
-	
-	
-	//echo "sql = $sql\n";
-	
 	$result = mysql_query($sql, $this->dbx);
 	
-	if (FALSE == $result)
+	if (!$result)
 	{
 	    $this->is_error = TRUE;
 	    $this->error_message = "Cannot query database: ".mysql_error($this->dbx);
-	    return(FALSE);
+	    return FALSE;
 	}
 	    
 	while ($row = mysql_fetch_array($result))
 	{
-	    $this->add_item($row['message'], $row['event_type'], $row['year'], $row['month'], $row['day']);
+	    $this->memorize_event($row);
 	    $num_found++;
 	}
+	
+
 	
 	// reminders
 	
 	if ($month > 0 and $day > 0)	
 	{
-    	    $where = " WHERE event_type = 'R' and month <= $month and $month <= e_month and day <= $day and $day <= e_day ";
+    	    $where = " WHERE type = 'R' and month <= $month and $month <= e_month and day <= $day and $day <= e_day ";
 	    $sql = "SELECT * FROM events $where";
 
     	    //echo "sql = $sql\n";
 
     	    $result = mysql_query($sql, $this->dbx);
 	
-	    if (FALSE == $result)
+	    if (!$result)
 	    {
 		$this->is_error = TRUE;
 		$this->error_message = "Cannot query database: ".mysql_error($this->dbx);
-		return(FALSE);
+		return FALSE;
 	    }
 	    
 	    while ($row = mysql_fetch_array($result))
 	    {
-		$this->add_item($row['message'], $row['event_type'], FALSE, $row['month'], $row['day'], $row['e_month'], $row['e_day']);
+		$this->memorize_event($row);
 		$num_found++;
 	    }
 	    
 	}
 	
-	// post reminders
+	// moveable feasts (e.g. Easter)
+	
+	
+	$sql = "SELECT * FROM events WHERE type='M'";	    
+	
+	$result = mysql_query($sql, $this->dbx);
+	
+	if (!$result)
+	{
+	    $this->is_error = TRUE;
+	    $this->error_message = "Cannot query database: ".mysql_error($this->dbx);
+	    return FALSE;
+	}
+	    
+	while ($row = mysql_fetch_array($result))
+	{
+	    if ($month > 0 and $day > 0)	
+	    {
+		if (is_moveable_feast_today($row['moveable_feast'],$year,$month,$day))
+		{
+		    $this->memorize_event($row);		
+		}
+	    }
+	    else
+	    {
+		$this->memorize_event($row);
+	    }
+	    $num_found++;
+	}
+	
+	
+	
+	// anything found?
 	if ($num_found == mysql_num_rows($result))
 	{
 	    $this->is_error = TRUE;
 	    $this->error_message = "No data available";
-	    return(FALSE);
+	    return FALSE;
 	}
 	
-	
-	return (TRUE);
-    
+	return TRUE;
     }
     
-    function record_item($type, $text, $year, $month, $day, $e_month= FALSE, $e_day =FALSE)
+    // store event in database
+    function put_event($event)
     {
+	extract($event);
+	
 	if (function_exists('mysql_real_escape_string'))
 	{
-	    $text = mysql_real_escape_string($text, $this->dbx);
+	    $message = mysql_real_escape_string($message, $this->dbx);
 	}
 	else
 	{
-	    $text = mysql_escape_string($text);	
+	    $message = mysql_escape_string($message);	
 	}
 	
-	if ('B' == $type or 'S' == $type)
+	if ('B' == $type or 'S' == $type or 'H' == $type)
 	{
-	    $fields = " (event_type, message, year, month, day) ";
-	    $values = " VALUES ('$type', '$text', $year, $month, $day) ";
+	    // birthdays, events, holidays
+	    $fields = " (type, message, year, month, day) ";
+	    $values = " ('$type', '$message', $year, $month, $day) ";
+	}
+	elseif ('M' == $type)
+	{
+	    $fields = " (type, message, moveable_feast) ";
+	    $values = " ('$type', '$message', '$moveable_feast') ";
+
 	}
 	elseif ('R' == $type)
 	{
-	    $fields = " (event_type, message, month, day, e_month, e_day) ";
-	    $values = " VALUES ('$type', '$text', $month, $day, $e_month, $e_day) ";
+	    $fields = "(type, message ";
+	    $values = "('R', '$message' ";
+	    if (is_numeric($b_month) and $b_month > 0 and is_numeric($b_day) and $b_day > 0)
+	    {
+		// a range
+		$fields .= ", month, day ";
+		$values .= ", $b_month, $b_day ";
+	    }
+	    if (is_numeric($e_month) and $e_month > 0 and is_numeric($e_day) and $e_day > 0)
+	    {
+		// a range
+		$fields .= ", e_month, e_day ";
+		$values .= ", $e_month, $e_day ";
+	    }
+	    if (is_numeric($dow) and $dow > 0)
+	    {
+		// a range
+		$fields .= ", dow ";
+		$values .= ", $dow ";
+	    }
+	    $fields .= ")";
+	    $values .= ")";
+	    
 	}	    
-	$sql = "INSERT INTO events $fields $values ";
+	else
+	{
+	    $this->is_error = TRUE;
+	    $this->error_message = "Unknown event type $type";
+	    return FALSE;
+	}
+
+	$sql = "INSERT INTO events $fields VALUES $values";
 
 	$result = mysql_query($sql, $this->dbx);
 
-	if (FALSE == $result)
+	if (!$result)
 	{
 	    $this->is_error = TRUE;
 	    $this->error_message = "Cannot save data: ".mysql_error($this->dbx).": $sql";
-	    return (FALSE);
+	    return FALSE;
 	}
 	
-	return (TRUE);
+	return TRUE;
     
     }
     
@@ -278,6 +362,8 @@ class DbMySql extends Db
 
 if ($test_mysql)
 {
+    require_once('cfg.php');
+    
     $mydb = new DbMySql($cfg['mysql_host'], $cfg['mysql_user'], $cfg['mysql_password'], $cfg['mysql_file']);
     
     if (FALSE != $mydb->get_error())
@@ -286,11 +372,11 @@ if ($test_mysql)
     }
     else
     {
-	$mydb->look();
+	$mydb->look(5,5);
     
-	$items = $mydb->get_matches();
+	$events = $mydb->get_matches();
 	
-	print_r($items);
+	print_r($events);
     }
 
 }

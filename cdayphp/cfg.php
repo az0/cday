@@ -24,10 +24,14 @@ $cfg['db'] = DB_MYSQL;
 // $cfg['db'] = DB_MYSQL;
 // $cfg['db'] = DB_FILE;
 
+// configure text libraries
+//$cfg['file_path'] = ".:./lib";
+$cfg['file_path'] = "/home/cday/devel/lib";
+
 // configure MySQL connection here
 $cfg['mysql_host'] = 'localhost';
 $cfg['mysql_user'] = 'root';
-$cfg['mysql_password'] = 'secret';
+$cfg['mysql_password'] = NULL;
 $cfg['mysql_file'] = 'cday';
 
 // configure PostgreSQL connection here
