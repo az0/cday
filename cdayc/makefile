@@ -7,7 +7,7 @@
 CC = gcc
 
 INC = -I. -I./misc -I./cal $(INC_DEF)
-CFLAGS = $(INC) -W -O3
+CFLAGS = $(INC) -Wall -O3
 LDFLAGS = -L. $(LIB_DEF)
 
 LIBS = $(INC_LIB)

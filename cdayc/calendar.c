@@ -82,7 +82,7 @@ Moon_Phase (YEAR year, int diy)
 int
 checkdate (unsigned yr, unsigned mo, unsigned day)
 {
-  unsigned int days[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+  unsigned int days[] =  {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
   if ((1 > mo || 12 < mo) || 
 	(1 > day || day > (days[mo - 1] + (2 == mo && isleap (yr)))) || 
 	(0 == yr))
@@ -238,34 +238,34 @@ if (opts.showgue)
   if (opts.showmaya)
    
     {
-      char lc[30];
-      int hm, hd;
+      char lc[30];
+      int hm, hd;
       char szDescription[30];
 
-      SdnToHaab (greg.jdn, &hm, &hd);
-      SdnToMayaLongcountStr (greg.jdn, lc);
+      SdnToHaab (greg.jdn, &hm, &hd);
+      SdnToMayaLongcountStr (greg.jdn, lc);
 
       sprintf (szDescription, "%s, %i %s, %i %s", lc,
 	       SdnToTzolkin13 (greg.jdn),
 	       MayaTzolkinDays[SdnToTzolkin20 (greg.jdn)], hd,
 	       MayaHaabMonths[hm]);
 	show_calendar("Mayan", NULL, szDescription);
-    }
-  if (opts.showmoon)
+    }
+  if (opts.showmoon)
 
     {
 
       show_calendar ("Moon",NULL,
 		     MoonPhaseText[Moon_Phase (greg.year, greg.yday)]);
-    }				/* lunar calendar */
-  if (opts.showshire)
+    }				/* lunar calendar */
+  if (opts.showshire)
     
     {
-      struct shire_tm *my_shire_tm;
+      struct shire_tm *my_shire_tm;
       char szDescription[30];
 
 
-      my_shire_tm =
+      my_shire_tm =
 	shire_date (greg.year, greg.month, greg.mday, greg.yday - 1);
 
       szDescription[0] = '\0';
@@ -298,7 +298,7 @@ if (opts.showgue)
     
     {
       printf ("</TABLE>\n");
-    }
-}				/* show_calendars() */
+    }
+}				/* show_calendars() */
 
 

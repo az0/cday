@@ -4,10 +4,10 @@
 **  SNIPTYPE.H - Include file for SNIPPETS data types and commonly used macros
 */
 
-#ifndef SNIPTYPE__H
+#ifndef SNIPTYPE__
 #define SNIPTYPE__H
 
-#include <stdlib.h>                             /* For free()           */
+#include <stdlib.h>                             /* For free()           *
 #include <string.h>                             /* For NULL & strlen()  */
 
 typedef enum {Error_ = -1, Success_, False_ = 0, True_} Boolean_T;

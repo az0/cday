@@ -7,7 +7,7 @@
 # ------------------------------- defintions ---------------------------
 
 INC = -I.  $(INC_DEF)
-CFLAGS = -O3 -W $(INC)
+CFLAGS = -O3 -Wall $(INC)
 LDFLAGS = -L. $(LIB_DEF)
 
 LIBS = $(INC_LIB)

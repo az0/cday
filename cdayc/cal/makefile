@@ -16,7 +16,7 @@ O=.o
 
 OBJ = $(SRC:.c=$O)
 
-CFLAGS = -I./.. -I../misc/ -O3 -W $(INC_CFLAGS)
+CFLAGS = -I./.. -I../misc/ -O3 -Wall $(INC_CFLAGS)
 
 # ------------------------------- make stuff ---------------------------
 
