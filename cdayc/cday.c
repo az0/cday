@@ -507,7 +507,7 @@ main (int argc, char *argv[])
 
       /* printf("debug: command line: %s\n",argv[i]); */
       strcpy (opt, argv[i]);
-      if (opt[0] == '/' || opt[0] == '-' || opt[0] == '+')
+      if (opt[0] == '-' || opt[0] == '+')
 
 	{
 	  switch (toupper (opt[1]))
@@ -659,7 +659,6 @@ main (int argc, char *argv[])
 	      opts.sort = (opt[0] == '+');
 	      break;
 	    default:
-
 	      show_usage (TRUE);
 	    }			/* switch */
 	}			/* if... */
