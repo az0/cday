@@ -16,8 +16,10 @@
 <!ATTLIST date year CDATA #IMPLIED>
 <!ATTLIST date month CDATA #IMPLIED>
 <!ATTLIST date day CDATA #IMPLIED>
+<!ATTLIST date wday CDATA #IMPLIED>
 <!ATTLIST date holiday CDATA #IMPLIED>
 <!ATTLIST message language CDATA #IMPLIED>
+<!ATTLIST message charset CDATA #IMPLIED>
 <!ATTLIST author url CDATA #IMPLIED>
 <!ATTLIST reference url CDATA #IMPLIED>
 
@@ -27,13 +29,28 @@
 
 <cdaylib>
  <event type="birthday">
-  <date type="single" month="6" year="1968" day="12" />
-  <message language="en">Happy Birthday, <name>Marty McFly</name></message>
-  <message language="es">Feliz Cumpeanos, Marty McFly</message>
+  <date range="single" month="6" year="1968" day="12" />
+  <message language="en" charset="ISO-8859-1">Happy Birthday, <name>Marty McFly</name></message>
+  <message language="es" charset="ISO-8859-1">Feliz Cumpeanos, Marty McFly</message>
   <author url="http://cday.sourceforge.net">CDAY project</author>
   <reference url="mailto:martymcfly@example.com">Marty McFly of Hill Valley</reference>
   <reference url="http://martymcfly.example.com">Marty McFly of Hill Valley</reference>  
   <geo_relevence country="us" region="ca" />
-  <geo_relevence country="us" region="ca" />  
   </event>
+ <event type="general">
+  <date range="single" month="10" day="9" wday="3"/>
+  <message language="en"><search>Columbus Day</search></message>
+  <geo_relevence country="us"/>
+  </event>
+ <event type="reminder">
+  <date range="beginning" month="3" day="28"/>
+  <date range="end" month="3" day="31"/>
+  <message language="en">"Spring Forward" One hour at 2am, the first Sunday in April</message>
+  <geo_relevence country="us"/>
+  </event>
+ <event type="reminder">
+  <date range="single" month="3" wday="1" wdayc="1"/>
+  <message language="en">"Spring Forward" One hour at 2am</message>
+  <geo_relevence country="us"/>
+  </event>  
  </cdaylib>

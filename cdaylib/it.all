@@ -12,7 +12,9 @@
 *     02 Feb      05 May    08 August    11 Nov
 *     03 Mar      06 Jun    09 Sept      12 Dec
 
-
+Xcharset=ISO-8859-1
+Xlanguage=en_US
+Xcategory=it
 
 *mmddyyyy Birthdays
 *-------- ------------------------------------------------------------
