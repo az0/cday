@@ -38,6 +38,7 @@
 #include <stdarg.h>
 #include <sys/stat.h>
 #include <getopt.h>
+#include <wordexp.h>
 
 #define INC_DATABASE
 #define INC_CALENDAR
@@ -117,23 +118,40 @@ get_ran_today ()
   struct stat statbuf;
   struct tm *ptm;
   time_t t_midnight;
+  time_t t_now;
   int rc;
+  wordexp_t we;
+
 
   /* find time for last run */
 
-  rc = stat ("~/.cday", &statbuf);
+  /* open configuration file in home directory */
+
+  rc = wordexp ("~/.cday", &we, 0);
+
+  if (!(rc == 0 && we.we_wordc == 1 && we.we_offs == 0))
+    {
+      fprintf (stderr, "cday: error using wordexp()\n");
+      wordfree (&we);
+      exit (EXIT_FAILURE);
+    }
+
+  rc = stat (we.we_wordv[0], &statbuf);
+
+  wordfree (&we);
 
   if (-1 == rc)
     {
-      fprintf (stderr, "cday: unable to stat ~/.cday");
+      // cannot stat (e.g., not found)
       return FALSE;
     }
 
+
   /* find time for midnight */
 
-  ptm = localtime (time (NULL));
+  t_now = time (&t_now);
 
-  printf ("debug: tm_hour = %i\n", ptm->tm_hour);
+  ptm = localtime (&t_now);
 
   ptm->tm_hour = ptm->tm_min = ptm->tm_sec = 0;
 
@@ -401,6 +419,7 @@ show_banner (int force)
       printf ("Copyright (C) 2003 by Andrew Ziem.  All Rights Reserved.\n");
       printf
 	("This program comes with NO WARRANTY.  Redistribute freely under GPL.\n");
+      printf ("\n");
     }
 
 }
@@ -409,21 +428,21 @@ show_usage (int err)
 {
   show_banner (TRUE);
 
-  printf ("Usage: cday [OPTION]... [FILE...]");
-  printf ("Display dates in several calendars and list historical events.");
+  printf ("Usage: cday [OPTION]... [FILE...]\n");
+  printf ("Display dates in several calendars and list historical events.\n");
   printf ("\n");
   printf ("FILE is a library of events.  See documentation for format.\n");
   printf ("\n");
   printf (" -d, --date=DATE     use DATE instead of today\n");
   printf (" -s, --show=X        show calendar or type of event X\n");
-  printf (" --html              print HTML codes\n");    
+  printf (" --html              print HTML codes\n");
   printf (" -h, --hide=X        hide calendar or type of event X\n");
   printf (" -o, --once_daily    run once daily\n");
   printf (" -v, --version       display version information\n");
   printf ("\n");
   printf ("DATE format is DD[-MM[-YYYY].\n");
   printf ("\n");
-  printf ("X specifies a calendar or type of event.");
+  printf ("X specifies a calendar or type of event.\n");
   printf (" calendars all calendars\n");
   printf (" french    French Revolutionary calendar\n");
   printf (" gregorian Gregorian calendar\n");
@@ -498,7 +517,8 @@ show_version ()
 enum
 {
   DEBUG_OPTION = CHAR_MAX + 1,
-  HTML_OPTION
+  HTML_OPTION,
+  HELP_OPTION
 };
 
 
@@ -508,7 +528,7 @@ main (int argc, char *argv[])
   time_t t;
   struct tm *my_tm;
   int c;
- 
+
 
   /* Give variables default values. */
   opts.showfrench = opts.showgregorian = opts.showmaya =
@@ -551,19 +571,6 @@ main (int argc, char *argv[])
   greg.month = my_tm->tm_mon + 1;	/* month of year (1..12) */
   greg.mday = my_tm->tm_mday;	/* day of month (1..31) */
 
-  if (!gregorian_check_date (greg.year, greg.month, greg.mday))
-    criterr ("\ninvalid date:\n day=%d\n month=%d\n year=%d", greg.mday,
-	     greg.month, greg.year);
-  if (mopts.debug)
-
-    {
-      printf ("debug: raw date: %i-%i-%i\n", greg.year, greg.month,
-	      greg.mday);
-    }
-  greg.yday = daynum (greg.year, greg.month, greg.mday);
-  greg.wday = dow (greg.year, greg.month, greg.mday);
-  greg.jdn = ymd_to_jdnl (greg.year, greg.month, greg.mday, 0);
-
 
   while (1)
     {
@@ -571,6 +578,7 @@ main (int argc, char *argv[])
       static struct option long_options[] = {
 	{"debug", no_argument, NULL, DEBUG_OPTION},
 	{"html", no_argument, NULL, HTML_OPTION},
+	{"help", no_argument, NULL, '?'},
 	{"once-daily", no_argument, NULL, 'o'},
 	{"show", required_argument, NULL, 's'},
 	{"hide", required_argument, NULL, 'h'},
@@ -580,7 +588,7 @@ main (int argc, char *argv[])
 
       int option_index = 0;
 
-      c = getopt_long (argc, argv, "s:h:d:o", long_options, &option_index);
+      c = getopt_long (argc, argv, "s:h:d:o?", long_options, &option_index);
 
       if (-1 == c)
 	/* No more options */
@@ -589,40 +597,121 @@ main (int argc, char *argv[])
       switch (c)
 	{
 	case 'd':
-	 {
+	  {
 	    int y, m, d;
 	    int rc;
 
-	    rc = sscanf(optarg, "%02i-%02i-%04i", &d, &m, &y);
-	    printf("date rc = %i\n",rc);
+	    rc = sscanf (optarg, "%02i-%02i-%04i", &d, &m, &y);
+	    printf ("debug: date rc = %i\n", rc);
 	    switch (rc)
-	    {
-		case 3:
-		    greg.year = y;
-		case 2:
-		    if (0 < m && m < 13)
-			greg.month = m;
-		    else
-			fprintf(stderr, "cday: invalid month %i\n", m);
-		case 1:
-		    if (0 < d && m < 32)
-			greg.mday = d;
-		    else
-			fprintf(stderr, "cday: invalid day %i\n", d);		    
-		    break;
-		case 0:
-		    fprintf(stderr, "cday: bad argument for DATE %s\n", optarg);
-		    break;
-	    }		    
-	 }
+	      {
+	      case 3:
+		greg.year = y;
+	      case 2:
+		if (0 < m && m < 13)
+		  {
+		    greg.month = m;
+		  }
+		else
+		  {
+		    fprintf (stderr, "cday: invalid month %i\n", m);
+		    exit (EXIT_FAILURE);
+		  }
+	      case 1:
+		if (0 < d && m < 32)
+		  {
+		    greg.mday = d;
+		  }
+		else
+		  {
+		    fprintf (stderr, "cday: invalid day %i\n", d);
+		    exit (EXIT_FAILURE);
+		  }
+		break;
+	      case 0:
+		fprintf (stderr, "cday: bad argument for DATE %s\n", optarg);
+		exit (EXIT_FAILURE);
+		break;
+	      }
+	  }
 	  break;
 	case 'o':
 	  mopts.once_daily = TRUE;
 	  break;
 	case 's':
-	  printf ("show `%s`\n", optarg);
-	  break;
 	case 'h':
+	  {
+	    bit b;
+
+	    b = ('s' == c);
+
+	    // to do: allow for comma-separated values for shorter commands
+
+	    if (0 == strcmp (optarg, "calendars"))
+	      {
+		opts.showfrench = opts.showgregorian = opts.showmaya =
+		  opts.showgue = opts.showjewish = opts.showjulian =
+		  opts.showjdn = opts.showshire = opts.showmoon = b;
+	      }
+	    else if (0 == strcmp (optarg, "french"))
+	      {
+		opts.showfrench = b;
+	      }
+	    else if (0 == strcmp (optarg, "gregorian"))
+	      {
+		opts.showgregorian = b;
+	      }
+	    else if (0 == strcmp (optarg, "gue"))
+	      {
+		opts.showgue = b;
+	      }
+	    else if (0 == strcmp (optarg, "julian"))
+	      {
+		opts.showjulian = b;
+	      }
+	    else if (0 == strcmp (optarg, "jewish"))
+	      {
+		opts.showjewish = b;
+	      }
+	    else if (0 == strcmp (optarg, "jdn"))
+	      {
+		opts.showjdn = b;
+	      }
+	    else if (0 == strcmp (optarg, "maya"))
+	      {
+		opts.showmaya = b;
+	      }
+	    else if (0 == strcmp (optarg, "moon"))
+	      {
+		opts.showmoon = b;
+	      }
+	    else if (0 == strcmp (optarg, "shire"))
+	      {
+		opts.showshire = b;
+	      }
+	    else if (0 == strcmp (optarg, "events"))
+	      {
+		opts.showevents = b;
+	      }
+	    else if (0 == strcmp (optarg, "birthday"))
+	      {
+		opts.showbirthdays = b;
+	      }
+	    else if (0 == strcmp (optarg, "general"))
+	      {
+		opts.showevents = b;
+	      }
+	    else
+	      {
+		fprintf (stderr, "cday: unknown calendar or event: %s\n",
+			 optarg);
+		exit (EXIT_FAILURE);
+	      }
+
+
+	  }
+	  break;
+
 	  printf ("hide `%s`\n", optarg);
 	  break;
 	case DEBUG_OPTION:
@@ -631,13 +720,74 @@ main (int argc, char *argv[])
 	case HTML_OPTION:
 	  mopts.display_mode = DISPLAY_HTML;
 	  break;
+	case '?':
+	  show_usage (FALSE);
+	  break;
 
 	default:
-	  fprintf (stderr, "unknown command line parameter %c %s\n", optopt, optarg);
+	  fprintf (stderr, "unknown command line parameter %c %s\n", optopt,
+		   optarg);
+	  exit (EXIT_FAILURE);
 	}			/* switch */
 
     }				/* while */
-    
+
+  if (!gregorian_check_date (greg.year, greg.month, greg.mday))
+    {
+      criterr ("\ninvalid date:\n day=%d\n month=%d\n year=%d", greg.mday,
+	       greg.month, greg.year);
+    }
+
+
+  if (mopts.once_daily)
+    {
+      FILE *f_last;
+      wordexp_t we;
+      int rc;
+
+
+      if (get_ran_today ())
+	{
+	  exit (EXIT_SUCCESS);
+	}
+
+      rc = wordexp ("~/.cday", &we, 0);
+
+      if (1 != we.we_wordc || 0 != we.we_offs)
+	{
+	  fprintf (stderr,
+		   "cday: error expanding shell argument with wordexp()\n");
+	  exit (EXIT_FAILURE);
+	}
+
+      f_last = fopen (we.we_wordv[0], "a");
+
+      if (NULL == f_last)
+	{
+	  perror (": error touching");
+	  //fprintf(stderr, "cday: unable to touch %s", we.we_wordv[0]);
+	  wordfree (&we);
+	  exit (EXIT_FAILURE);
+	}
+
+      wordfree (&we);
+
+      fwrite ("", 0, 0, f_last);
+
+      fclose (f_last);
+    }
+
+
+  if (mopts.debug)
+
+    {
+      printf ("debug: raw date: %i-%i-%i\n", greg.year, greg.month,
+	      greg.mday);
+    }
+
+  greg.yday = daynum (greg.year, greg.month, greg.mday);
+  greg.wday = dow (greg.year, greg.month, greg.mday);
+  greg.jdn = ymd_to_jdnl (greg.year, greg.month, greg.mday, 0);
 
   if (DISPLAY_HTML == mopts.display_mode)
     {
