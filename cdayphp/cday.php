@@ -7,6 +7,8 @@ error_reporting(E_ALL); // for debugging
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
+ * $Id: cday.php,v 1.22 2003/09/21 05:02:54 andrewziem Exp $
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
