@@ -20,8 +20,9 @@
 #define _GNU_SOURCE
 #include "library.h"
   int
-file_exists (char *filename)
+file_exists (char *fname)
 {
+#ifdef OLD_NOT_USED
   FILE *f;
 
   f = fopen (filename, "rb");
@@ -34,7 +35,31 @@ file_exists (char *filename)
 
   fclose (f);
   return TRUE;
+#else
+  struct stat stat_buf;
+  int rc;
 
+  rc = stat(fname, &stat_buf);
+  
+  /* return if file is not a standard file */
+
+  /* should symbolic links be ignored? */
+  
+  return (S_ISREG(stat_buf.st_mode));
+
+#endif
+}
+
+
+int
+resource_exists (char *rname)
+{
+  struct stat stat_buf;
+  int rc;
+
+  rc = stat(rname, &stat_buf);
+  
+  return (0 == rc);
 }
 
 
