@@ -34,6 +34,7 @@ S01161988 Intel 80836SX uses 16-bit bus.
 S02011982 Intel introduces 80286 processor with protected memory.
 S03191992 NASDAQ begins trading AOL shares for $11.50.
 S04031973 Dr. Martin Cooper places first cellular phone call.
+S05011964 Two Dartmouth professors give birth to the BASIC programming language
 S05131999 SETI@home launches search for extraterrestrials through distributed computing.
 S05221990 Windows 3.0 released, supporting 80386 processor.
 S06211968 ARPA's Program Plan for ARPANET, a precursor to the Internet, approved.
@@ -63,34 +64,26 @@ S05222002 Sun Microsystems releases Solaris 9.
 #S01201999 FreeBSD branches to 4.0-CURRENT.
 S01042001 Linux Kernel 2.4 released.
 S01251999 Linux kernel 2.2 released.
-S01222003 Ricoh and Codehost announce printing support for Linux.
-S02012001 Brian Paul receives 2000 Award for the Advancement of Free Software for Mesa 3D graphics library.
 S02011992 Linux kernel adopts the GNU General Public License.
-S02151999 FreeBSD 3.1 released.
-S02162002 Guido van Rossum receives 2001 Award for the Advancement of Free Software for Python project.
 S03132000 FreeBSD 4.0 released.
 S03141994 Linux kernel 1.0 released.
-S03252003 Mandrake Linux v9.1 released.
 S05151999 FreeBSD 3.2 released.
-S05252000 Linux v2.4-test1 released.
 S06091996 Linux kernel 2.0 released.
 S06121997 Hurd kernel version 0.2 released.
 S07022003 Hewlett Packard announces availability of Linux PC--the first industry leader to do so.
 S07121998 KDE 1.0 released.
 S07141993 Slackware Linux releases 1.0 for 386/IDE and boots from 3.5" floppies.
-S04212003 Canon announces Linux support.
 S09161999 FreeBSD 3.3 released.
 S09271983 Richard Stallman announces GNU Project on net.unix-wizards newsgroup
 S08251991 Linux Torvolds posts to comp.os.minux that his experimental kernel bash and gcc.
 S10051991 Linus Torvolds releases Linux 0.02, a "free version of minix-lookalike."
-S10141996 Matthias Ettrich announces KDE project.
 S10161998 FreeBSD 3.0 released.
-S12151999 Miguel de Icaza receives 1999 Free Software Award for work with GNOME.
+
 
 *mmddyyyy Significant open source software releases
 *-------- ------------------------------------------------------------
-S07252003 Kroupware project "finished."
 S12201987 Larry Wall releases Perl version 1.
+
 
 *mmddyyyy IBM
 *-------- ------------------------------------------------------------
@@ -123,3 +116,4 @@ S08311973 UNIX kernel rewritten in C.
 *mmddyyyy Security
 *-------- -----------------------------------------------------------
 S08122003 The Blaster worm first reported.  It will infect over 100,000 Microsoft Windows hosts on the Internet by exploiting a flaw.  A patch has been available for a month.
+
