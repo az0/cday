@@ -2,12 +2,12 @@
 
 error_reporting(E_ALL); // for debugging
 
-/* 
- * CDAY Almanac 0.52
+/*
+ * CDAY Almanac 0.53
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: cday.php,v 1.25 2003/09/29 14:39:05 andrewziem Exp $
+ * $Id: cday.php,v 1.26 2003/10/10 14:42:07 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -48,10 +48,8 @@ if (array_key_exists('y',$_GET) and ereg("[0-9]{4}",$_GET['y']))
 else
     $year = intval(date('Y'));
 
-
 /* Make UNIX timestamp for selected day */
 $today = mktime(0,0,0,$month,$day,$year);
-
 
 /* Initilize database */
 if ('DB_PGSQL' == $cfg['db'])
@@ -137,6 +135,8 @@ else
     }
     
     $events_birthdays = $events_events = $events_reminders = $events_holidays = 0;
+    
+    // Holidays
 
     while (FALSE != ($event = $mydb->get_event('H')))
     {
@@ -153,6 +153,8 @@ else
     }
     
     $mydb->rewind();    
+    
+    // Birthdays
     
     while (FALSE != ($event = $mydb->get_event('B')))
     {
@@ -192,6 +194,8 @@ else
     
     $mydb->rewind();
     
+    // Events
+    
     while (FALSE != ($event = $mydb->get_event('S')))
     {
 	if (0 == $events_events)
@@ -212,6 +216,8 @@ else
     }
     
     $mydb->rewind();    
+    
+    // Reminders
 
     while (FALSE != ($event = $mydb->get_event('R')))
     {
@@ -227,7 +233,7 @@ else
 
 echo "<P>".gettext("That's all for today.")."</P>\n";
 
-/* begin yesterday/tomorrow navigation */
+/* Yesterday, today, tomorrow navigation */
 echo "<A href=\"cday.php?m=".date('n',$today - 24*60*60)."&d=".date('j',$today - 24*60*60)."&y=".date('Y',$today - 24*60*60)."\">&lt;&lt; ".gettext("Yesterday")."</A>\n";
 
 if (date('Ymd',$today) != date('Ymd',time()))
@@ -237,10 +243,9 @@ if (date('Ymd',$today) != date('Ymd',time()))
 echo "<A href=\"cday.php?m=".date('n',$today + 25*60*60)."&d=".date('j',$today + 25*60*60)."&y=".date('Y',$today + 25*60*60)."\">".gettext("Tomorrow")." &gt;&gt;</A>\n";
 // to do: remove tomorrow random, because one day there will be no tomorrow
 
-// begin jump menu
+// Jump to any day menu
 echo ("<FORM method=\"get\" action=\"cday.php\">\n");
 echo ("<SELECT name=\"m\" title=\"jump day\">\n");
-// echo ("<!-- $month -->");
 for ($i = 1; $i <= 12; $i++)
 {
     if ($i == $month)
@@ -273,6 +278,7 @@ echo ("</SELECT>\n");
 echo ("<INPUT type=\"submit\" value=\"Go\">\n");
 echo ("</FORM>\n");
 
+// Link to XML RSS (for news aggregators, Evolution, etc.)
 echo ("<A href=\"$PHP_SELF?xml=rss\">XML(RSS)</A>\n");
 
 
@@ -281,9 +287,10 @@ echo ("<A href=\"$PHP_SELF?xml=rss\">XML(RSS)</A>\n");
 // me your site.
 
 // NOTE: While this is open-source software and you have the author's
-// blessing to remove his copyright banner for aesthic purposes, you cannot
-// legally claim copyright of this code.  You are bound by the restrictions
-// of copyright law and the GNU General Public License.
+// blessing to remove his copyright banner for aesthetic purposes, you cannot
+// legally claim copyright to this code.  You are bound by the restrictions
+// of copyright law and the GNU General Public License.  Similar restrictions
+// apply to the CDAY events libraries.
 
 ?>
 

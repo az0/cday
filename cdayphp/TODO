@@ -1,8 +1,8 @@
 PRIORITY 1
 
-* Is PostgreSQL up to date?
+* XML data storage
 
-* Embed into web pages, such as portals.
+* Is PostgreSQL up to date?
 
 * Make importing from a web server easier
    - forms

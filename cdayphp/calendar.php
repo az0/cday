@@ -5,7 +5,7 @@
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: calendar.php,v 1.4 2003/09/21 15:47:45 andrewziem Exp $
+ * $Id: calendar.php,v 1.5 2003/10/10 14:42:07 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,7 +24,9 @@
  */
 
 
-// set to TRUE to validate integrity of functions
+// Set to TRUE to validate integrity of functions.  Then run from
+// command line, like 
+//  $ /usr/bin/php calendar.php
 $test_calendar = FALSE;
 
 // The golden number is associated between the moon's phases and a year.

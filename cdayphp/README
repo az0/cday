@@ -1,21 +1,22 @@
-CDAY PHP v 0.52
+CDAY PHP v 0.53
 Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
 
 
 INTRODUCTION
 
-   You are using an almanac program for web servers with the PHP scripting
-   language.  The program displays historical anniversaries, such as birthdays
-   and general events.
+   You are using an almanac program for web servers with the PHP
+   scripting language.  The program displays historical anniversaries,
+   such as birthdays and general events.
    
-   Are you looking for a command line utility?  A similar program is available
-   for command line use: CDAY C.  
+   Are you looking for a command line utility?  A similar program is
+   available for command line use: CDAY C.  
 
 
 LIBRARIES (essential)
 
-   You will need libraries: data files that describe holidays, birthdays,
-   and other events.  You may download mine (easier) or write your own.
+   You will need libraries: data files that describe holidays,
+   birthdays, and other events.  You may download mine or write your
+   own.
    
      http://cday.sourceforge.net/cdaylib.php
       
@@ -33,21 +34,21 @@ INSTALLATION
    
       Tip: See <http://cday.sourceforge.net/cdaylib.php> for libraries.
    
-   Edit cday_cfg.php.  Pay specific attention to the database type.  Pick 
-   from MySQL, PostgreSQL, or files.  
+   Edit cday_cfg.php.  Pay specific attention to the database type. 
+   Pick  from MySQL, PostgreSQL, or files.  
    
       Tip: A SQL-type database is recommended, especially for high-traffic
            sites or large data sets.
    
-   If using a SQL-type database, run the cday_import.php script.  It imports 
-   library files to an SQL database.  
+   If using a SQL-type database, run the cday_import.php script.  It
+   imports library files to an SQL database.  
    
       WITH SHELL ACESS
       php cday_import.php
       
       WITHOUT SHELL ACCESS
       Set $run_from_webserver to TRUE.  Call the script remotely from your
-      web browser.  When finished, set run_from_webserver to FALSE.  
+      web browser.  When finished, set $run_from_webserver to FALSE.  
       
       Tip: If you are done importing libraries, you may disable or 
       delete cday_import.php.  You don't want remote users running this
@@ -67,7 +68,7 @@ INSTALLATION
       
 CUSTOMIZATION / INTEGRATION (optional)
 
-   For best results, follow these directions.
+   For best results follow these directions.
    
    * Integrate CDAY into your web site.  For example, you may incorporate
    it into a side bar on all web pages.  This works well for portals.
@@ -83,11 +84,27 @@ CUSTOMIZATION / INTEGRATION (optional)
    of your web site and its visitors.  Include appropriate events,
    writing your own, if necessary.
 
+SECURITY
+
+    You should not allow general write access to the CDAY PHP files.
+    You should also not allow people to read the CDAY configuration
+    file because it contains the password to your SQL database.  You
+    may wish to configure these PHP security features:
+    
+	php_flag register_globals off
+	php_flag magic_quotes_gpc off
+	php_flag short_open_tag off
+	php_flag allow_call_time_pass_reference off
+	php_flag safe_mode on
+	php_flag asp_tags off
+	php_value open_basedir .
+	php_flag allow_url_fopen off
+	
    
 SUPPORT
 
-   Please upgrade if a new version is available.  This is an early release
-   and requires feedback and further development.
+   Please upgrade if a new version is available.  This is an early
+   release and requires feedback and further development.
 
    For support, please see <http://cday.sourceforge.net>.
    

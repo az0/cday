@@ -1,6 +1,6 @@
 <?php
 
-$wipe_mode = TRUE; // delete data before inserting
+$wipe_mode = FALSE; // delete data before inserting
 $run_from_webserver = FALSE; // do not leave set to TRUE
 
 /*
@@ -10,19 +10,19 @@ $run_from_webserver = FALSE; // do not leave set to TRUE
 ** Run this once to import text libraries to MySQL/PostgreSQL for 
 ** faster operation.  From the command line, type
 **
-**    php import_file.php
+**  $ /usr/bin/php import_file.php
 **
 **
 ** CAUTION
 ** Don't leave this script for anyone to run this from your web server.
 **
 ** Choose one:
-**   - Leave run_from_webserver as FALSE and use the command line.
-**   - Set leave_from_web_server to TRUE once, use it, and then set it to FALSE.
+**   - Leave $run_from_webserver as FALSE and use the command line.
+**   - Set $run_from_web_server to TRUE once, use it, and then set it to FALSE.
 **
-**  Deleting this file after you use it is OK.
+** Deleting this file after you use it is OK.
 **
-** If anyone could access this from your webserver, he could mess up
+** If anyone could access this from your webserver, he could mess it up
 ** by slowing it down or rewriting your database.
 **
 **
@@ -53,7 +53,7 @@ if (is_env_webserver())
 }
 
 
-/* Open data source. */
+/* Open data source */
 
 echo ("CDAY import: Opening data source and target...\n");
 
@@ -65,7 +65,7 @@ if (FALSE != $mydbfile->get_error())
     die();
 }
 
-/* Open target. */
+/* Open target */
 
 if ('DB_PGSQL' == $cfg['db'])
 {
@@ -97,7 +97,7 @@ if (FALSE != $mydbfile->get_error())
 }
 
 
-/* Operation begins here with search. */
+/* Search data source */
 
 echo ("CDAY import: Getting events from source...\n");
 
@@ -110,10 +110,9 @@ if (FALSE != $mydbfile->get_error())
     die();
 }
 
-
 echo ("CDAY import: Search took ".(time() - $time_begin)." seconds.\n");
 
-/* wipe old data, if requested */
+/* Wipe old data (if requested) */
 
 if ($wipe_mode)
 {
@@ -126,11 +125,8 @@ if ($wipe_mode)
     echo ("NOTE: If you want to replace existing data, enable the wipe stage.\n");
 }
 
+// Measure time of operation
 $time_begin = time();
-
-/* get local copy of data */
-
-//$results = $mydbfile->get_matches();
 
 echo ("CDAY import: Writing data to target...\n");
 
@@ -147,7 +143,7 @@ $event_counter = 0;
 
 while ($event = $mydbfile->get_one_event())
 {
-    /* loop write to target */
+    /* Loop: read from source, write to target */
     
     $event_counter++;
     
@@ -164,7 +160,7 @@ if ($event_counter > 0)
     echo ("Inserted at rate ".$event_counter / (time() - $time_begin). " events/second.\n");
 }
 
-/* done */
+/* Done */
 
 if (is_env_webserver())
     echo ("</PRE>\n");
