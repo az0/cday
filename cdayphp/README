@@ -1,0 +1,64 @@
+CDAY PHP v 0.51
+Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
+
+
+INTRODUCTION
+
+   You are using an almanac program for web servers with the PHP scripting
+   language.  The program displays historical anniversaries, such as birthdays
+   and general events.
+   
+   Are you looking for a command line utility?  A similar program is available
+   for command line use: CDAY C.  
+
+
+LIBRARIES (essential)
+
+   You will need libraries: data files that describe holidays, birthdays,
+   and other events.  You may write your own or download ours:
+   
+     http://cday.sourceforge.net/cdaylib.php
+      
+   
+INSTALLATION
+
+   Unpack this archive in your web server's data path (where your HTML or
+   other PHP files are located).  
+   
+      Tip: PHP files do not go in your cgi-bin directory.
+      Tip: On Linux Mandrake, you may use </var/www/html/cday/>.
+   
+   Download and install library files OR write your own.  
+   
+      Tip: See <http://cday.sourceforge.net/cdaylib.php> for libraries.
+   
+   Edit cday_cfg.php.  Pay specific attention to the database type.  Pick 
+   from MySQL, PostgreSQL, or files.  
+   
+      Tip: A SQL-type database is recommended, especially for high-traffic
+           sites or large data sets.
+   
+   If using a SQL-type database, run the cday_import.php script.  It imports 
+   library files to an SQL database.
+   
+      (example)
+      php import_file.php
+      
+      Tip: If you are done importing libraries, you may disable or 
+      delete import_file.php.
+   
+   Test CDAY from a web browser.
+   
+      (example)
+      http://localhost/cday.php
+   
+   
+SUPPORT
+
+   Please upgrade if a new version is available.  This is an early release
+   and require feedback and further development.
+
+   For support, please see <http://cday.sourceforge.net>.
+   
+   
+ 
