@@ -2,12 +2,49 @@
 
 require_once('cfg.php');
 
-// language is spelled language not langauge
+// NOTE: language is spelled language not langauge
 
-// "Therefore its name was called Ba'bel, because there the LORD confused the language
-//  of all the earth; and from there the LORD scattered them abroad over the face of all the earth."
+// "Therefore its name was called Ba'bel, because there the LORD
+// confused the language of all the earth; and from there the LORD
+// scattered them abroad over the face of all the earth."
 // -- Genesis 1:9
 
+
+function language_matches($l, $languages_array)
+{
+    
+    // if array, recurse as string
+    if (is_array($l))
+    {
+	foreach($l as $l1)
+	{
+	    if (language_matches($l1, $languages_array))
+	    {
+		return(TRUE);
+	    }
+	}
+	return(FALSE);
+    }
+    
+    //cho "checking $l";
+    
+    if (in_array($l, $languages_array))
+    {
+	//echo "<P>$l matches</P>";
+	return(TRUE);
+    }
+
+    // could guess language using reverse domain lookup    
+    
+    return (FALSE);
+
+
+}
+
+
+function show_banner_html()
+{
+    global $cfg;
 
 // default language
 $languages = $cfg['default_language'];
@@ -18,7 +55,14 @@ if (array_key_exists('HTTP_ACCEPT_LANGUAGE',$_SERVER))
     $languages = $_SERVER['HTTP_ACCEPT_LANGUAGE'];
 }
 
-// could also create system for user specifying language and keep it in a cookie
+// if no language, set it
+if (empty($languages))
+{
+    $languages = 'en';
+}
+
+
+// to do: could also create system for user specifying language and keep it in a cookie
 
 $languages_array = explode(',',$languages);
 
@@ -43,41 +87,10 @@ else
 }
 
 
-function language_matches($l)
-{
-    global $languages_array;
-    
-    // if array, recurse as string
-    if (is_array($l))
-    {
-	foreach($l as $l1)
-	{
-	    if (language_matches($l1))
-	    {
-		return(TRUE);
-	    }
-	}
-	return(FALSE);
-    }
-    
-    //cho "checking $l";
-    
-    if (in_array($l, $languages_array))
-    {
-	//echo "<P>$l matches</P>";
-	return(TRUE);
-    }
-
-    // could guess language using reverse domain lookup    
-    
-    return (FALSE);
-
-
-}
 
 // Language codes are ISO 639-2
 
-if (language_matches(array('dut','nld','nl')))
+if (language_matches(array('dut','nld','nl'),$languages_array ))
 {
 //  dut   ISO 639-2 
 //  nld   ISO 639-2     
@@ -88,7 +101,7 @@ if (language_matches(array('dut','nld','nl')))
 	$banners[]="<a href=\"http://ChristianAnswers.Net/dutch/paradise/noentry-dutch.html\"><img src=\"http://ChristianAnswers.Net/dutch/paradise/no-entry-dutch.gif\" width=\"97\" height=\"61\" border=\"0\" alt=\"Gaat niet naar binnen\"></a>";
 }
 
-if (language_matches(array('ger','deu','de')))
+if (language_matches(array('ger','deu','de'),$languages_array))
 {
 // ger ISO 639-2 
 // deu ISO 639-2
@@ -97,21 +110,21 @@ if (language_matches(array('ger','deu','de')))
 	$banners[]="<a href=\"http://ChristianAnswers.Net/german/paradise/noentry-german.html\"><img src=\"http://ChristianAnswers.Net/german/paradise/button-zutrittverboten.gif\" width=\"97\" height=\"61\" border=\"0\" alt=\"Zutritt Verboten\"></a>";
 }	
 
-if (language_matches(array('ita','it')))
+if (language_matches(array('ita','it'),$languages_array))
 {
 // ita ISO 639-2
 // it  ISO 639-1 used by Netscape 4
 	$banners[]="<a href=\"http://ChristianAnswers.Net/italian/gospel/ital1.html\"><img src=\"http://ChristianAnswers.Net/italian/gospel/but-gesucristo.gif\" width=\"125\" height=\"50\" border=\"0\" alt=\"Gesù Cristo è la risposta alle tue domande?\"></a>";
 }
 
-if (language_matches('pt'))
+if (language_matches('pt',$languages_array))
 {
 //  'por' ISO 639-2
 //  'pt'  ISO 639-1 used by Netscape 4
 	$banners[]="<a href=\"http://ChristianAnswers.Net/portuguese/gospel/\"><img src=\"http://ChristianAnswers.Net/portuguese/gospel/btn-gospel-portuguese.gif\" width=\"125\" height=\"50\" border=\"0\" alt=\"Jesus Cristo é a resposta para suas perguntas?\"></a>";
 }	
 
-if (language_matches(array('es','ex')))
+if (language_matches(array('es','ex'),$languages_array))
 {
 // 'spa' ISO 639-2
 // 'es'  ISO 639-1 used by Netscape 4
@@ -122,7 +135,7 @@ if (language_matches(array('es','ex')))
 }
 
 
-if (language_matches(array('eng','en')) or empty($banners))
+if (language_matches(array('eng','en'),$languages_array) or empty($banners))
 {
 // 'eng' ISO 639-2
 // 'en'  ISO 639-1 used by Netscape 4
@@ -151,5 +164,6 @@ echo("<P><CENTER>$banner</CENTER></P>");
 	  
 	  
 */
+}
 
 ?>	  

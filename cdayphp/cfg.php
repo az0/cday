@@ -26,7 +26,7 @@ $cfg['db'] = DB_MYSQL;
 
 // configure text libraries
 //$cfg['file_path'] = ".:./lib";
-$cfg['file_path'] = "/home/cday/devel/lib";
+$cfg['file_path'] = "/home/cday/lib";
 
 // configure MySQL connection here
 $cfg['mysql_host'] = 'localhost';
@@ -54,10 +54,11 @@ $cfg['output'] = OUT_HTML;
 // HTML options
 
 
-// WILL BE IMPLEMENTED SOON
-define('HTML_MORE_INFO_WIKIPEDIA',1);
-define('HTML_MORE_INFO_GOOGLE',2);
-$cfg['html_more_info'] = HTML_MORE_INFO_WIKIPEDIA;
+// Generic hyperlink to an external resource for more information
+$cfg['html_more_info'] = 'wikipedia.org';
+$cfg['html_more_info'] = 'encyclopedia.com';
+$cfg['html_more_info'] = 'none';
+$cfg['html_more_info'] = 'google.com';
 
 
 ?>
