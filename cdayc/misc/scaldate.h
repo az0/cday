@@ -14,6 +14,11 @@
 
 #include "sniptype.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
 /*
 **  Define ISO_CAL to be 1 for ISO (Mon-Sun) calendars
 **
@@ -78,6 +83,10 @@ unsigned moonphase(unsigned yr, unsigned mo, unsigned dy);
 
 int getfdate (int handle, long *date);
 int getdatef (char *fname, long *date);
+
+#ifdef __cplusplus
+}
+#endif
 
 
 #endif /* SCALDATE__H */

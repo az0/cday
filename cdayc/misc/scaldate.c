@@ -53,3 +53,4 @@ void scalar_to_ymd (long scalar, unsigned *yr, unsigned *mo, unsigned *day)
    *mo = (n * 100 + 3007) / 3057;    /* inverse of months_to_days() */
    *day = n - months_to_days(*mo);
 }
+

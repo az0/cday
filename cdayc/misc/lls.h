@@ -52,6 +52,11 @@ typedef int (*CompFunPtr)( const void *, const void * );
                                              /* simplifies declarations */
 #endif
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* ---- LL system management and maintenance -------------------------- */
 int  LLSsystemInit( unsigned ListCount );
                /* returns -1 on failure. It is not required to call it. */
@@ -131,6 +136,10 @@ void FAR * LLSnodeFptr( int List );
    If 'Destination' is NULL, the only action is returning the size.
 */
 int LLSnodeDataTo( int List, void * Destination );
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* LLS__H */
 /* ==== LLS.h  end ==================================================== */

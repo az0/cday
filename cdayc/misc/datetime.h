@@ -7,7 +7,14 @@
 #ifndef DATETIME__H
 #define DATETIME__H
 
+
 #include "sniptype.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
 
 /*
 **  Julian day number functions from JDN_L.C
@@ -36,6 +43,10 @@ void easter(int year, int *easter_month, int *easter_day);
 */
 
 int moon_age(int month, int day, int year);
+
+#ifdef __cplusplus
+}
+#endif
 
 
 #endif /* DATETIME__H */
