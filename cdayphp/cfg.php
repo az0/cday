@@ -1,5 +1,6 @@
 <?php
 
+
 //
 // QUICK CONFIGURATION INSTRUCTIONS
 // 1. Pick a database type.
@@ -10,22 +11,22 @@
 // 3. If MySQL or PostgreSQL, run import_file.php.
 //    a. From command line, run the command:
 //       php import_file.php 
-//
+// 4. You probably should not edit files.
 
 
 
 //
 // INTERNAL
 
-$cfg['program_version'] = '0.1';
+$cfg['program_version'] = '0.50';
 
 define('DB_MYSQL',1);
 define('DB_PGSQL',2);
-define('DB_FILE',20);
+define('DB_FILE',3);
 
 define('OUT_HTML',1);
 define('OUT_TEXT',2);
-define('OUT_XML',2);
+define('OUT_XML',3);
 
 
 //
@@ -39,13 +40,13 @@ $cfg['db'] = DB_MYSQL;
 // configure text libraries here
 $cfg['file_path'] = ".:./lib:../lib:../../lib";
 
-// configure MySQL connection here
+// configure MySQL connection here, if applicable
 $cfg['mysql_host'] = 'localhost';
 $cfg['mysql_user'] = 'root';
 $cfg['mysql_password'] = NULL;
 $cfg['mysql_file'] = 'cday';
 
-// configure PostgreSQL connection here
+// configure PostgreSQL connection here, if applicable
 $cfg['pgsql_connection'] = "dbname=cday user=postgres" ;
 // $cfg['pgsql_connection'] = "dbname=cday user=postgres";
 // $cfg['pgsql_connection'] = "dbname=cday user=postgres password=notmysql port=5432 host=server";
@@ -64,21 +65,28 @@ $cfg['output'] = OUT_HTML;
 
 
 //
-// HTML options
+// HTML OPTIONS
+//
 
 
-// Generic hyperlink to an external resource for more information
+// EXTERNAL REFERENCE
+// Pick only one of the following options by uncommenting it and commenting the
+// the others.  No other options are valid.
 $cfg['html_more_info'] = 'wikipedia.org';
-$cfg['html_more_info'] = 'encyclopedia.com';
-$cfg['html_more_info'] = 'none';
-$cfg['html_more_info'] = 'google.com';
+// $cfg['html_more_info'] = 'encyclopedia.com';
+// $cfg['html_more_info'] = 'none';
+//$cfg['html_more_info'] = 'google.com';
 
+
+// A BANNER
 $cfg['html_banner'] = TRUE; // e.g., "Is Jesus the Answer?"
 // $cfg['html_banner'] = FALSE;
 
 
 //
 // LANGUAGE
+
+// Note: only English is valid at this time.
 
 $cfg['default_language'] = 'en';
 
