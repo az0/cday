@@ -1,10 +1,10 @@
 * CDAY data
-* Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
+* Copyright (C) 2003, 2004 by Andrew Ziem.  All rights reserved.
 * http://cday.sourceforge.net
 *
 *
 * LICENSE AND DISTRIBUTION
-* See the enclosed file, COPYING, for the GNU Free Documentation License.
+* See the enclosed file, COPYING.GFDL, for the GNU Free Documentation License.
 *
 *
 * MONTHS
@@ -1071,7 +1071,6 @@ B05171911 Maureen O'Sullivan
 B05171936 Dennis Hopper
 B05171956 Bob Saget
 B05171956 Sugar Ray Leonard
-B05171961 Enya
 B05181897 Frank Capra
 B05181912 Perry Como
 B05181919 Margot Fonteyn
