@@ -1,3 +1,7 @@
+* Is PostgreSQL up to date?
+
+* Look into persistent connections
+
 * Customize home page name (return to page X).  Other branding.
 
 * Store and retrieve citations.

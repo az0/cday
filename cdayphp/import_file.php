@@ -31,7 +31,16 @@ if (!$run_from_webserver and (!empty($_SERVER['GATEWAY_INTERFACE'])))
 require_once('cfg.php');
 require_once('db_file.php');
 
+/* open source */
 $mydbfile = new DbFile($cfg['file_path']);
+
+if (FALSE != $mydbfile->get_error())
+{
+    echo ("db_file() error: ".$mydbfile->get_error()."\n");
+    return FALSE;
+}
+
+/* target */
 
 if (DB_PGSQL == $cfg['db'])
 {
@@ -43,12 +52,6 @@ if (DB_MYSQL == $cfg['db'])
     require_once('db_mysql.php');
     $mydbsql = new DbMySql($cfg['mysql_host'], $cfg['mysql_user'], $cfg['mysql_password'], $cfg['mysql_file']);
 }    
-
-if (FALSE != $mydbfile->get_error())
-{
-    echo ("db_file() error: ".$mydbfile->get_error()."\n");
-    return FALSE;
-}
 
 if (FALSE != $mydbsql->get_error())
 {
@@ -63,7 +66,7 @@ if (FALSE != $mydbfile->get_error())
 }
 
 
-
+/* operation begins here with search */
 
 $time_begin = time();
 $mydbfile->look('*','*');
@@ -76,6 +79,7 @@ if (FALSE != $mydbfile->get_error())
 
 echo ("Search took ".(time() - $time_begin)." seconds.\n");
 
+/* wipe old data, if requested */
 
 if ($wipe_mode)
 {
@@ -89,6 +93,9 @@ if ($wipe_mode)
 }
 
 $time_begin = time();
+
+/* get local copy of data */
+
 $results = $mydbfile->get_matches();
 
 if (!$results)
@@ -98,6 +105,7 @@ if (!$results)
 }
 else
 {
+    /* loop write to target */
     foreach ($results as $result)
     {
         $rc = $mydbsql->put_event($result);
@@ -110,5 +118,6 @@ else
 }
 echo "Insert took ".(time() - $time_begin)." seconds.\n";
 
+/* done */
 
 ?>
