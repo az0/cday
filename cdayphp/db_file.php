@@ -38,7 +38,10 @@ class DbFile extends Db
     {
 	
 	$this->search_path[] = getcwd();
-	$this->search_path[] = getcwd()."/lib";
+	if (is_dir(getcwd()."/lib"))
+	{
+	    $this->search_path[] = getcwd()."/lib";
+	}
 
 	$this->months = array('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
 
@@ -112,10 +115,15 @@ class DbFile extends Db
 	//	all the imaginations of the thoughts
 	
 	$f = fopen($file,'r');
+	
+	if (FALSE == $f)
+	{
+	    return;
+	}
 
 	while (!feof($f))
 	{
-	    $line = trim(fgets($f));    
+	    $line = trim(fgets($f, 4096));    
 	    $type = substr($line, 0, 1);
 	    $natural_position = ftell($f);
 	    if ('B' == $type || 'S' == $type)
@@ -133,7 +141,7 @@ class DbFile extends Db
 		    $text = substr($line, 10);
 		    // sneak look at next line
 		    $next_found = FALSE;
-		    while (eregi("^".substr($line,0,9)."C", ($next_line = fgets($f)), $next_regs))
+		    while (eregi("^".substr($line,0,9)."C", ($next_line = fgets($f, 4096)), $next_regs))
 		    {
 			$next_found = TRUE;
 			$text .= " ".substr($next_line, 10);
@@ -201,6 +209,7 @@ class DbFile extends Db
     
     function find_files($path)
     {
+    
     	if ($dir = opendir($path))
 	{
 	    while (($fname = readdir($dir)) != FALSE)
