@@ -58,6 +58,7 @@ S05222002 Sun Microsystems releases Solaris 9.
 #S01201999 FreeBSD branches to 4.0-CURRENT.
 S01042001 Linux Kernel 2.4 released.
 S01251999 Linux kernel 2.2 released.
+S01222003 Ricoh and Codehost announce printing support for Linux.
 S02012001 Brian Paul receives 2000 Award for the Advancement of Free Software for Mesa 3D graphics library.
 S02011992 Linux kernel adopts the GNU General Public License.
 S02151999 FreeBSD 3.1 released.
@@ -80,6 +81,10 @@ S10051991 Linus Torvolds releases Linux 0.02, a "free version of minix-lookalike
 S10141996 Matthias Ettrich announces KDE project.
 S10161998 FreeBSD 3.0 released.
 S12151999 Miguel de Icaza receives 1999 Free Software Award for work with GNOME.
+
+*mmddyyyy Significant open source software releases
+*-------- ------------------------------------------------------------
+S07252003 Kroupware project "finished."
 
 
 *mmddyyyy IBM
