@@ -24,18 +24,21 @@ require_once('db.php');
 
 $cfg['program_version'] = '0.52';
 
-$mydatasource = new DataSourceRegistration(); 
-
-if (!$mydatasource)
-{
-    echo ("oops: DSR failed\n");
-}
 
 
 //
-// DATA SOURCES
-// Users: configure one or more data sources.  
+// DATA SOURCE
 
+// Pick one of these.
+$cfg['db'] = 'DB_MYSQL';
+// $cfg['db'] = 'DB_PGSQL';
+// $cfg['db'] = 'DB_FILE'; // not recommended
+
+
+// If using DB_FILE data source, configure text libraries here.
+// You will need to use these once to import text libraries.
+// Separate multiple directories using a colon.
+$cfg['file_path'] = ".:./lib:../lib:../../lib";
 
 
 // Configure MySQL connection here, if applicable.
@@ -50,25 +53,20 @@ if (!$mydatasource)
 //    file: name of database file
 //	 - If you own your server, usually cday is fine.
 //       - If you share a server, it's often your site's UNIX name.
-//    prefix: prefix of table, specify to operate independent sets of data (generally not necessary).
-//	 - to do: implement
 
-$mydatasource->add_mysql('localhost','root',NULL,'cday','');
+$cfg['mysql_host'] = 'localhost';
+$cfg['mysql_user'] = 'root';
+$cfg['mysql_pass'] = '';
+$cfg['mysql_file'] = 'cday';
 
 
 // Configure PostgreSQL connection here, if applicable.
-//   add_pgsql($command_string, prefix)
-//     command_string:
-//       - Looks like "dbname=cday user=postgres password=notmysql port=5432 host=server".
-//       - Use as many or few options as necessary.  Unspecified parameters will use system defaults.
-//     prefix:
-//       - Specify to operate independent sets of data (generally not necessary).
-//	 - to do: implement
 //      
 
-// $mydatasource->add_pgsql("db=cday");
-// $mydatasource->add_pgsql("db=cday user=postgres");
 //$mydatasource->add_pgsql("dbname=cday user=postgres password=notmysql host=server");
+$cfg['pgsql_connection'] = "dbname=cday user=postgres" ;
+// $cfg['pgsql_connection'] = "dbname=cday user=postgres";
+// $cfg['pgsql_connection'] = "dbname=cday user=postgres password=notmysql port=5432 host=server";
 
 
 

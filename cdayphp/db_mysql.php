@@ -193,6 +193,8 @@ class DbMySql extends Db
 	    $this->error_message = gettext("Cannot query database: ").mysql_error($this->dbx);
 	    return FALSE;
 	}
+	
+	$num_found = 0;
 	    
 	while ($row = mysql_fetch_array($result))
 	{

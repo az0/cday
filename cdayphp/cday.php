@@ -63,10 +63,25 @@ $today = mktime(0,0,0,$month,$day,$year);
 
 
 /* Initilize database */
-if (!$mydatasource->open())
+if ('DB_PGSQL' == $cfg['db'])
 {
-    echo ("open failed: ".$mydatasource->get_error()."\n");
-}
+    require_once('db_pgsql.php');
+
+    $mydb = new DbPostgreSql($cfg['pgsql_connection']);
+} else  if ('DB_MYSQL' == $cfg['db'])
+{
+    require_once('db_mysql.php');
+
+    $mydb = new DbMySql($cfg['mysql_host'], $cfg['mysql_user'], $cfg['mysql_pass'], $cfg['mysql_file']);
+    
+} else if ('DB_FILE' == $cfg['db'])
+{
+    require_once('db_file.php');
+
+    $mydb = new DbFile($cfg['file_path']);
+} else
+die("no matching database");
+
 
 
 /* Display XML RSS or HTML? */
@@ -86,7 +101,7 @@ function show_html_full()
 // Create full HTML page: everything between <HTML> and </HTML>.
 {
 
-    global $mydatasource;
+    global $mydb;
     global $today;
     global $PHP_SELF;
     global $month, $day, $year;
@@ -99,7 +114,7 @@ function show_html_full()
 /* to do: internationalize here */
 echo ("<META name=\"content-language\" content=\"en\">\n");
 
-if (FALSE == $mydatasource->get_error()) 
+if (FALSE == $mydb->get_error()) 
 {
     echo ("<META name=\"robots\" content=\"index,follow\">\n");
 }
@@ -119,20 +134,20 @@ echo "<P>CDAY Almanac</P>\n";
 //echo "<P>Today is ".strftime("%c",$today). "</P>\n";
 echo "<P>Today is ".date("l, F j, Y",$today). ".</P>\n";
 
-if (FALSE != $mydatasource->get_error())
+if (FALSE != $mydb->get_error())
 {
-    echo ($mydatasource->get_error()."\n");
+    echo ($mydb->get_error()."\n");
 }
 else
 {
-    if (!$mydatasource->look($month,$day,$year))
+    if (!$mydb->look($month,$day,$year))
     {
-	echo ("<P>Error: Cannot find events: ".$mydatasource->get_error()."</P>\n");	
+	echo ("<P>Error: Cannot find events: ".$mydb->get_error()."</P>\n");	
     }
     
     $events_birthdays = $events_events = $events_reminders = $events_holidays = 0;
 
-    while (FALSE != ($event = $mydatasource->get_event('H')))
+    while (FALSE != ($event = $mydb->get_event('H')))
     {
 	if (0 == $events_holidays)
 	{
@@ -146,9 +161,9 @@ else
 	echo "</P>\n";
     }
     
-    $mydatasource->rewind();    
+    $mydb->rewind();    
     
-    while (FALSE != ($event = $mydatasource->get_event('B')))
+    while (FALSE != ($event = $mydb->get_event('B')))
     {
 	if (0 == $events_birthdays)
 	{
@@ -184,9 +199,9 @@ else
 	echo "</P>\n";
     }
     
-    $mydatasource->rewind();
+    $mydb->rewind();
     
-    while (FALSE != ($event = $mydatasource->get_event('S')))
+    while (FALSE != ($event = $mydb->get_event('S')))
     {
 	if (0 == $events_events)
 	{
@@ -205,9 +220,9 @@ else
 	echo "</P>\n";
     }
     
-    $mydatasource->rewind();    
+    $mydb->rewind();    
 
-    while (FALSE != ($event = $mydatasource->get_event('R')))
+    while (FALSE != ($event = $mydb->get_event('R')))
     {
 	if (0 == $events_reminders)
 	{
