@@ -21,7 +21,7 @@
  *
  */
 
-ob_start(); /* output buffering */
+ob_start(); /* output buffering for XML */
 
 require_once('cday_cfg.php');
 require_once('cday_global.php');

@@ -201,7 +201,6 @@ class DbMySql extends Db
 	}
 	
 
-	
 	// reminders
 	
 	if ($month > 0 and $day > 0)	

@@ -7,7 +7,7 @@ PRIORITY 1
 * Suck current news from defined RSS or RDF sources.
 
 * Allow registration of multiple event sources.
-
+`
 PRIORITY 2
 
 * Customize home page name (return to page X).  Other branding.

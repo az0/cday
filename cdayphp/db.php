@@ -21,8 +21,10 @@
  *
  */
 
-define(DB_MEMORIZE_ALL, 1);
-define(DB_MEMORIZE_ONE, 2);
+define('DB_MEMORIZE_ALL', 1);
+define('DB_MEMORIZE_ONE', 2);
+
+require_once('db_mysql.php');
 
 class Db
 {
@@ -109,8 +111,198 @@ class Db
     {
 	$this->events_position = 0;
     }
-    
+}
 
+
+class DataSourceRegistration
+/* Registers configuration of one or more databases of any supported type. */
+{
+    var $datasources;
+    var $error_message;
+    var $events;
+    
+    function DataSourceRegistration()
+    {
+	$this->error_message = FALSE;
+	$this->events = FALSE;	
+    }
+
+    function add_mysql($host, $user, $pass, $file, $prefix)
+    /* Add one MySQL configuration */
+    {	
+	$ds['type'] = 'mysql';
+	$ds['host'] = $host;
+	$ds['user'] = $user;	
+	$ds['pass'] = $pass;
+	$ds['file'] = $file;	
+	$ds['prefix'] = $prefix;		
+	$this->datasources[] = $ds;
+	//array_push($this->datasources[], $ds);	
+	print_r($this->datasources);
+	
+    }
+
+    function add_pgsql($host, $user, $pass, $file, $prefix)
+    /* Add one PostgreSQL configuration */
+    {	
+	$db['type'] = 'pgsql';
+	$db['host'] = $host;
+	$db['user'] = $user;	
+	$db['pass'] = $pass;
+	$db['file'] = $file;	
+	$db['prefix'] = $prefix;		
+	$this->datasources[] = $db;
+    }
+
+    function add_xml_rss($url)
+    /* Add one RSS XML configuration */
+    {	
+	$db['type'] = 'xml_rss';
+	$db['url'] = $url;		
+	$this->datasources[] = $db;
+    }
+
+    function add_xml_rdf($url)
+    /* Add one RDF XML configuration */
+    {	
+	$db['type'] = 'xml_rdf';
+	$db['url'] = $url;		
+	$this->datasources[] = $db;
+    }
+    
+    function get_error()
+    {
+	if (empty($this->error_message))
+	{
+	    return FALSE;
+	}
+	
+	return $this->error_message;
+    }
+    
+    
+    function open()
+    {
+	if (!is_array($this->datasources))
+	{
+	    $this->error_message = gettext('No database sources configurated');
+	    return FALSE;
+	}
+	
+    
+	foreach ($this->datasources as $key => $ds)
+	{
+	
+	    switch ($ds['type'])
+	    {
+		case 'mysql':
+	    	    $this->datasources[$key]['mydb'] = new DbMySql($ds['host'], $ds['user'], $ds['pass'], $ds['file']);
+		    break;
+
+		case 'pgsql':
+		    $this->datasources[$key]['mydb'] = new DbPgSql($ds['host'], $ds['user'], $ds['pass'], $ds['file']);
+		    break;
+
+		case 'xml_rss':
+		case 'xml_rdf':		
+		    // to do: implement!
+		    break;	    
+		    
+		default:
+		    // echo ("<!-- warning: cday.datasourceconfiguration: unsupported datasource -->");
+		    break;
+		    
+	    }
+	    
+	    if (FALSE != $this->datasources[$key]['mydb']->get_error())
+	    {
+		$this->error_message = gettext('Opening data source failed: ').$this->datasources[$key]['mydb']->get_error();		
+		return FALSE;
+	    }	
+
+	}
+	
+	return TRUE;
+    
+    } /* open() */
+    
+    function memorize()
+    /* Read all events into memory.  Necessary for sorting.  */
+    {
+	foreach ($datasources as $ds)
+	{
+	    $events = $ds['mydb']->get_matches();	    
+	    $this->events = array_merge($events, $this->events);
+	}	
+    	
+    }
+    
+    function sort()
+    {
+	/* If sort unnecessary, return quietly. */
+	if (1 == count($this->datasources))
+	{
+	    return TRUE;
+	}
+	    
+	/* If necessary, read event data. */	    
+	if (FALSE == $this->events)
+	{
+	    $this->memorize();
+	}
+	    
+	/* Sort. */	    	    
+	
+	// to do
+	    
+	    
+	return TRUE;
+    
+    }
+    
+    function look($month, $day, $year)
+    /* Queries data sources.  Use before get_event(). */
+    {
+	foreach ($this->datasources as $ds)
+	{
+	    if (!$ds['mydb']->look($month, $day, $year))
+	    {
+		$this->error_message = $ds['mydb']->get_error();
+		return FALSE;
+	    }
+	}
+	
+	return TRUE;
+    }
+    
+    function get_event($type)
+    /* Returns one event.  Use look() once before get_event(). */
+    {
+	/* Case of one data source */
+	if (1 == count($this->datasources))
+	{
+	    return $this->datasources[0]['mydb']->get_match($type);
+	}
+	
+	/* Multiple data sources requires events be read into memory and sorted */
+	
+	if (FALSE == $this->events)
+	{
+	    /* Events are not in memory.  Sort() implies reading them. */
+	    $this->sort();
+	}
+	
+    } /* end of get_event() */
+    
+    
+    function close()
+    {
+	foreach ($this->datasources as $ds)
+	{
+	    $ds['mydb']->close();
+	}
+	
+    }
 
 
 }

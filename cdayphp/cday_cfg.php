@@ -18,51 +18,52 @@
 
 //
 // INTERNAL
+// Users: ignore.
 
-$cfg['program_version'] = '0.51';
+$cfg['program_version'] = '0.52';
 
-define('DB_MYSQL',1);
-define('DB_PGSQL',2);
-define('DB_FILE',3);
-
-define('OUT_HTML',1);
-define('OUT_TEXT',2);
-define('OUT_XML',3);
+$mydsr = new DataSourceRegistration(); 
 
 
 //
-// DATABASE
+// DATA SOURCES
+// Users: configure one or more data sources.  
 
-// Pick one of these.
-$cfg['db'] = DB_MYSQL;
-// $cfg['db'] = DB_PGSQL;
-// $cfg['db'] = DB_FILE;
 
-// If using DB_FILE, configure text libraries here.
-// You will need to use these once to import text libraries.
-// Separate multiple directories using a colon.
-$cfg['file_path'] = ".:./lib:../lib:../../lib";
 
 // Configure MySQL connection here, if applicable.
-$cfg['mysql_host'] = 'localhost';
-$cfg['mysql_user'] = 'root';
-$cfg['mysql_password'] = NULL;
-$cfg['mysql_file'] = 'cday';
+//   add_mysql(host, user, password, file, prefix)
+//    host:
+//	 - If database and web server are on the same machine, use localhost.
+//    user:
+//	 - Username to access MySQL.
+//    pass:
+//	 - Password to access MySQL.
+//       - NULL or '' is allowed (but not secure) for no password.
+//    file: name of database file
+//	 - If you own your server, usually cday is fine.
+//       - If you share a server, it's often your site's UNIX name.
+//    prefix: prefix of table, specify to operate independent sets of data (generally not necessary).
+//	 - to do: implement
+
+$mydsr->add_mysql('localhost','root',NULL,'cday','');
+
 
 // Configure PostgreSQL connection here, if applicable.
-$cfg['pgsql_connection'] = "dbname=cday user=postgres" ;
-// $cfg['pgsql_connection'] = "dbname=cday user=postgres";
-// $cfg['pgsql_connection'] = "dbname=cday user=postgres password=notmysql port=5432 host=server";
+//   add_pgsql($command_string, prefix)
+//     command_string:
+//       - Looks like "dbname=cday user=postgres password=notmysql port=5432 host=server".
+//       - Use as many or few options as necessary.  Unspecified parameters will use system defaults.
+//     prefix:
+//       - Specify to operate independent sets of data (generally not necessary).
+//	 - to do: implement
+//      
+
+// $mydsr->add_pgsql("db=cday");
+// $mydsr->add_pgsql("db=cday user=postgres");
+$mydsr->add_pgsql("dbname=cday user=postgres password=notmysql host=server");
 
 
-
-//
-// OUTPUT
-
-// Leave this as is.
-$cfg['output'] = OUT_HTML;
-// $cfg['output'] = OUT_TEXT; // not yet implemented
-// $cfg['output'] = OUT_XML; // switches on demand
 
 
 
@@ -79,10 +80,6 @@ $cfg['html_more_info'] = 'wikipedia.org';
 // $cfg['html_more_info'] = 'none';
 //$cfg['html_more_info'] = 'google.com';
 
-
-// A BANNER
-$cfg['html_banner'] = TRUE; // e.g., "Is Jesus the Answer?"
-// $cfg['html_banner'] = FALSE;
 
 
 //
