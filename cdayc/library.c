@@ -243,36 +243,20 @@ library_file_add (char *fname)
   glob_t globbuf;
   int i;
   int rc;
-  
-  
+
+
 #ifdef GLOB_TILDE
   rc = glob (fname, GLOB_TILDE, NULL, &globbuf);
 #else
   rc = glob (fname, 0, NULL, &globbuf);
 #endif
 
-/*
-  if (mopts.debug)
-    {
-      printf ("debug: glob (%s) returns %i\n", fname, rc);
-      printf ("debug: gl_pathc = %i\n", globbuf.gl_pathc);
-    }
-*/
   if (0 == rc)
     {
       for (i = 0; i < globbuf.gl_pathc; i++)
 	{
-/*	    printf("debug: globbuf.glpathv[%i] = %s\n", i,  globbuf.gl_pathv[i]); */
 	  if (filename_matches (globbuf.gl_pathv[i]))
 	    {
-	      /* library_file_read (globbuf.gl_pathv[i]); */
-
-/*	     
-	      if (mopts.debug)
-		{
-		  printf ("debug: library_file_add->queuing %s\n", globbuf.gl_pathv[i]);
-		}
-*/
 	      library_file_queue (globbuf.gl_pathv[i]);
 	    }
 	}
@@ -289,7 +273,6 @@ library_entry_add (char *sinfo1, char *sinfo2, char savebit)
   char t, sb[2];
   char smon[4], sday[4], syear[6];
 
-/*    printf("debug: sinfo2 = '%s'\n", sinfo2);*/
   /* clear */
   bzero (&e, sizeof (EVENT));
   t = sinfo1[0];
@@ -442,7 +425,7 @@ library_file_read (char *fname)
 }				/* library_file_read() */
 
 
-/* probably very inefficent, but it does work */
+
 void
 library_event_show (char *string, int indent)
 {
