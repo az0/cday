@@ -10,6 +10,8 @@
 
 CC = gcc
 
+RM = rm -f
+
 SRC = cal.c french.c gregor.c jewish.c julian.c maya.c shire.c stardate.c
 
 O=.o

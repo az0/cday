@@ -24,7 +24,7 @@ OBJ = $(SRC:.c=.o)
 
 all : libmisc.a
 
-.c.o :  %.c 
+.c.o :  $(SRC) 
 	$(CC) $(CFLAGS) -c $< -o $@
 
 libmisc.a : $(OBJ)
@@ -33,6 +33,6 @@ libmisc.a : $(OBJ)
 	ranlib libmisc.a
 
 clean :
-	rm -f *.a
+	rm -f *.a 
 	rm -f *.o
 
