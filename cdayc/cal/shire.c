@@ -33,6 +33,10 @@
 /* Uncomment here to test */
 /* #define TEST_SHIRE */
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
 #include "shire.h"
 
 /* Found in Yellowskin of Tuckborough.  Described in Appendix D. */

@@ -8,12 +8,6 @@
 #ifndef __SHIRE_H__
 #define __SHIRE_H__
  
-/* -- includes ------------------------------------------------------- */ 
-  
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-  
 /* -- structures ----------------------------------------------------- */ 
   struct shire_tm
 {
@@ -31,11 +25,21 @@
 #define SHIRE_YEAR  7364
   
 /* -- prototypes ----------------------------------------------------- */ 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern struct shire_tm *shire_date (int greg_year, int greg_month,
 				    int greg_day, int greg_daynum);
 extern char *shire_days_archaic[];
 extern char *shire_days_modern[];
 extern char *shire_months[];
 extern char *shire_holidays[];
+
+#ifdef __cplusplus
+}
+#endif
+
 
 #endif	/* __SHIRE_H__ */

@@ -7,19 +7,10 @@
 #ifndef __MAYA_H__
 #define __MAYA_H__
  
-/* -- includes ------------------------------------------------------- */ 
-  
-#include <string.h>
-#ifdef __MINGW32__
-#include <basetsd.h>
-#endif
-#include <stdio.h>
-  
 /* -- structures ----------------------------------------------------- */ 
   
-#ifndef __MINGW32__
-typedef unsigned long UINT32;	/* try basetsd.h */
-#endif	/*  */
+typedef unsigned long JDN;
+
 typedef struct 
 {
   int baktun;			/* 1 to 13, 144000 days */
@@ -37,11 +28,21 @@ typedef struct
 #define MAYA_FULL_ERA     13 * 144000
   
 /* -- prototypes ----------------------------------------------------- */ 
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern char *MayaTzolkinDays[];
 extern char *MayaHaabMonths[];
-extern char *SdnToMayaLongcountStr (UINT32 JDN, char *retstr);
-extern int SdnToTzolkin13 (UINT32 JDN);
-extern int SdnToTzolkin20 (UINT32 JDN);
-extern void SdnToHaab (UINT32 JDN, int *pMonth, int *pDay);
+extern char *SdnToMayaLongcountStr (JDN jdn, char *retstr);
+extern int SdnToTzolkin13 (JDN jdn);
+extern int SdnToTzolkin20 (JDN jdn);
+extern void SdnToHaab (JDN jdn, int *pMonth, int *pDay);
+
+#ifdef __cplusplus
+}
+#endif
+
 
 #endif	/* __MAYA_H__ */

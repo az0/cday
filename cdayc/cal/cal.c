@@ -1,6 +1,6 @@
 /*
  *  CDAY Calendar-Almanac
- *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
+ *  Copyright (c) 2003, 2004 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
  *  http://cday.sourceforge.net 
  *
@@ -25,7 +25,7 @@
 
 #include <stdlib.h>
 #include "cal.h"
-
+#include "scaldate.h" /* isleap() */
 
 
 char *gregorian_days[7] = 
@@ -119,7 +119,7 @@ char *german_days[7] =
  * Adapted to C from the Calendar FAQ.
  *
  */  
-int gregorian_epact (YEAR year) 
+int gregorian_epact (int year) 
 {
   unsigned int epact = 0, century;
   century = (year / 100) + 1;
@@ -144,7 +144,7 @@ int gregorian_epact (YEAR year)
  *
  */ 
 unsigned int 
-gregorian_moon_phase (YEAR year, int diy) 
+gregorian_moon_phase (int year, int diy) 
 {
   int phase;
 
@@ -175,10 +175,8 @@ gregorian_check_date (unsigned yr, unsigned mo, unsigned day)
   if ((1 > mo || 12 < mo) || 
 	(1 > day || day > (days[mo - 1] + (2 == mo && isleap (yr)))) || 
 	(0 == yr))
-    return FALSE;
- 
-  else
-    return TRUE;
+    return 0;
+    else return 1;
 }
 
 

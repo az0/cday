@@ -58,6 +58,11 @@
  *    }
  *
  **************************************************************************/
+ 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 /* Gregorian calendar conversions. */
 void SdnToGregorian(long int sdn, int *pYear, int *pMonth, int *pDay);
@@ -85,5 +90,11 @@ long int FrenchToSdn(int inputYear, int inputMonth, int inputDay);
 int DayOfWeek(long int sdn);
 extern char *DayNameShort[7];
 extern char *DayNameLong[7];
+
+
+#ifdef __cplusplus
+}
+#endif
+
 
 #endif /* _INCLUDED_SDNCAL_H */
