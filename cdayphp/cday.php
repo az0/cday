@@ -7,7 +7,7 @@ error_reporting(E_ALL); // for debugging
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: cday.php,v 1.23 2003/09/21 05:10:34 andrewziem Exp $
+ * $Id: cday.php,v 1.24 2003/09/22 14:17:27 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -177,7 +177,7 @@ else
 	    $description = FALSE;
 	}
 	
-	echo ($event['year']." ");
+	echo (!empty($event['year']) ? $event['year'].' ' : '');
 	echo (make_link_more_information($name));
 	if (strlen($description)>1)
 	{
@@ -204,7 +204,7 @@ else
 	}
 	
 	$events_events++;
-	echo ($event['year']." ".$event['message']."\n");
+	echo ((!empty($event['year']) ? $event['year'].' ' : '').$event['message']."\n");
     }
     if ($events_events > 0)
     {
