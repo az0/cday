@@ -201,7 +201,7 @@ library_file_queue (char *fname)
   if (NULL == l.fname)
     {
       fprintf (stderr, "error: unable to allocate memory (%i bytes)\n",
-	       strlen (fname) + 1);
+	       (int) strlen (fname) + 1);
       return;
     }
 
@@ -338,7 +338,7 @@ library_entry_add (char *sinfo1, char *sinfo2, char savebit)
 	{
 	  fprintf (stderr,
 		   "error: memory full; unable to allocate %i bytes\n",
-		   strlen (sinfo2) + 1);
+		   (int) strlen (sinfo2) + 1);
 	  return FALSE;
 	}
 
@@ -359,7 +359,7 @@ library_entry_add (char *sinfo1, char *sinfo2, char savebit)
 
 	{
 	  fprintf (stderr, "error: unable to allocate %i bytes memory\n",
-		   strlen (sinfo2) + 1);
+		   (int) strlen (sinfo2) + 1);
 	  return FALSE;
 	}
       strcpy (e.text, sinfo2);
@@ -472,7 +472,7 @@ library_event_show (char *string, int indent)
 
       else
 	first++;
-      printf ("%*.*s", len, len, line);
+      printf ("%*.*s", (int) len, (int) len, line);
       line = end_line + 1;
     }
 }				/* library_show_event() */
