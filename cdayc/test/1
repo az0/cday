@@ -1,0 +1,38 @@
+debug: getting hostname
+debug: socket() to 127.0.0.1 on 20480
+debug: connect()
+debug: writing GET /currentversion.xml HTTP/1.1
+ (33)to 4
+debug: writing Host: localhost.localdomain
+ (28)to 4
+debug: writing User-Agent: cday
+ (17)to 4
+debug: writing Accept: text/html,text/html
+ (28)to 4
+debug: writing 
+ (1)to 4
+debug: sock_read()
+debug: this_read = 265,errno=0
+debug: this_read = 0,errno=0
+server (265): 
+--------------HTTP/1.1 200 OK
+Date: Sun, 25 May 2003 17:55:47 GMT
+Server: Apache-AdvancedExtranetServer/1.3.23 (Mandrake Linux/4mdk)
+Last-Modified: Sat, 24 May 2003 21:13:55 GMT
+ETag: "c1e4-5-3ecfe093"
+Accept-Ranges: bytes
+Content-Length: 5
+Content-Type: text/xml
+
+1.70
+
+------------
+debug: this_read = 0,errno=0
+debug: this_read = 0,errno=0
+debug: this_read = 0,errno=0
+debug: this_read = 0,errno=0
+debug: this_read = 0,errno=0
+debug: this_read = 0,errno=0
+rc = 1
+lv = unknown
+lv = none
