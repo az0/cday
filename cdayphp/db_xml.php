@@ -86,6 +86,8 @@ class DbXml extends db
     function put_event_cdaylib($event)
     /* Write an event using cdaylib XML format */
     {
+	// to do: CDAY PHP internal code does not handle multiple messages (multiple languages) per event
+    
 	if ('B' ==$event['type'])
 	    $type = 'birthday';
 	    elseif ('S' ==$event['type'])
@@ -136,8 +138,21 @@ class DbXml extends db
 		    $this->write(" year=\"$year\" ");
 		echo ("/>\n");
 	    }
-	$this->write(" <message>$message</message>\n");
 
+	if (!empty($event['lang']))
+	{
+	    $lang = $event['lang'];
+	    $lang_ = " lang=\"".$event['lang']."\"";
+    	}
+	    
+	$this->write(" <message$lang_>$message</message>\n");
+	$this->write(" </event>\n");
+    }
+    
+    
+    function close()
+    {
+	$this->write(" </cdaylib>\n");	    
     }
 
 }

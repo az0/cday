@@ -4,6 +4,10 @@ PRIORITY 1
 
 * Embed into web pages, such as portals.
 
+* Suck current news from defined RSS or RDF sources.
+
+* Allow registration of multiple event sources.
+
 PRIORITY 2
 
 * Customize home page name (return to page X).  Other branding.
