@@ -217,8 +217,6 @@ else
 	echo ("<P>".$event['message']." </P>\n");
     }
     
-    
-    
 }	
 
 echo "<P>".gettext("That's all for today.")."</P>\n";

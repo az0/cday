@@ -15,7 +15,7 @@ INTRODUCTION
 LIBRARIES (essential)
 
    You will need libraries: data files that describe holidays, birthdays,
-   and other events.  You may write your own or download ours:
+   and other events.  You may download mine (easier) or write your own.
    
      http://cday.sourceforge.net/cdaylib.php
       
@@ -27,6 +27,7 @@ INSTALLATION
    
       Tip: PHP files do not go in your cgi-bin directory.
       Tip: On Linux Mandrake, you may use </var/www/html/cday/>.
+      Tip: On Trustix Linux, you may use </home/httpd/html/>.
    
    Download and install library files OR write your own.  
    
@@ -45,12 +46,32 @@ INSTALLATION
       php import_file.php
       
       Tip: If you are done importing libraries, you may disable or 
-      delete import_file.php.
+      delete import_file.php.  You don't want remote users running this
+      script!
    
    Test CDAY from a web browser.
    
       (example)
       http://localhost/cday.php
+      
+      
+CUSTOMIZATION / INTEGRATION (optional)
+
+   For best results, follow these directions.
+   
+   * Integrate CDAY into your web site.  For example, you may incorporate
+   it into a side bar on all web pages.  This works well for portals.
+   To do so, move code from cday.php to the files that generate your
+   web pages.
+   
+   * Customize the look to match your site.  Match colors and other
+   elements.
+      
+     Tip: Using CSS is better than <FONT color=#RRGGBBB>.
+   
+   * Customize the events data to match your site.  Consider the theme
+   of your web site and its visitors.  Include appropriate events,
+   writing your own, if necessary.
 
    
 SUPPORT
