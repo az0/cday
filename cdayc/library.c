@@ -54,20 +54,6 @@ int CompareResult;
 int
 file_exists (char *fname)
 {
-#ifdef OLD_NOT_USED
-  FILE *f;
-
-  f = fopen (filename, "rb");
-
-  if (!f)
-    {
-
-      return FALSE;
-    }
-
-  fclose (f);
-  return TRUE;
-#else
   struct stat stat_buf;
   int rc;
 
@@ -76,8 +62,6 @@ file_exists (char *fname)
   /* return if file is not a standard file */
 
   return (S_ISREG (stat_buf.st_mode) || S_ISLNK (stat_buf.st_mode));
-
-#endif
 }
 
 
