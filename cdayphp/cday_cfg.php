@@ -20,9 +20,16 @@
 // INTERNAL
 // Users: ignore.
 
+require_once('db.php');
+
 $cfg['program_version'] = '0.52';
 
-$mydsr = new DataSourceRegistration(); 
+$mydatasource = new DataSourceRegistration(); 
+
+if (!$mydatasource)
+{
+    echo ("oops: DSR failed\n");
+}
 
 
 //
@@ -46,7 +53,7 @@ $mydsr = new DataSourceRegistration();
 //    prefix: prefix of table, specify to operate independent sets of data (generally not necessary).
 //	 - to do: implement
 
-$mydsr->add_mysql('localhost','root',NULL,'cday','');
+$mydatasource->add_mysql('localhost','root',NULL,'cday','');
 
 
 // Configure PostgreSQL connection here, if applicable.
@@ -59,9 +66,9 @@ $mydsr->add_mysql('localhost','root',NULL,'cday','');
 //	 - to do: implement
 //      
 
-// $mydsr->add_pgsql("db=cday");
-// $mydsr->add_pgsql("db=cday user=postgres");
-$mydsr->add_pgsql("dbname=cday user=postgres password=notmysql host=server");
+// $mydatasource->add_pgsql("db=cday");
+// $mydatasource->add_pgsql("db=cday user=postgres");
+//$mydatasource->add_pgsql("dbname=cday user=postgres password=notmysql host=server");
 
 
 

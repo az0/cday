@@ -10,6 +10,10 @@ PRIORITY 1
 
 PRIORITY 2
 
+* Make importing from a web server easier
+   - forms
+   - admin password
+
 * Implement table prefixes for SQL for using independent data sets.
 
 * Customize home page name (return to page X).  Other branding.

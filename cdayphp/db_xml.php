@@ -21,8 +21,6 @@
  *
  */
 
-// "All things were made by God, and without him was not any 
-// 	thing made that was made."
 
 
 $test_dbfile = FALSE;

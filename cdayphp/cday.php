@@ -1,5 +1,7 @@
 <?php
 
+error_reporting(E_ALL);
+
 /* 
  * CDAY Almanac
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
@@ -23,6 +25,7 @@
 
 ob_start(); /* output buffering for XML */
 
+require_once('db.php');
 require_once('cday_cfg.php');
 require_once('cday_global.php');
 
@@ -60,25 +63,13 @@ $today = mktime(0,0,0,$month,$day,$year);
 
 
 /* Initilize database */
-if (DB_PGSQL == $cfg['db'])
+if (!$mydatasource->open())
 {
-    require_once('db_pgsql.php');
+    echo ("open failed: ".$mydatasource->get_error()."\n");
+}
 
-    $mydb = new DbPostgreSql($cfg['pgsql_connection']);
-} else  if (DB_MYSQL == $cfg['db'])
-{
-    require_once('db_mysql.php');
 
-    $mydb = new DbMySql($cfg['mysql_host'], $cfg['mysql_user'], $cfg['mysql_password'], $cfg['mysql_file']);
-    
-} else if (DB_FILE == $cfg['db'])
-{
-    require_once('db_file.php');
-
-    $mydb = new DbFile($cfg['file_path']);
-} else
-die("no matching database");
-
+/* Display XML RSS or HTML? */
 if (array_key_exists('xml', $_GET))
 {
     $cfg['output'] = OUT_XML;
@@ -86,8 +77,6 @@ if (array_key_exists('xml', $_GET))
 }
 else
 {
-    if (TRUE == $cfg['html_banner'])
-        include('banners.php');
     ob_end_flush();
     show_html_full();
 }
@@ -97,7 +86,7 @@ function show_html_full()
 // Create full HTML page: everything between <HTML> and </HTML>.
 {
 
-    global $mydb;
+    global $mydatasource;
     global $today;
     global $PHP_SELF;
     global $month, $day, $year;
@@ -110,7 +99,7 @@ function show_html_full()
 /* to do: internationalize here */
 echo ("<META name=\"content-language\" content=\"en\">\n");
 
-if (FALSE == $mydb->get_error()) 
+if (FALSE == $mydatasource->get_error()) 
 {
     echo ("<META name=\"robots\" content=\"index,follow\">\n");
 }
@@ -130,20 +119,20 @@ echo "<P>CDAY Almanac</P>\n";
 //echo "<P>Today is ".strftime("%c",$today). "</P>\n";
 echo "<P>Today is ".date("l, F j, Y",$today). ".</P>\n";
 
-if (FALSE != $mydb->get_error())
+if (FALSE != $mydatasource->get_error())
 {
-    echo ($mydb->get_error()."\n");
+    echo ($mydatasource->get_error()."\n");
 }
 else
 {
-    if (!$mydb->look($month,$day,$year))
+    if (!$mydatasource->look($month,$day,$year))
     {
-	echo ("<P>Error: Cannot find events: ".$mydb->get_error()."</P>\n");	
+	echo ("<P>Error: Cannot find events: ".$mydatasource->get_error()."</P>\n");	
     }
     
     $events_birthdays = $events_events = $events_reminders = $events_holidays = 0;
 
-    while (FALSE != ($event = $mydb->get_match('H')))
+    while (FALSE != ($event = $mydatasource->get_event('H')))
     {
 	if (0 == $events_holidays)
 	{
@@ -157,9 +146,9 @@ else
 	echo "</P>\n";
     }
     
-    $mydb->rewind();    
+    $mydatasource->rewind();    
     
-    while (FALSE != ($event = $mydb->get_match('B')))
+    while (FALSE != ($event = $mydatasource->get_event('B')))
     {
 	if (0 == $events_birthdays)
 	{
@@ -195,9 +184,9 @@ else
 	echo "</P>\n";
     }
     
-    $mydb->rewind();
+    $mydatasource->rewind();
     
-    while (FALSE != ($event = $mydb->get_match('S')))
+    while (FALSE != ($event = $mydatasource->get_event('S')))
     {
 	if (0 == $events_events)
 	{
@@ -216,9 +205,9 @@ else
 	echo "</P>\n";
     }
     
-    $mydb->rewind();    
+    $mydatasource->rewind();    
 
-    while (FALSE != ($event = $mydb->get_match('R')))
+    while (FALSE != ($event = $mydatasource->get_event('R')))
     {
 	if (0 == $events_reminders)
 	{
@@ -246,7 +235,7 @@ echo "<A href=\"cday.php?m=".date('n',$today + 25*60*60)."&d=".date('j',$today +
 // begin jump menu
 echo ("<FORM methood=\"get\" action=\"cday.php\">\n");
 echo ("<SELECT name=\"m\" title=\"jump day\">\n");
-echo ("<!-- $month -->");
+// echo ("<!-- $month -->");
 for ($i = 1; $i <= 12; $i++)
 {
     if ($i == $month)
@@ -281,8 +270,6 @@ echo ("</FORM>\n");
 
 echo ("<A href=\"$PHP_SELF?xml=rss\">XML(RSS)</A>\n");
 
-if ($cfg['html_banner'])
-    show_banner_html();
 
 ?>
 

@@ -232,6 +232,8 @@ class DataSourceRegistration
 	foreach ($datasources as $ds)
 	{
 	    $events = $ds['mydb']->get_matches();	    
+	    echo ("DEBUG ds yields:\n");
+	    print_r($events);
 	    $this->events = array_merge($events, $this->events);
 	}	
     	
@@ -251,7 +253,7 @@ class DataSourceRegistration
 	    $this->memorize();
 	}
 	    
-	/* Sort. */	    	    
+	/* Sort */	    	    
 	
 	// to do
 	    
@@ -292,7 +294,24 @@ class DataSourceRegistration
 	    $this->sort();
 	}
 	
+	while ($event = next($this->events))
+	{
+	    if ($event['type'] == $type)
+		return $event;
+	}
+	
+	
     } /* end of get_event() */
+    
+    function rewind()
+    {
+	assert(!is_array($this->events));
+	print("debug: get_type = ".gettype($this->events)."\n");
+	if (is_array($this->events))
+	{
+	    reset($this->events);
+	}
+    }
     
     
     function close()
