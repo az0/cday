@@ -11,7 +11,7 @@
   
 #include <string.h>
 #ifdef __MINGW32__
-#inclue <basetsd.h>
+#include <basetsd.h>
 #endif
 #include <stdio.h>
   
