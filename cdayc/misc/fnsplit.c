@@ -74,9 +74,9 @@ Boolean_T has_wild(char *pname)
 /*                                                                */
 /******************************************************************/
 
-//      a     b      c       d     e  
-// org: path, drive, direct, name, ext 
-// #define fnsplit(a, b, c, d, e)     fnSplit(a, b, NULL, c, NULL d, e)
+/*      a     b      c       d     e  
+   org: path, drive, direct, name, ext 
+   #define fnsplit(a, b, c, d, e)     fnSplit(a, b, NULL, c, NULL d, e) */
 
 int fnSplit(char *spec,             /* Original file spec       a */
             char *drive,            /* Drive spec               b */
@@ -89,7 +89,7 @@ int fnSplit(char *spec,             /* Original file spec       a */
       int ret_code = 0;
       char *d = spec, *p, *e;
 
-//      unix2dos(spec);
+/*     unix2dos(spec); */
 
       if (':' == spec[1])
       {
@@ -228,7 +228,7 @@ char *fnMerge(char *spec,                 /* File spec buffer      a */
                   strcat(spec, path);  /* bugfixed from SNIPPETS version */
       }
 
-//      unix2dos(spec);
+/*      unix2dos(spec); */
 
       if (*spec && '\\' != LAST_CHAR(spec) && (':' != LAST_CHAR(spec)))
             strcat(spec, "\\");

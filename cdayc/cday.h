@@ -1,6 +1,6 @@
 /*
  *  CDAY Calendar-Almanac
- *  (C) 2003 by Andrew Ziem. All Rights Resreved.
+ *  Copyright (C) 2003 by Andrew Ziem. All Rights Resreved.
  *
  *
  */
@@ -27,10 +27,17 @@
 #define DIRECTORY_POSIX
 #endif
 
-/* GCC on Solaris */
-#if defined (__sun__) || defined (__sun)
+/* GCC on SunOS */
+#if (defined (__sun__) || defined (__sun)) && defined(__GNUC__)
 #define __UNIX__ 1
-#define COMPILER_NAME     "Solaris GNU GCC"
+#define COMPILER_NAME     "SunOS GNU GCC"
+#define DIRECTORY_POSIX
+#endif
+
+/* SunOS/BSD compatability package C compiler */
+#if defined(__SUNPRO_C)
+#define __UNIX__ 1
+#define COMPILER_NAME     "SunOS Sunpro C"
 #define DIRECTORY_POSIX
 #endif
 
@@ -186,7 +193,7 @@ typedef struct ffblk DIRSTRUCT;
 #define MAX_FGETS_READ       1024
 
 #define PROG_NAME            "CDAY Calendar-Almanac"
-#define PROG_VER             "1.20 alpha"
+#define PROG_VER             "1.20 beta 1"
 #define DEBUG
 
 #define PROG_DATE            __DATE__

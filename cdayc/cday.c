@@ -390,7 +390,6 @@ void
 show_version ()
 {
   show_banner (TRUE);
-  printf ("Portions public domain and copyright other authors.\n");
 
 /*                        printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime revision %X).\n", _emx_rev); */
 /*                          printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime version %X.%02X).\n", (_emx_rev >> 16) >> 8, (_emx_rev & 0xFFFF) & 0xFF); */

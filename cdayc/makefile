@@ -56,6 +56,8 @@ test : testcal.c cal/libcal.a misc/libmisc.a
 clean :
 	rm *.o
 	rm *.a
+	rm cday
+	rm testcal
 	cd cal; make clean; cd ..
 	cd misc; make clean; cd ..
 
