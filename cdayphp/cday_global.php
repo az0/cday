@@ -5,7 +5,7 @@
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: cday_global.php,v 1.4 2003/09/21 05:10:34 andrewziem Exp $
+ * $Id: cday_global.php,v 1.5 2003/10/10 01:27:55 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -98,6 +98,7 @@ function show_xml_rss()
 {
     global $mydb;
     global $month, $day, $year;
+    global $today;
 
     ob_end_clean(); /* wiping buffer destroys extra whitespace which damages XML */
 
@@ -124,9 +125,9 @@ function show_xml_rss()
 	echo ("<generator>CDAY</generator>\n");
 	echo ("<skipDays>1</skipDays>\n"); /* to do: change this to hours to midnight */
 	
-	
+	$events_birthdays = $events_events = $events_reminders = $events_holidays = 0;
 
-	while (FALSE != ($event = $mydb->get_match('H')))
+	while (FALSE != ($event = $mydb->get_event('H')))
 	{
 	    if (0 == $events_holidays)
 	    {
@@ -153,7 +154,7 @@ function show_xml_rss()
 	$mydb->rewind();    
 
 
-	while (FALSE != ($event = $mydb->get_match('B')))
+	while (FALSE != ($event = $mydb->get_event('B')))
 	{
 	    if (0 == $events_birthdays)
 	    {
@@ -176,7 +177,7 @@ function show_xml_rss()
 
 	$mydb->rewind();    
 
-	while (FALSE != ($event = $mydb->get_match('S')))
+	while (FALSE != ($event = $mydb->get_event('S')))
 	{
 	    if (0 == $events_events)
 	    {

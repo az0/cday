@@ -5,7 +5,7 @@
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: db_mysql.php,v 1.14 2003/09/21 05:10:34 andrewziem Exp $
+ * $Id: db_mysql.php,v 1.15 2003/10/10 01:27:55 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -44,12 +44,9 @@ class DbMySql extends Db
     {	
 	if (!extension_loaded('mysql'))
 	{	
-	    if (!dl('mysql'))
-	    {
-		$this->is_error = TRUE;
-		$this->error_message = gettext("MySQL extensions not loaded");
-		return;
-	    }
+	    $this->is_error = TRUE;
+	    $this->error_message = gettext("MySQL extensions not loaded");
+	    return;
 	}
 	
 	$this->is_error = FALSE;
@@ -81,12 +78,9 @@ class DbMySql extends Db
 		{
 	    	    $this->is_error = TRUE;
 		    $this->error_message = gettext("Cannot open database file: ").mysql_error($this->dbx);
-		    return (FALSE);    
-		
-		}
-	    	    
-	    }
-	
+		    return (FALSE);    		
+		}	    	    
+	    }	
 	}
 
 	$result = mysql_list_tables($db_dbname, $this->dbx);
@@ -97,8 +91,7 @@ class DbMySql extends Db
 	    $this->error_message = gettext("Cannot query tables in database: ").mysql_error($this->dbx);
 	    return (FALSE);    
 		
-	}
-	
+	}	
 	
 	$found = FALSE;
 	

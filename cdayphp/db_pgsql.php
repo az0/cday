@@ -5,7 +5,7 @@
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: db_pgsql.php,v 1.7 2003/09/21 05:10:34 andrewziem Exp $
+ * $Id: db_pgsql.php,v 1.8 2003/10/10 01:27:55 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,14 +41,9 @@ class DbPostgreSql extends Db
     {	
 	if (!extension_loaded('pgsql'))
 	{
-	    // dynamically load module (slow?) 
-	    echo ("<!-- dynamically loading database extensions -->\n");
-	    if (!dl('pgsql'))
-	    {
-		$this->is_error = TRUE;
-		$this->error_message = gettext("PostgreSQL extensions not loaded");
-		return;
-	    }
+	    $this->is_error = TRUE;
+	    $this->error_message = gettext("PostgreSQL extensions not loaded");
+	    return;
 	}
 	
 	$this->is_error = FALSE;
