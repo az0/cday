@@ -278,7 +278,7 @@ show_calendar (char *pszLongLabel, char *pszShortLabel, char *pszDescription)
     }
   if (DISPLAY_HTML == mopts.display_mode)
     {
-      printf ("<TR>\n<TD>%s</TD>\n", pszLongLabel);
+      printf ("<TR>\n<TH>%s</TH>\n", pszLongLabel);
       printf ("<TD>%s</TD>\n</TR>", pszDescription);
     }
   else
