@@ -21,7 +21,10 @@
  *
  */
 
-
+if (preg_match('/db_xml.php/i', $_SERVER['PHP_SELF']))
+{
+    die('Do not access this page directly.');
+}
 
 $test_dbfile = FALSE;
 

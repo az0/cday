@@ -21,6 +21,12 @@
  *
  */
 
+if (preg_match('/db_mysql.php/i', $_SERVER['PHP_SELF']))
+{
+    die('Do not access this page directly.');
+}
+
+
 $test_mysql = FALSE;
 
 require_once('db.php');

@@ -5,22 +5,26 @@ $run_from_webserver = FALSE; // do not leave set to TRUE
 
 /*
 **
-** CAUTION
-** Don't leave this script for anyone to run this from your web server.
-** Either:
-**   - Leave run_from_webserver as FALSE and use the command line.
-***  - Set leave_from_web_server to TRUE once, use it, and then set it to FALSE.
-**   - Deleting this file after you use it is OK.
-**
-** If anyone could access this from your webserver, he could mess up
-** by slowing it down or rewriting your database (by rewriting it).
+** PURPOSE
 **
 ** Run this once to import text libraries to MySQL/PostgreSQL for 
 ** faster operation.  From the command line, type
 **
 **    php import_file.php
 **
-**	
+**
+** CAUTION
+** Don't leave this script for anyone to run this from your web server.
+**
+** Choose one:
+**   - Leave run_from_webserver as FALSE and use the command line.
+**   - Set leave_from_web_server to TRUE once, use it, and then set it to FALSE.
+**
+**  Deleting this file after you use it is OK.
+**
+** If anyone could access this from your webserver, he could mess up
+** by slowing it down or rewriting your database.
+**
 **
 */
 

@@ -4,24 +4,23 @@ PRIORITY 1
 
 * Embed into web pages, such as portals.
 
-* Suck current news from defined RSS or RDF sources.
-
-* Allow registration of multiple event sources.
-
-PRIORITY 2
-
 * Make importing from a web server easier
    - forms
    - admin password
 
-* Implement table prefixes for SQL for using independent data sets.
+
+PRIORITY 2
+
+* Internationalization
+    * Spanish
+    * Character sets
+
+
+PRIORITY 3
 
 * Customize home page name (return to page X).  Other branding.
 
-* Internationalization.
-    * Spanish
-
-PRIORITY 3
+* Implement table prefixes for SQL for using independent data sets.
 
 * Translate calendar code from CDAY C.
 

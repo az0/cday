@@ -20,6 +20,12 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
  *
  */
+ 
+
+if (preg_match('/cday_global.php/i', $_SERVER['PHP_SELF']))
+{
+    die('Do not access this page directly.');
+}
 
 function xmlentities($s)
 {

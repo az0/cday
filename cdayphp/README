@@ -1,4 +1,4 @@
-CDAY PHP v 0.51
+CDAY PHP v 0.52
 Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
 
 
@@ -40,13 +40,17 @@ INSTALLATION
            sites or large data sets.
    
    If using a SQL-type database, run the cday_import.php script.  It imports 
-   library files to an SQL database.
+   library files to an SQL database.  
    
-      (example)
-      php import_file.php
+      WITH SHELL ACESS
+      php cday_import.php
+      
+      WITHOUT SHELL ACCESS
+      Set $run_from_webserver to TRUE.  Call the script remotely from your
+      web browser.  When finished, set run_from_webserver to FALSE.  
       
       Tip: If you are done importing libraries, you may disable or 
-      delete import_file.php.  You don't want remote users running this
+      delete cday_import.php.  You don't want remote users running this
       script!
    
    Test CDAY from a web browser.

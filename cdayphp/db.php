@@ -21,6 +21,12 @@
  *
  */
 
+if (preg_match('/db.php/i', $_SERVER['PHP_SELF']))
+{
+    die('Do not access this page directly.');
+}
+
+
 define('DB_MEMORIZE_ALL', 1);
 define('DB_MEMORIZE_ONE', 2);
 

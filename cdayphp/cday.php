@@ -1,6 +1,6 @@
 <?php
 
-error_reporting(E_ALL);
+error_reporting(E_ALL); // for debugging
 
 /* 
  * CDAY Almanac
@@ -32,31 +32,20 @@ require_once('cday_global.php');
 
 // get month, year, day from HTTP info, defaulting to today
 if (array_key_exists('m',$_GET) and ereg("[0-9]{1,2}",$_GET['m']))
-{
-    $month = (int) $_GET['m'];
-}
+    $month = intval($_GET['m']);
 else
-{
-    $month = (int) date('n');
-}
+    $month = intval(date('n'));
 
 if (array_key_exists('d',$_GET) and ereg("[0-9]{1,2}",$_GET['d']))
-{
-    $day = (int) $_GET['d'];
-}
+    $day = intval($_GET['d']);
 else
-{
-    $day = (int) date('j');
-}
+    $day = intval(date('j'));
 
 if (array_key_exists('y',$_GET) and ereg("[0-9]{4}",$_GET['y']))
-{
-    $year = (int) $_GET['y'];
-}
+    $year = intval($_GET['y']);
 else
-{
-    $year = (int) date('Y');
-}
+    $year = intval(date('Y'));
+
 
 /* Make UNIX timestamp for selected day */
 $today = mktime(0,0,0,$month,$day,$year);
@@ -284,6 +273,10 @@ echo ("</FORM>\n");
 
 echo ("<A href=\"$PHP_SELF?xml=rss\">XML(RSS)</A>\n");
 
+
+// You're welcome to remove the copyright banner here when using CDAY on
+// your web site, but it would be nice to send me a note and show
+// me your site.
 
 ?>
 

@@ -25,6 +25,12 @@
 // 	thing made that was made."
 
 
+if (preg_match('/db_file.php/i', $_SERVER['PHP_SELF']))
+{
+    die('Do not access this page directly.');
+}
+
+
 $test_dbfile = FALSE;
 
 require_once('db.php');
