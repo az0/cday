@@ -19,9 +19,10 @@ $run_from_webserver = FALSE; // do not leave set to TRUE
 **
 */
 
-$current_username = posix_getpwnam
+//$current_username = posix_getpwnam
 
-if (!$run_from_webserver and (!empty($_SERVER['GATEWAY_INTERFACE'])||))
+if (!$run_from_webserver and (!empty($_SERVER['GATEWAY_INTERFACE'])))
+// to do: add current user = apache
 {
     echo ("<P>This script does not run from web servers.</P>\n");
     die();
