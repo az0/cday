@@ -117,4 +117,4 @@ S08311973 UNIX kernel rewritten in C.
 
 *mmddyyyy Security
 *-------- -----------------------------------------------------------
-S08122003 The Blaster worm infects over 100,000 Microsoft Windows hosts on the Internet by exploiting a RPC buffer overflow.
+S08122003 The Blaster worm first reported.  It will infect over 100,000 Microsoft Windows hosts on the Internet by exploiting a flaw.  A patch has been available for a month.
