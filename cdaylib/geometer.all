@@ -9,6 +9,7 @@
 					
 
 
+Xcharset=iso=8859-1
 
 *birthdate    name     --year died
 *Bmmddyyyy F. Geometer --yyyy 
@@ -20,7 +21,7 @@ B01111707 V. Riccati --1775
 B01121852 G. Ricci (-Curbastro) --1925
 B01131876 L.P. Eisenhart --1965
 B01151704 J. Castillon --1791
-B01151814 L. SchlÑfli --1895
+B01151814 L. Schl‰fli --1895
 B01181856 L. Bianchi --1928
 B01191833 R.F.A. Clebsch --1872
 B01191879 G. Fubini --1943
@@ -40,7 +41,7 @@ B02151839 H.G. Zeuthen --1920
 B02151882 P. Koebe --1945
 B02161698 P. Bouguer --1758
 B02161903 B. Segre --1977
-B02181844 J. LÅroth --1910
+B02181844 J. L¸roth --1910
 B02211591 G. Desargues --1661
 B02261843 K.F. Geiser --1934
 B02271939 R.B. Gardner --1998
@@ -67,9 +68,9 @@ B03271857 O. Staude --?
 B03281676 J.F. Riccati --1754
 B03291873 T. Levi-Civita --1941
 B03311596 R. du P. Descartes --1650
-B03311739 E. BÇzout --1783
+B03311739 E. BÈzout --1783
 B04011640 G. Mohr --1697
-B04071823 G.J. HoÅel --1886
+B04071823 G.J. Ho¸el --1886
 B04091834 E.N. Laguerre --1886
 B04091869 E.J. Cartan --1951
 B04091878 M. Grossmann --1936
@@ -83,7 +84,7 @@ B04151548 P.A.Cataldi --1626
 B04151809 H.G. Grassmann --1877
 B04161820 V.A. Puiseux --1883
 B04171798 E. Bobillier --1840
-B04181853 A.M. Schînflies --1928
+B04181853 A.M. Schˆnflies --1928
 B04191748 D'A.C. de Tinseau --1822
 B04191905 C. Ehresmann --1979
 B04211652 M. Rolle --1719
@@ -93,7 +94,7 @@ B04241750 S.A.J. L'Huillier --1840
 B04241899 O. Zariski --1986
 B04251849 C.F. Klein --1925
 B04281765 S.F. Lacroix --1843
-B04291854 J.H. PoincarÇ --1912
+B04291854 J.H. PoincarÈ --1912
 B04301777 C.F. Gauss --1855
 B05011825 J.J. Balmer --1898
 B05021588 E. Pascal --1651
@@ -113,7 +114,7 @@ B05161718 M.G. Agnesi --1799
 B05191832 E. Bour --1866
 B05191862 G. Loria --1954
 B05201861 H.S. White --1943
-B05211471 A. DÅrer --1528
+B05211471 A. D¸rer --1528
 B05221848 H.C.H. Schubert --1911
 B05251828 K.M. Peterson --1881
 B05271862 J.E. Campbell --1924
@@ -132,7 +133,7 @@ B06121577 (H.)P. Guldin --1643
 B06131871 E. Steinitz --1928
 B06141830 A.Enneper --1885
 B06151640 B. Lamy --1715
-B06161801 J. PlÅcker --1868
+B06161801 J. Pl¸cker --1868
 B06161839 J.P.C. Petersen --1910
 B06171854 J.D. Loriga --1911
 B06171898 M.C. Escher --1972
@@ -141,7 +142,7 @@ B06181884 C.E. Weatherburn --1974
 B06191623 B. Pascal --1662
 B06191754 J.B.M.C. Meusnier --1793
 B06191771 J.D. Gergonne --1859
-B06201775 J.F. Franáais --1833
+B06201775 J.F. FranÁais --1833
 B06201838 T. Reye --1919
 B06211828 G. Bruno --1893
 B06221860 M. Pieri --1913
@@ -151,7 +152,7 @@ B06241880 O. Veblen --1960
 B06291893 E. Czech --1960
 B07011788 J.V. Poncelet --1867
 B07021622 R.F.W. de Sluze --1685
-B07031820 E.J.P.F. de Jonquiäres --1901
+B07031820 E.J.P.F. de JonquiËres --1901
 B07031866 H.F. Baker --1956
 B07031897 J. Douglas --1965
 B07101682 R. Cotes --1716
@@ -162,7 +163,7 @@ B07171831 V.M.A. Mannheim --1906
 B07171863 H.W. Richmond --1948
 B07191767 F.J. Servois --1847
 B07211848 E. Weyr --1896
-B07221795 G. LamÇ --1870
+B07221795 G. LamÈ --1870
 B07241856 C.E. Picard --1941
 B07291858 F. Gerbaldi --1934
 B08101859 G. Pick --?
@@ -172,10 +173,10 @@ B08161821 A. Cayley --1895
 B08161842 J. Rosanes --1922
 B08171601 P. de Fermat --1665
 B08181685 B. Taylor --1731
-B08181832 E. RouchÇ --1910
-B08191739 G.S. KlÅgel --1812
+B08181832 E. RouchÈ --1910
+B08191739 G.S. Kl¸gel --1812
 B08201710 T. Simpson --1761
-B08201862 P. StÑckel --1919
+B08201862 P. St‰ckel --1919
 B08201863 C. Segre --1924
 B08261728 J.H. Lambert --1777
 B08271858 G. Peano --1932
@@ -196,7 +197,7 @@ B09191749 J.B.J. Delambre --1822
 B09201842 A.W. von Brill --1935
 B09221769 L. Puissant --1843
 B09231768 W. Wallace --1843
-B09241844 M. Nîther --1921
+B09241844 M. Nˆther --1921
 B09251819 G. Salmon --1904
 B09261637 S. le Clerc --1714
 B09271719 A.G. Kaestner --1800
@@ -204,7 +205,7 @@ B09271850 E.L. Hennenberg --1933
 B09281841 F. Prym --?
 B09281873 J.L. Coolidge --1954
 B09291561 A. van Roomen --1615
-B09291812 A. Gîpel --1847
+B09291812 A. Gˆpel --1847
 B09301829 F. Reuleaux --1905
 B10011671 L.G. Grandi --1742
 B10061784 P.C.F. Dupin --1873
@@ -232,13 +233,13 @@ B11081843 M. Pasch --1930
 B11081869 E. Bertini --1933
 B11091885 H. Weyl --1955
 B11101829 E.B. Christoffel --1900
-B11101896 E.P.H. PrÅfer --1934
+B11101896 E.P.H. Pr¸fer --1934
 B11131876 E.J. Wilczynski --1932
 B11131878 M. Dehn --1952
 B11151793 M. Chasles --1880
 B11151794 F.A. Taurinus --1874
 B11161835 E. Beltrami --1906
-B11171790 A.F. Mîbius --1868
+B11171790 A.F. Mˆbius --1868
 B11191894 H. Hopf --1971
 B11221803 G. Bellavitis --1880
 B11231853 G.B. Halsted --1922
