@@ -36,12 +36,15 @@
 #include <sys/stat.h>
 #include <string.h>
 #include <stdlib.h>
+#include "scaldate.h"
 
 int ListLibraries;
 int libraries;
 int ListEvents;
 int events;
 int CompareResult;
+
+#define	is_digit(ch) (((ch)>=(unsigned)'0'&&(ch)<=(unsigned)'9')?1:0)	/* from Linux kernel headers */
 
 
 #define _GNU_SOURCE
@@ -74,6 +77,28 @@ file_exists (char *fname)
 
 #endif
 }
+
+
+void
+strip_crlf (char *line)
+{
+  /* remove trailing CR/LF */
+
+  if (strchr (line, 0x0D))
+    {
+      char *pszline;
+      pszline = strchr (line, 0x0D);
+      pszline[0] = '\0';
+    }
+
+  if (strchr (line, 0x0A))
+    {
+      char *pszline;
+      pszline = strchr (line, 0x0A);
+      pszline[0] = '\0';
+    }
+}
+
 
 
 int
@@ -165,13 +190,11 @@ library_sort (void)
 #define GLOB_FLAG 0
 #endif
 int
-filename_matches (char *fname)
+filename_matches (char *fname, int force)
 {
-  /* to do: make month-sensitive */
   char *library_extensions[] =
     { "*.own", "*.all", "*.jan", "*.feb", "*.mar", "*.apr", "*.may", "*.jun",
-    "*.jul",
-    "*.aug", "*.sep", "*.oct", "*.nov", "*.dec"
+    "*.jul", "*.aug", "*.sep", "*.oct", "*.nov", "*.dec"
   };
   int i;
 
@@ -179,7 +202,12 @@ filename_matches (char *fname)
     {
       if (0 == fnmatch (library_extensions[i], fname, GLOB_FLAG))
 	{
-	  return TRUE;
+	  /* matches one extension */
+	  if (force || i <= 1)
+	    return TRUE;
+	  /* month? */
+	  if (2 <= i && (i - 1) == greg.month)
+	    return TRUE;
 	}
     }
 
@@ -236,7 +264,7 @@ library_file_read_queued (void)
 
 /* search for library files to scan */
 void
-library_file_add (char *fname)
+library_file_add (char *fname, int force)
 {
   glob_t globbuf;
   int i;
@@ -253,7 +281,7 @@ library_file_add (char *fname)
     {
       for (i = 0; i < globbuf.gl_pathc; i++)
 	{
-	  if (filename_matches (globbuf.gl_pathv[i]))
+	  if (filename_matches (globbuf.gl_pathv[i], force))
 	    {
 	      library_file_queue (globbuf.gl_pathv[i]);
 	    }
@@ -264,107 +292,120 @@ library_file_add (char *fname)
 
 }				/* library_file_add() */
 
+
 int
-library_entry_add (char e_type, char *pszDate, char *pszMessage, char savebit)
+date_between (mon, day, b_mon, b_day, e_mon, e_day)
+{
+  int b, c, e;
+
+  // use scalar value for current, beginning, and ending
+  b = ymd_to_scalar (2000, b_mon, b_day);
+  c = ymd_to_scalar (2000, mon, day);
+  e = ymd_to_scalar (2000, e_mon, e_day);
+
+  if (-1 == e_mon || -1 == e_day)
+    {
+      /* single day */
+      return (b == c);
+    }
+  else
+    {
+      /* date range */
+      if (e >= b)
+	{
+	  return (b <= c && c <= e);
+	}
+      else
+	{
+	  return (e <= c && c <= b);
+	}
+    }
+}
+
+/*
+ *              y	wday	m1	d1	m2	d2
+ *  BIRTHDAY    year	n/a	month	day	n/a	n/a
+ *  EVENT	year	wday	month	day	n/a	n/a
+ *  REMINDER	n/a	wday	b_month	b_day	e_month	e_day
+ *
+ */
+int
+library_entry_add (int e_type, int y, int wday, int m1, int d1, int m2,
+		   int d2, char *pszMessage, char *pszLanguage,
+		   char *pszCharset, char *pszCategory, int force)
 {
   EVENT e;
-  char sb[2];
-  char smon[4], sday[4], syear[6];
 
-  /* clear */
-  bzero (&e, sizeof (EVENT));
+  e.type = e.year = 0;
+  e.m1 = e.d1 = e.d2 = e.m2 = e.wday = -1;
+  e.text = NULL;
 
-  /* fill */
-  if (opts.showbirthdays && e_type == 'B')
-    e.type = T_BIRTHDAY;
-
-  else if (opts.showevents && e_type == 'S')
-    e.type = T_EVENT;
-
-  else
-    return FALSE;		/* bad type */
-
-  strncpy (smon, pszDate, 2);	/* copy month */
-  pszDate += 2;			/* advance month */
-  strncpy (sday, pszDate, 2);	/* copy day */
-  pszDate += 2;
-  strncpy (syear, pszDate, 4);	/* copy year */
-  pszDate += 2;
-  sb[0] = savebit;
-  sb[1] = '\0';
-
-  /* If sb specifies a day of week, compare to current day of week. */
-  if (atoi (sb) && atoi (sb) != greg.wday)
+  if (!force)
     {
-      return FALSE;
-    }
-
-  /* Compare library month and day to current month/day */
-  if (atoi (smon) != greg.month || atoi (sday) != greg.mday)
-    {
-      return FALSE;
-    }
-
-  e.year = atoi (syear);
-
-#if defined(__EMX__) && !defined(__RSXNT__)
-  /* bug */
-  if (e.year > 10000)
-    e.year = e.year / 10;
-#endif /* EMX */
-
-  /* continued */
-  if ('C' == savebit)
-
-    {
-      EVENT e2;
-      LLSnodePtr2Last (ListEvents);
-      LLSnodeDataTo (ListEvents, &e2);
-      e.text = malloc (strlen (pszMessage) + strlen (e2.text) + 2);
-      if (NULL == e.text)
-
+      /* If wday specifies a day of week, compare to current day of week. */
+      if (T_BIRTHDAY != e_type && -1 != wday && wday != greg.wday)
 	{
-	  fprintf (stderr,
-		   "cday: memory full; unable to allocate %i bytes\n",
-		   (int) strlen (pszMessage) + 1);
 	  return FALSE;
 	}
 
-      strcpy (e.text, e2.text);
-      strcat (e.text, " ");
-      strcat (e.text, pszMessage);
-      free (e2.text);
-      LLSnodeDelete (ListEvents);
-      LLSnodeAppendFrom (ListEvents, &e);
-    }
-
-  else
-
-    {
-      /* original */
-      e.text = malloc (strlen (pszMessage) + 1);
-      if (NULL == e.text)
-
+      /* Compare library month and day to current month/day */
+      if ((T_EVENT == e_type || T_BIRTHDAY == e_type)
+	  && (m1 != greg.month || d1 != greg.mday))
 	{
-	  fprintf (stderr, "error: unable to allocate %i bytes memory\n",
-		   (int) strlen (pszMessage) + 1);
 	  return FALSE;
 	}
-      strcpy (e.text, pszMessage);
-      LLSnodeAppendFrom (ListEvents, &e);
-      events++;
+
+      if (T_REMINDER == e_type
+	  && !date_between (greg.month, greg.mday, m1, d1, m2, d2))
+	{
+	  return FALSE;
+	}
     }
+
+  /* fill out record */
+
+  if (e_type == T_REMINDER)
+    {
+      printf ("debug: adding reminder %s\n", pszMessage);
+      e.m2 = m2;
+      e.d2 = d2;
+    }
+  e.type = e_type;
+  e.year = y;
+  e.m1 = m1;
+  e.d1 = d1;
+  e.text = malloc (strlen (pszMessage) + 1);
+  if (NULL == e.text)
+
+    {
+      fprintf (stderr, "error: unable to allocate %i bytes memory\n",
+	       (int) strlen (pszMessage) + 1);
+      return FALSE;
+    }
+  strcpy (e.text, pszMessage);
+
+  /* add record */
+  LLSnodeAppendFrom (ListEvents, &e);
+  events++;
+
   return TRUE;
-}				/* library_entry_add() */
+}
 
 void
 library_file_read (char *fname)
 {
   FILE *in;
-  char line[MAX_FGETS_READ], *pszDate, *pszMessage, savebit;
+  char line[MAX_FGETS_READ], szLanguage[30], szCharset[30], szCategory[30];
+  int c;
+  long fpos;
+
+
+  /* default values */
+  strcpy (szLanguage, "en_US");
+  strcpy (szCharset, "ISO-8859-1");
+  strcpy (szCategory, "general");
 
   if (mopts.debug)
-
     {
       printf ("debug: searching database `%s'...\n", fname);
       printf ("debug: raw-date(search) %i-%i-%i\n", greg.year, greg.month,
@@ -382,49 +423,152 @@ library_file_read (char *fname)
   if (!in)
 
     {
-      fprintf (stderr, "cday: unable to open `%s` for reading\n", fname);
+      fprintf (stderr, "cday: unable to open %s for reading\n", fname);
       return;
     }
 
   /* read file */
 
+  c = 0;
+
   while (NULL != fgets (line, MAX_FGETS_READ, in))
-
     {
-      if (strlen (line) > 12 && '*' != line[0])
+      char *value;
 
+      c++;
+
+      strip_crlf (line);
+
+      if ('X' == line[0] && strlen (line) > 5)
 	{
 
-	  /* remove trailing CR/LF */
-	  if (strchr (line, 0x0D))
+	  if ((value = strchr (line, '=')) != NULL)
 	    {
-	      char *pszline;
-/*		    printf("debug: \"%s\" contains 0x0D\n", line);*/
-	      pszline = strchr (line, 0x0D);
-	      pszline[0] = '\0';
+	      *value = '\0';
+	      *value++ = 0;
+
+	      /* configuration */
+
+	      if (0 == strcmp (&line[1], "language"))
+		{
+		  strncpy (szLanguage, value, 29);
+		  szLanguage[30] = '\0';
+		}
+	      else if (0 == strcmp (&line[1], "charset"))
+		{
+		  strncpy (szCharset, value, 29);
+		  szCharset[30] = '\0';
+		}
+	      else if (0 == strcmp (&line[1], "category"))
+		{
+		  strncpy (szCategory, value, 29);
+		  szCategory[30] = '\0';
+		}
+	      else
+		{
+		  fprintf (stderr, "cday: %s line %i: bad code %s for X\n",
+			   fname, c, &line[1]);
+		}
+	    }
+	}
+      if (strlen (line) > 12
+	  && ('B' == line[0] || 'S' == line[0] || 'R' == line[0]))
+	{
+	  /* birthdays, events */
+
+	  int y, wday, m1, d1, m2, d2, e_type;
+	  char *pszDate, *pszMessage;
+
+	  y = 0;
+	  wday = m1 = d1 = d2 = m2 = e_type = -1;
+
+	  if (is_digit (line[9]))
+	    wday = atoi (&line[9]);
+
+	  pszMessage = malloc (strlen (&line[10]) + 1);
+
+	  if (NULL == pszMessage)
+	    {
+	      fprintf (stderr, "cday: memory allocation error\n");
+	      return;
 	    }
 
-	  if (strchr (line, 0x0A))
+	  strncpy (pszMessage, &line[10], strlen (&line[10]));
+
+	  pszMessage[strlen (&line[10])] = '\0';
+
+	  if ('B' == line[0])
 	    {
-	      char *pszline;
-	      pszline = strchr (line, 0x0A);
-	      pszline[0] = '\0';
+	      e_type = T_BIRTHDAY;
+	    }
+	  else if ('S' == line[0])
+	    {
+	      e_type = T_EVENT;
+	    }
+	  else if ('R' == line[0])
+	    {
+	      e_type = T_REMINDER;
 	    }
 
-	  pszDate = line;	/* points to MMDDYYY or MMDDMMDD */
+	  pszDate = &line[1];
 
-	  savebit = pszDate[9];	/* may contain weekday or Continued */
-	  pszMessage = &pszDate[10];	/* points to text */
-	  pszDate[9] = '\0';
-	  pszDate++;
-	  switch (line[0])
-
+	  if (T_EVENT == e_type || T_BIRTHDAY == e_type)
 	    {
-	    case 'B':
-	    case 'S':
-	      library_entry_add (line[0], pszDate, pszMessage, savebit);
-	      break;
+	      int rc;
+
+	      /* date format: MMDD[YYYY] */
+	      rc = sscanf (pszDate, "%02i%02i%04i", &m1, &d1, &y);
+
 	    }
+	  else if (T_REMINDER == e_type)
+	    {
+	      int rc;
+
+	      /* date format: MMDD[MMDD] */
+	      rc = sscanf (pszDate, "%02i%02i%02i%02i", &m1, &d1, &m2, &d2);
+	      if (rc < 4)
+		{
+		  m2 = d2 = -1;
+		}
+	    }
+
+	  /* check if contined */
+
+	  fpos = ftell (in);
+
+	  while (NULL != fgets (line, MAX_FGETS_READ, in))
+	    {
+	      char *pszMessage2;
+
+	      if ('C' != line[9])
+		break;
+
+	      strip_crlf (line);
+
+	      if (strlen (line) > 12)
+		{
+		  pszMessage2 =
+		    malloc (strlen (pszMessage) + 1 + 1 + strlen (&line[10]));
+		  sprintf (pszMessage2, "%s %s", pszMessage, &line[10]);
+		  free (pszMessage);
+		  pszMessage = pszMessage2;
+		  pszMessage2 = NULL;
+		  if (mopts.debug)
+		    printf ("debug: Continued = %s\n", pszMessage);
+		  fpos = ftell (in);
+		}
+	    }
+
+	  if (0 != fseek (in, fpos, SEEK_SET))
+	    {
+	      perror ("seeking");
+	    }
+
+	  library_entry_add (e_type, y, wday, m1, d1, m2, d2,
+			     pszMessage, szLanguage, szCharset,
+			     szCategory, FALSE);
+
+	  free (pszMessage);
 	}
     }
   fclose (in);
@@ -471,6 +615,8 @@ library_show (TYPE showtype)
 {
   int first = 0;
   EVENT e;
+
+
   if (!LLSnodePtr2First (ListEvents))
     return;
 
@@ -507,9 +653,13 @@ library_show (TYPE showtype)
 		case T_REMINDER:
 
 		  if (DISPLAY_HTML == mopts.display_mode)
-		    printf ("<H3>Don't forget...</H3>\n");
+		    {
+		      printf ("<H3>Don't forget...</H3>\n");
+		    }
 		  else
-		    printf ("\nDon't forget...\n");
+		    {
+		      printf ("\nDon't forget...\n");
+		    }
 		  break;
 
 		}

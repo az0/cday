@@ -89,8 +89,9 @@ GREG;
 #define T_BIRTHDAY 3
 typedef struct
 {
-  YEAR year;			/* zero means year unknown or n/a */
   TYPE type;			/* T_... (above) */
+  YEAR year;			/* zero means year unknown or n/a */
+  int m1, d1, m2, d2, wday;
   char *text;
 }
 EVENT;

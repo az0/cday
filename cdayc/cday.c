@@ -552,6 +552,20 @@ main (int argc, char *argv[])
 	}
     }
 
+#if defined(INC_DATABASE)
+  /* Initilize clean-up to be executed at program close. */
+  atexit (exitfunc);
+
+  /* Initilize linked list to hold data. */
+  LLSsystemInit (3);
+  ListEvents = LLScreate (sizeof (EVENT));
+  ListLibraries = LLScreate (sizeof (LIBRARY));
+  if (ERR_MEMORY == ListEvents)
+    {
+      criterr ("unable to initilize primary linked list (memory error)\n");
+    }
+#endif /* INC_DATABASE */
+
   /* If CGI enviroment, print headers. */
   if (mopts.is_cgi)
     {
@@ -571,7 +585,6 @@ main (int argc, char *argv[])
   greg.year = my_tm->tm_year + 1900;	/* calendar year */
   greg.month = my_tm->tm_mon + 1;	/* month of year (1..12) */
   greg.mday = my_tm->tm_mday;	/* day of month (1..31) */
-
 
   while (1)
     {
@@ -603,13 +616,14 @@ main (int argc, char *argv[])
 	    int rc;
 
 	    rc = sscanf (optarg, "%02i-%02i-%04i", &d, &m, &y);
-	    printf ("debug: date rc = %i\n", rc);
+	    if (mopts.debug)
+	      printf ("debug: date rc = %i\n", rc);
 	    switch (rc)
 	      {
 	      case 3:
 		greg.year = y;
 	      case 2:
-		if (0 < m && m < 13)
+		if (1 <= m && m <= 12)
 		  {
 		    greg.month = m;
 		  }
@@ -619,7 +633,7 @@ main (int argc, char *argv[])
 		    exit (EXIT_FAILURE);
 		  }
 	      case 1:
-		if (0 < d && m < 32)
+		if (1 <= d && d <= 31)
 		  {
 		    greg.mday = d;
 		  }
@@ -636,10 +650,13 @@ main (int argc, char *argv[])
 	      }
 	  }
 	  break;
+
 	case 'o':
 	  mopts.once_daily = TRUE;
 	  break;
+
 	case 's':
+
 	case 'h':
 	  {
 	    bit b;
@@ -716,14 +733,14 @@ main (int argc, char *argv[])
 	  }
 	  break;
 
-	  printf ("hide `%s`\n", optarg);
-	  break;
 	case DEBUG_OPTION:
 	  mopts.debug = TRUE;
 	  break;
+
 	case HTML_OPTION:
 	  mopts.display_mode = DISPLAY_HTML;
 	  break;
+
 	case '?':
 	  show_usage (FALSE);
 	  break;
@@ -736,12 +753,21 @@ main (int argc, char *argv[])
 
     }				/* while */
 
+  if (optind < argc)
+    {
+      /* non-option argv-elements */
+      while (optind < argc)
+	{
+	  library_file_add (argv[optind], FALSE);
+	  optind++;
+	}
+    }
+
   if (!gregorian_check_date (greg.year, greg.month, greg.mday))
     {
       criterr ("\ninvalid date:\n day=%d\n month=%d\n year=%d", greg.mday,
 	       greg.month, greg.year);
     }
-
 
   if (mopts.once_daily)
     {
@@ -749,11 +775,13 @@ main (int argc, char *argv[])
       wordexp_t we;
       int rc;
 
-
+      /* Program run earlier today? */
       if (get_ran_today ())
 	{
 	  exit (EXIT_SUCCESS);
 	}
+
+      /* Touch configuration file */
 
       rc = wordexp ("~/.cday", &we, 0);
 
@@ -799,50 +827,42 @@ main (int argc, char *argv[])
       printf ("<BODY>\n");
     }
 
-#if defined(INC_DATABASE)
-  /* Initilize clean-up to be executed at program close. */
-  atexit (exitfunc);
-
-  /* Initilize linked list to hold data. */
-  LLSsystemInit (3);
-  ListEvents = LLScreate (sizeof (EVENT));
-  ListLibraries = LLScreate (sizeof (LIBRARY));
-  if (ERR_MEMORY == ListEvents)
-    criterr ("unable to initilize primary linked list (memory error)\n");
-#endif /* INC_DATABASE */
-
-
 #if defined(INC_CALENDAR)
   show_calendars ();
 #endif /* show calendars */
 
-
 #if defined(INC_DATABASE)
-  if (opts.showevents || opts.showbirthdays)
+  if (opts.showevents || opts.showbirthdays || opts.showreminders)
     {
       library_file_read_queued ();
 
+      if (mopts.debug)
+	printf ("debug: %i events now\n", events);
+
       if (0 == events)
 	{
+	  if (mopts.debug)
+	    printf ("debug: searching for more events\n");
 
 	  /* if no libraries added, scan current working directory */
-	  library_file_add ("./*");
-	  library_file_add ("./lib/*");
+	  library_file_add ("./*", FALSE);
+	  library_file_add ("./lib/*", FALSE);
 	  if (0 == events)
 	    {
 	      /* try universal directories */
 #if defined(__DOS__) || defined(__WIN32__)
-	      library_file_add ("c:\\program files\\cday\\lib\\*");
+	      library_file_add ("c:\\program files\\cday\\lib\\*", FALSE);
 #else
-	      library_file_add ("~/cday/lib/*");
-	      library_file_add ("/var/lib/cday/*");
+	      library_file_add ("~/cday/lib/*", FALSE);
+	      library_file_add ("/var/lib/cday/*", FALSE);
 #endif
 	      library_file_read_queued ();
 	    }
 	}
       /* show */
 
-      if ((opts.showbirthdays || opts.showevents) && events == 0)
+      if ((opts.showbirthdays || opts.showevents || opts.showreminders)
+	  && events == 0)
 	{
 	  if (DISPLAY_HTML == mopts.display_mode)
 	    printf ("<P>No birthdays or other events found for today.</P>\n");
@@ -850,7 +870,7 @@ main (int argc, char *argv[])
 	    printf ("\nNo birthdays or other events found for today.\n");
 	}
 
-      else if (opts.showbirthdays || opts.showevents)
+      else if (opts.showbirthdays || opts.showevents || opts.showreminders)
 
 	{
 
@@ -868,6 +888,13 @@ main (int argc, char *argv[])
 	    {
 	      library_show (T_EVENT);
 	    }
+	  if (opts.showreminders)
+
+	    {
+	      library_show (T_REMINDER);
+	    }
+
+
 	  if (mopts.debug)
 
 	    {
