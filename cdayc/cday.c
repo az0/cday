@@ -1,6 +1,6 @@
 /*
  *  CDAY Calendar-Almanac
- *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
+ *  Copyright (c), 2004 2003 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
  *  http://cday.sourceforge.net  
  *
@@ -583,11 +583,6 @@ show_version ()
 {
   show_banner (TRUE);
 
-/*                        printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime revision %X).\n", _emx_rev); 
-                          printf("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME " (runtime version %X.%02X).\n", (_emx_rev >> 16) >> 8, (_emx_rev & 0xFFFF) & 0xFF); 
-/*  printf ("\nCompiled on " __DATE__ " at " __TIME__ " using " COMPILER_NAME
-	  ".\n");*/
-
   if (NULL == getenv ("TZ"))
     {
 #if (defined __USE_SVID) || defined (__USE_XOPEN)
@@ -674,7 +669,7 @@ main (int argc, char *argv[])
     }
 #endif /* INC_DATABASE */
 
-  /* If CGI enviroment, print headers. */
+  /* If CGI environment, print headers. */
   if (mopts.is_cgi)
     {
 #ifdef THIS_NOT_TRUE
