@@ -10,13 +10,11 @@
 #include "data.h"
   
 /* --- variables ----------------------------------------------------- */ 
-  OPTS opts = 
+OPTS opts = 
 {
 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
-MOPTS mopts = 
-{
-0, 0};
+MOPTS mopts;
 
 GREG greg;
 int ListEvents;

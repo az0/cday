@@ -209,10 +209,17 @@ typedef struct ffblk DIRSTRUCT;
   bit showreminders:1;		/* lr */
 }
 OPTS;
+
+#define DISPLAY_TEXT 0
+#define DISPLAY_HTML 1
+#define DISPLAY_XML 2
+
 typedef struct 
 {
   int debug;
-   int quiet;
+  int quiet;
+  int is_cgi;
+  int display_mode;
  }
 MOPTS;
 

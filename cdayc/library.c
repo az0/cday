@@ -142,10 +142,12 @@ add_library (char *fname)
 
   rc = glob (fname, GLOB_TILDE, NULL, &globbuf);
 
-/*    
-    printf("glob (%s) returns %i\n", fname, rc);
+  if (mopts.debug)
+  {
+   
+    printf("debug: glob (%s) returns %i\n", fname, rc);
     printf("debug: gl_pathc = %i\n", globbuf.gl_pathc);
-*/
+    }
   if (0 == rc)
     {
       for (i = 0; i < globbuf.gl_pathc; i++)
@@ -204,14 +206,14 @@ add_entry (char *sinfo1, char *sinfo2, char savebit)
       printf ("debug: atoi(syear, raw-premodified) = %i\n", atoi (syear));
     }
   
-#endif	/*  */
+#endif /*  */
     dataentry.year = atoi (syear);
   
 #if defined(__EMX__) && !defined(__RSXNT__)
     if (dataentry.year > 10000)
     dataentry.year = dataentry.year / 10;
   
-#endif	/*  */
+#endif /*  */
     
     /* continued */ 
     if ('C' == savebit)
@@ -270,8 +272,8 @@ search_datafile (char *fname)
   if (mopts.debug)
     
     {
-      printf ("debug: searching database %s...\n", fname);
-      printf ("debug2: raw-date(search) %i-%i-%i\n", greg.year, greg.month,
+      printf ("debug: searching database `%s`...\n", fname);
+      printf ("debug: raw-date(search) %i-%i-%i\n", greg.year, greg.month,
 	       greg.mday);
     }
   in = fopen (fname, "rt");
@@ -403,17 +405,28 @@ show_data (TYPE showtype)
 		{
 		case T_EVENT:
 
-		  printf ("\nOn this day...\n");
+		  if (DISPLAY_HTML == mopts.display_mode)
+		    printf ("<H3>On this day.../H3>\n");
+		  else
+		    printf ("\nOn this day...\n");
 		  break;
 
 		case T_BIRTHDAY:
 
-		  printf ("\nHappy Birthday to...\n");
+		  if (DISPLAY_HTML == mopts.display_mode)
+		    printf ("<H3>Happy Birthday to...</H3>\n");
+
+		  else
+
+		    printf ("\nHappy Birthday to...\n");
 		  break;
 
 		case T_REMINDER:
 
-		  printf ("\nDon't forget...\n");
+		  if (DISPLAY_HTML == mopts.display_mode)
+		    printf ("<H3>Don't forget...</H3>\n");
+		  else
+		    printf ("\nDon't forget...\n");
 		  break;
 
 		}
@@ -426,6 +439,8 @@ show_data (TYPE showtype)
 	    printf ("In %4i ", dataentry.year);
 
 	  show_entry (dataentry.text, dataentry.year == 0 ? 2 : 8);
+	  if (DISPLAY_HTML == mopts.display_mode)
+	    printf ("<BR>\n");
 	  printf ("\n");
 	}
     }

@@ -88,6 +88,9 @@ show_usage (void)
   printf ("-lib=x          Scan library directory\n");
   printf ("-v              Print version information\n");
   printf ("\n");
+  printf ("Who is Jesus Christ?\n");
+  printf ("http://ChristianAnswers.Net/jesus/\n");
+  printf ("\n");
   printf ("For further information, see the enclosed documentation.\n");
   exit (EXIT_SUCCESS);
 }
@@ -122,12 +125,15 @@ show_version ()
     {
       printf ("Environment variable 'TZ' set to '%s'.\n", getenv ("TZ"));
     }
-  
-  printf("\n");
-  printf("http://cday.sourceforge.net\n");  
-  printf("http://cday.sourceforge.net\n");  
-  printf("\n");
-  printf("Portions public domain and copyright other authors..\n");
+
+  printf ("\n");
+  printf ("http://cday.sourceforge.net\n");
+  printf ("http://cday.sourceforge.net\n");
+  printf ("\n");
+  printf ("Who is Jesus Christ?\n");
+  printf ("http://ChristianAnswers.Net/jesus/\n");
+  printf ("\n");
+  printf ("Portions public domain and copyright other authors.\n");
   printf ("For further information, see the enclosed documentation.\n");
   exit (EXIT_SUCCESS);
 }
@@ -137,6 +143,35 @@ main (int argc, char *argv[])
   time_t t;			/* long same as time_t */
   struct tm *my_tm;
   int i;
+
+  mopts.debug = mopts.quiet = mopts.is_cgi = FALSE;
+  mopts.display_mode = DISPLAY_TEXT;
+
+  if (NULL != getenv ("GATEWAY_INTERFACE"))
+    {
+      if (NULL != strstr (getenv ("GATEWAY_INTERFACE"), "CGI"))
+	{
+	  mopts.is_cgi = TRUE;
+	  mopts.display_mode = DISPLAY_HTML;
+	}
+    }
+
+  if (mopts.is_cgi)
+    {
+#ifdef NKAJS
+      printf ("HTTP/1.1 200 OK\r\n");
+      printf ("Date: %s\n", asctime (localtime (&t)));
+      printf ("Connection: close\r\n");	/* to do: check on this */
+#endif
+      printf ("Content-Type: text/html\n");	/* to do: check on charset */
+      printf ("\n");
+    }
+
+  if (DISPLAY_HTML == mopts.display_mode)
+    {
+      printf ("<HTML>\n");
+      printf ("<BODY>\n");
+    }
   
 #if defined(INC_DATABASE)
     /* initilize safeties */ 
@@ -203,12 +238,12 @@ main (int argc, char *argv[])
 		      break;
 		    case 'D':
 		      opts.showjdn = (opt[0] == '+');
-		      break;  
+		      break;
 		    case 'U':
 		      opts.showjulian = (opt[0] == '+');
 		      break;
-		      
-		      
+
+
 		    default:
 		      fprintf (stderr, "bad switch: %s\n", opt);
 		      break;
@@ -232,7 +267,8 @@ main (int argc, char *argv[])
 		default:
 		  opts.showfrench = opts.showgregorian = opts.showmaya =
 		    opts.showgue = opts.showjewish = opts.showjulian =
-		    opts.showjdn = opts.showshire = opts.showmoon = (opt[0] == '+');
+		    opts.showjdn = opts.showshire = opts.showmoon =
+		    (opt[0] == '+');
 		  break;
 		}		/* 'C' (calendars */
 	      break;
@@ -248,7 +284,7 @@ main (int argc, char *argv[])
 	      if (0 == stricmp (&opt[1], "lib"))
 		
 		{
-		  add_library (&opt[5]);
+		add_library (&opt[5]);
 		}
 	      
 	      else
@@ -347,9 +383,9 @@ main (int argc, char *argv[])
   greg.jdn = ymd_to_jdnl (greg.year, greg.month, greg.mday, 0);
   
 #if defined(INC_CALENDAR)
-    show_days ();
+    show_calendars ();
   
-#endif /*  */
+#endif /* show calendars */
     
 #if defined(INC_DATABASE)
     if (opts.showevents || opts.showbirthdays)
@@ -359,36 +395,27 @@ main (int argc, char *argv[])
 	
 	{
 	  
-//#if !defined(__RSXNT__)
-	    add_library (".");
-	  
-//#endif
-	}
+	    /* if no libraries added, scan current working directory */
+	    add_library ("./*");
+	}
       
 	/* show */ 
 	if ((opts.showbirthdays || opts.showevents) && events == 0)
-	printf ("\nNo birthdays or other events found for today.\n");
+	{
+	  if (DISPLAY_HTML == mopts.display_mode)
+	    printf
+	      ("<P>No birthdays or other events found for today.</P>\n");
+	  else
+	    printf ("\nNo birthdays or other events found for today.\n");
+	}
       
       else if (opts.showbirthdays || opts.showevents)
 	
 	{
 	  
 	    /* sort */ 
-	    if (opts.sort)
-	    
-	    {
-	      if (mopts.debug)
-		
-		{
-		  printf ("debug: sorting\n");
-		}
-	      sort_data ();
-	    }
+	    sort_data ();
 	  
-#ifdef DEBUG_386
-//       printf("debug: show2\n");
-#endif /*  */
-	    
 	    /* show */ 
 	    if (opts.showbirthdays)
 	    
@@ -409,7 +436,18 @@ main (int argc, char *argv[])
     }
   
 #endif	/* INC_DATABASE */
+  if (DISPLAY_HTML==mopts.display_mode)
+    printf ("<P>That's all for today.</P>\n");
+else
+
     printf ("\nThat's all for today.\n");
+
+  if (DISPLAY_HTML == mopts.display_mode)
+    {
+      printf ("</BODY>\n");
+      printf ("</HTML>\n");
+    }
+
   return 0;
 }				/* main() */
 
