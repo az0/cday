@@ -45,6 +45,9 @@ libcday.a : $(OBJ)
 	$(AR) rc libcday.a $(OBJ) 
 	ranlib libcday.a
 
+cdaywx	: wx/cdaywx cal/libcal.a misc/libmisc.a
+	cd wx;make
+
 cday : cday.c cday.h libcday.a cal/libcal.a misc/libmisc.a
 	$(CC) $(INC) -o cday cday.c libcday.a cal/libcal.a misc/libmisc.a
 #	$(CC) $(INC) cday.c *.o cal/*.o misc/*.o
