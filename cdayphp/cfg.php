@@ -49,6 +49,8 @@ $cfg['output'] = OUT_HTML;
 //
 // HTML options
 
+
+// WILL BE IMPLEMENTED SOON
 define('HTML_MORE_INFO_WIKIPEDIA',1);
 define('HTML_MORE_INFO_GOOGLE',2);
 $cfg['html_more_info'] = HTML_MORE_INFO_WIKIPEDIA;

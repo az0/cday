@@ -308,6 +308,6 @@ include('banners.php');
 ?>
 
 <HR>
-<EM>CDAY Calendar-Almanac &copy; 2003 by Andrew Ziem.</EM>
+<EM><A href="http://cday.sourceforge.net/">CDAY Almanac</A> &copy; 2003 by Andrew Ziem.</EM>
 </BODY>
 </HTML>

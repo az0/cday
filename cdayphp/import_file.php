@@ -3,7 +3,11 @@
 /*
 // READ ME
 // DO NOT run this from your web server.
-// Run this once to import text libraries to MySQL for faster operation.
+// Run this once to import text libraries to MySQL/PostgreSQL for 
+// faster operation.
+
+// WARNING
+// DELETES all data from cday's table in MySQL/PostgreSQL.
 */
 
 if (!empty($_SERVER['GATEWAY_INTERFACE']))
