@@ -1,6 +1,7 @@
 /*
  *  CDAY Calendar-Almanac
  *  Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
+ *  http://cday.sourceforge.net 
  *  http://cday.sourceforge.net
  *
  *     CDAY.C -- command-line code, configures and displays
@@ -343,7 +344,7 @@ exitfunc (void)
       libraries = 0;
     }
 }				/* exitfunc() */
-#endif /* INC_DATABSE */
+#endif /* INC_DATABASE */
 
 
 void
@@ -364,20 +365,21 @@ show_usage (int err)
   show_banner (TRUE);
 
   printf ("\n");
-  printf ("usage: cday [arguments]\n");
+  printf ("usage: cday [arguments] [library files]\n");
   printf ("\n");
   printf ("Arguments:\n");
   printf ("(+/-)c(x)       Add/remove calendar x\n");
-  printf ("-fdd[mm[yyyy]]  Force date dd-mm-yyyy\n");
+  printf ("-fdd[mm[yyyy]]  Force date in format ddmmyyyy\n");
   printf ("-h              Print this usage information\n");
   printf ("-l(+/-)         Enable/disable library support\n");
-  printf ("-lib=x          Scan library directory\n");
+/*  printf ("-lib=x          Scan library directory\n"); */
   printf ("-v              Print version information\n");
   printf ("\n");
   printf ("Who is Jesus Christ?\n");
-  printf ("http://ChristianAnswers.Net/jesus/\n");
+  printf ("   http://ChristianAnswers.Net/jesus/\n");
   printf ("\n");
-  printf ("For further information, see the enclosed documentation.\n");
+  printf ("For further information, see the enclosed documentation or:\n");
+  printf ("   http://cday.sourceforge.net\n");
   if (err)
     exit (EXIT_FAILURE);
   exit (EXIT_SUCCESS);
@@ -418,11 +420,12 @@ show_version ()
     }
 
   printf ("\n");
-  printf ("http://cday.sourceforge.net\n");
-  printf ("http://cday.sourceforge.net\n");
+  printf ("CDAY\n");
+  printf ("   http://cday.sourceforge.net\n");
+  printf ("   http://cday.sourceforge.net\n");
   printf ("\n");
   printf ("Who is Jesus Christ?\n");
-  printf ("http://ChristianAnswers.Net/jesus/\n");
+  printf ("   http://ChristianAnswers.Net/jesus/\n");
   printf ("\n");
   printf ("Portions public domain and copyright other authors.\n");
   printf ("For further information, see the enclosed documentation.\n");
