@@ -1,3 +1,9 @@
+/*
+ * Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
+ * http://cday.sourceforge.net
+ * 
+ */
+
 #ifndef __MAYA_H__
 #define __MAYA_H__
  

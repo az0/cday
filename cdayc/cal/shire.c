@@ -1,13 +1,12 @@
 /*
- 
-Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
-http://cday.sourceforge.net
-http://cday.sourceforge.net
-
-
-ACKNOWLEDGEMENTS
-Translated from Tom Braun's Shire Perl module (Shire.pm).
-*/
+ * Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
+ * http://cday.sourceforge.net
+ * 
+ *
+ *
+ * ACKNOWLEDGEMENTS
+ * Translated from Tom Braun's Shire Perl module (Shire.pm).
+ */
 
 /**
  * \file shire.c

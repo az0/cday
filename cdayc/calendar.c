@@ -117,7 +117,7 @@ show_days (void)
        if (opts.showfrench || 
        opts.showgregorian || opts.showmaya ||
        opts.showjewish ||
-       opts.showjulian || opts.showshire ||
+       opts.showjulian || opts.showjdn || opts.showshire ||
        opts.showgue || opts.showmoon)
        printf("\n");
                */
@@ -171,18 +171,31 @@ show_days (void)
       printf ("%s %i, AM %i\n", JewishMonthName[jmonth], jday, jyear);
     }
   
-#endif /*  */
+#endif /* not 16-bit */
+
+    /* The Julian calendar is not related to JDNs. */
     if (opts.showjulian)
     
     {
       int jday, jmonth, jyear;
-      char sJDN[10];
       printf (SHOWFMT, "Julian:");
       SdnToJulian (greg.jdn, &jyear, &jmonth, &jday);
-      commafmt (sJDN, 10, greg.jdn);
-      printf ("%s %i, %i (JDN %s)\n", gregorian_months[jmonth - 1], jday,
-	       jyear, sJDN);
+      printf ("%s %i, %i\n", gregorian_months[jmonth - 1], jday,
+	       jyear);
     }				/* Julian */
+    
+    /* JDNs are not related to the Julian calendar. */
+    if (opts.showjdn)
+    
+    {
+      char szJDN[10];
+      printf (SHOWFMT, "JDN:");
+      commafmt (szJDN, 10, greg.jdn);
+      printf ("%s\n", szJDN);
+    }				/* JDN */
+    
+    
+    
   if (opts.showmaya)
     
     {

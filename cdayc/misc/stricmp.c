@@ -1,7 +1,8 @@
-/**********************************************
-
- Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
- 
+/*
+ * Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
+ * http://cday.sourceforge.net
+ * 
+ *
  */  
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,7 +46,7 @@ stricmp (char *s1, char *s2)
 }
 
 
-#endif	/*  */
+#endif /*  */
   
 #ifdef TEST_STRICMP
   int
@@ -75,5 +76,5 @@ main ()
 }
 
 
-#endif	/*  */
+#endif /*  */
   

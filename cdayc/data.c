@@ -12,7 +12,7 @@
 /* --- variables ----------------------------------------------------- */ 
   OPTS opts = 
 {
-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
 MOPTS mopts = 
 {
@@ -36,8 +36,10 @@
     "June", /* 6 */ 
     "July", /* 7 */ 
     "August", /* 8 */ 
-    "September", "October", /* 10 */ 
-  "November", "December" 
+    "September",  /* 9 */
+    "October", /* 10 */ 
+    "November",  /* 11 */
+    "December" /* 12 */
 };
 char *gue_months[12] = 
   { "Estuary", "Frobuary", "Arch", "Oracle", "Mage", "Jam", "Jelly",

@@ -91,6 +91,8 @@ show_usage (void)
   printf ("For further information, see the enclosed documentation.\n");
   exit (EXIT_SUCCESS);
 }
+
+
 void
 show_version ()
 {
@@ -109,7 +111,8 @@ show_version ()
 	}
       else
 	{
-	  printf ("Timezone set to %i.\n", timezone / 60 / 60);
+	  printf ("Timezone set to %02i:%02i.\n", timezone / (60 * 60),
+		  timezone / (60 * 60 * 60));
 	}
 #else
       printf ("Unknown timezone.\n");
@@ -119,10 +122,12 @@ show_version ()
     {
       printf ("Environment variable 'TZ' set to '%s'.\n", getenv ("TZ"));
     }
-
-  printf (CONTACT);
-  printf
-    ("\nPortions public domain.  Other portions copyright 1993-1995, Scott E. Lee.\n");
+  
+  printf("\n");
+  printf("http://cday.sourceforge.net\n");  
+  printf("http://cday.sourceforge.net\n");  
+  printf("\n");
+  printf("Portions public domain and copyright other authors..\n");
   printf ("For further information, see the enclosed documentation.\n");
   exit (EXIT_SUCCESS);
 }
@@ -140,14 +145,15 @@ main (int argc, char *argv[])
     /* initilize linked list */ 
     LLSsystemInit (2);
   ListEvents = LLScreate (SIZEOF_DATAENTRY);
-  if (ERR_MEMORY == ListEvents)
+  if (ERR_MEMORY == ListEvents)
     criterr ("unable to initilize primary linked list (memory error)\n");
   
 #endif /*  */
-    tzset ();
-  t = time (NULL);
-  my_tm = localtime (&t);
-  greg.year = my_tm->tm_year + 1900;	/* calendar year */
+    /* set current time */
+    tzset ();
+  t = time (NULL);
+  my_tm = localtime (&t);
+  greg.year = my_tm->tm_year + 1900;	/* calendar year */
   greg.month = my_tm->tm_mon + 1;	/* month of year (1..12) */
   greg.mday = my_tm->tm_mday;	/* day of month (1..31) */
   
@@ -195,9 +201,14 @@ main (int argc, char *argv[])
 		    case 'E':
 		      opts.showjewish = (opt[0] == '+');
 		      break;
+		    case 'D':
+		      opts.showjdn = (opt[0] == '+');
+		      break;  
 		    case 'U':
 		      opts.showjulian = (opt[0] == '+');
 		      break;
+		      
+		      
 		    default:
 		      fprintf (stderr, "bad switch: %s\n", opt);
 		      break;
@@ -221,7 +232,7 @@ main (int argc, char *argv[])
 		default:
 		  opts.showfrench = opts.showgregorian = opts.showmaya =
 		    opts.showgue = opts.showjewish = opts.showjulian =
-		    opts.showshire = opts.showmoon = (opt[0] == '+');
+		    opts.showjdn = opts.showshire = opts.showmoon = (opt[0] == '+');
 		  break;
 		}		/* 'C' (calendars */
 	      break;

@@ -185,8 +185,6 @@ typedef struct ffblk DIRSTRUCT;
   
 #define strip_trailing(a) if (a[strlen(a)-1]=='\n') a[strlen(a)-1]=NUL;
   
-#define CONTACT "\nCDAY can be contacted via\n" \
-  " http://cday.sourceforge.net\n" \ " http://cday.sourceforge.net\n"  
 #define ERR_MEMORY          -1
   
 /* -- variables ------------------------------------------------------ */ 
@@ -203,6 +201,7 @@ typedef struct ffblk DIRSTRUCT;
   bit showgregorian:1;		/* cg */
   bit showjewish:1;		/* cje */
   bit showjulian:1;		/* cju */
+  bit showjdn:1;		/* cjd */  
   bit showmaya:1;		/* cma */
   bit showshire:1;		/* cs */
   bit showevents:1;		/* le */

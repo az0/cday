@@ -1,3 +1,10 @@
+/*
+ * Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
+ * http://cday.sourceforge.net
+ * 
+ */
+
+
 #ifndef __SHIRE_H__
 #define __SHIRE_H__
  
