@@ -5,7 +5,7 @@
  * Copyright (c) 2003 by Andrew Ziem.  All rights reserved.
  * http://cday.sourceforge.net
  *
- * $Id: db_file.php,v 1.10 2003/09/21 05:10:34 andrewziem Exp $
+ * $Id: db_file.php,v 1.11 2005/06/21 01:28:09 andrewziem Exp $
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -115,6 +115,8 @@ class DbFile extends Db
         $this->month = $month;
 	$this->day = $day;
 	$this->year = $year;	
+	
+	$file_list = array();
 
 	foreach ($this->search_paths as $search_path)
 	{
@@ -126,7 +128,7 @@ class DbFile extends Db
 	    }
 	}
 	
-	if (FALSE == $file_list)
+	if (FALSE == $file_list || empty($file_list))
 	{
 	    $this->is_error = TRUE;
 	    $this->error_message = gettext("No data files found");
