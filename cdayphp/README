@@ -1,4 +1,4 @@
-CDAY PHP v 0.53
+CDAY PHP v 0.54
 Copyright (C) 2003 by Andrew Ziem.  All rights reserved.
 
 
@@ -8,9 +8,9 @@ INTRODUCTION
    scripting language.  The program displays historical anniversaries,
    such as birthdays and general events.
    
-   Are you looking for a command line utility?  A similar program is
-   available for command line use: CDAY C.  
-
+   There are also a command line version (CDAY C) and a graphic
+   user interface version (CDAY WX).
+   
 
 LIBRARIES (essential)
 
@@ -83,6 +83,7 @@ CUSTOMIZATION / INTEGRATION (optional)
    * Customize the events data to match your site.  Consider the theme
    of your web site and its visitors.  Include appropriate events,
    writing your own, if necessary.
+
 
 SECURITY
 
