@@ -1,6 +1,6 @@
 /*
  *  CDAY Calendar-Almanac
- *  Copyright (c) 2003, 2004 by Andrew Ziem.  All rights reserved.
+ *  Copyright (c) 2003-2005 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
  *
  *     CAL.C -- calendar code
