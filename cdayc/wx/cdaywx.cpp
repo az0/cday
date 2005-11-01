@@ -312,7 +312,7 @@ void ConfigurationDialog::
 OnLibraryAddFile(wxCommandEvent & WXUNUSED(event))
 {
 	wxFileDialog dialog(this,
-			    _T("Choose a CDAY library to scan for events"),
+			    wxT("Choose a CDAY library to scan for events"),
 			    m_config->
 			    Storage()-> Read("/library/last_file_add_file",
 					     wxFileName::GetHomeDir()), "",

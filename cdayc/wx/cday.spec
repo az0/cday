@@ -1,15 +1,18 @@
-% define ver 0.50 Summary: An application that shows multiple calendars and an almanac.Name: cdaywx Version:%
-{
-ver}
+%define ver 0.50 
+Summary: An application that shows multiple calendars and an almanac.
+Name: cdaywx 
+Version:%{ver}
+Release: 2 
+License: GPL 
+Url: http://cday.sourceforge.net
+Group: Applications / Databases 
+Source:cdaywx - % {ver} -src.tar.bz2 
+BuildRequires: wxwin 
+BuildRoot:% {_tmppath} /% {name} -% {version} -buildroot
 
-Release: 2 License: GPL Url: http:	//cday.sourceforge.net
-Group: Applications / Databases Source:cdaywx - % {
-ver} -src.tar.bz2 BuildRequires: wxwin BuildRoot:% {
-_tmppath} /% {
-name} -% {
-version} -buildroot
-    % description
-    CDAY Calendar Almanac displays today 's day in multiple
+
+%description
+CDAY Calendar Almanac displays today 's day in multiple
 calendars and displays events that happened on this day in history.
 
 %prep

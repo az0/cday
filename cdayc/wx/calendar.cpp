@@ -51,7 +51,7 @@ wxString calendarData()
 	wxString result;
 	bool b;
 
-	m_config->Storage()->Read("/calendars/french", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/french"), &b, TRUE);
 	if (b) {
 		int fyear, fmonth, fday;
 
@@ -59,7 +59,7 @@ wxString calendarData()
 			    &fday);
 
 		if (fyear != 0) {
-			result.Printf("French Republican: %s, %s %i, %i",
+			result.Printf(wxT("French Republican: %s, %s %i, %i"),
 				      FrenchWeekDays[french_dow(fday)],
 				      FrenchMonthName[fmonth], fday,
 				      fyear);
@@ -75,41 +75,41 @@ wxString calendarData()
 		 */
 	}
 	/* French Republican */
-	m_config->Storage()->Read("/calendars/gue", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/gue"), &b, TRUE);
 	if (b) {
 		wxString result2;
 
-		result2.Printf("Great Underground Empire: %s, %s %i, %i",
+		result2.Printf(wxT("Great Underground Empire: %s, %s %i, %i"),
 			       gue_days[m_config->GetWeekDay()],
 			       gue_months[m_config->GetMonth() - 1],
 			       m_config->dt.GetDay(),
 			       abs(m_config->dt.GetYear() - 1027));
 
 		if (!result.IsEmpty()) {
-			result.Append("\n");
+			result.Append(wxT("\n"));
 		}
 		result.Append(result2);
 	}
 	/* Great Underground Empire */
-	m_config->Storage()->Read("/calendars/gregorian", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/gregorian"), &b, TRUE);
 	if (b) {
 		wxString result2;
 
-		result2.Printf("Gregorian: %s, %s %i, %s%i%s",
+		result2.Printf(wxT("Gregorian: %s, %s %i, %s%i%s"),
 			       gregorian_days[m_config->GetWeekDay()],
 			       gregorian_months[m_config->GetMonth() - 1],
 			       m_config->dt.GetDay(),
-			       m_config->dt.GetYear() > 0 ? "AD " : "",
+			       m_config->dt.GetYear() > 0 ? wxT("AD ") : wxEmptyString,
 			       abs(m_config->dt.GetYear()),
-			       m_config->dt.GetYear() < 0 ? " BC" : "");
+			       m_config->dt.GetYear() < 0 ? wxT(" BC") : wxEmptyString);
 		if (!result.IsEmpty()) {
-			result.Append("\n");
+			result.Append(wxT("\n"));
 		}
 
 		result.Append(result2);
 	}
 
-	m_config->Storage()->Read("/calendars/hebrew", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/hebrew"), &b, TRUE);
 	if (b) {
 		wxString result2;
 
@@ -117,48 +117,48 @@ wxString calendarData()
 		SdnToJewish((long) m_config->dt.GetJDN(), &jyear, &jmonth,
 			    &jday);
 
-		result2.Printf("Hebrew: %s %i, AM %i",
+		result2.Printf(wxT("Hebrew: %s %i, AM %i"),
 			       JewishMonthName[jmonth], jday, jyear);
 
 		if (!result.IsEmpty()) {
-			result.Append("\n");
+			result.Append(wxT("\n"));
 		}
 
 		result.Append(result2);
 	}
 
 
-	m_config->Storage()->Read("/calendars/julian", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/julian"), &b, TRUE);
 	if (b) {
 		wxString result2;
 		int jday, jmonth, jyear;
 
 		SdnToJulian((long) m_config->dt.GetJDN(), &jyear, &jmonth,
 			    &jday);
-		result2.Printf("Julian: %s %i, %i",
+		result2.Printf(wxT("Julian: %s %i, %i"),
 			       gregorian_months[jmonth - 1], jday, jyear);
 		if (!result.IsEmpty()) {
-			result.Append("\n");
+			result.Append(wxT("\n"));
 		}
 
 		result.Append(result2);
 	}
 
-	m_config->Storage()->Read("/calendars/jdn", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/jdn"), &b, TRUE);
 	if (b) {
 		wxString result2;
 		char szJDN[10];
 
 		commafmt(szJDN, 10, (long) m_config->dt.GetJDN());
-		result2.Printf("Julian Day Number: %s", szJDN);
+		result2.Printf(wxT("Julian Day Number: %s"), szJDN);
 		if (!result.IsEmpty()) {
-			result.Append("\n");
+			result.Append(wxT("\n"));
 		}
 
 		result.Append(result2);
 	}
 
-	m_config->Storage()->Read("/calendars/mayan", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/mayan"), &b, TRUE);
 	if (b) {
 		char lc[30];
 		int hm, hd;
@@ -166,7 +166,7 @@ wxString calendarData()
 
 		SdnToHaab((long) m_config->dt.GetJDN(), &hm, &hd);
 		SdnToMayaLongcountStr((long) m_config->dt.GetJDN(), lc);
-		result2.Printf("Mayan: %s, %i %s, %i %s", lc,
+		result2.Printf(wxT("Mayan: %s, %i %s, %i %s"), lc,
 			       SdnToTzolkin13((long) m_config->dt.
 					      GetJDN()),
 			       MayaTzolkinDays[SdnToTzolkin20
@@ -174,28 +174,28 @@ wxString calendarData()
 						GetJDN())], hd,
 			       MayaHaabMonths[hm]);
 		if (!result.IsEmpty()) {
-			result.Append("\n");
+			result.Append(wxT("\n"));
 		}
 		result.Append(result2);
 	}
 
-	m_config->Storage()->Read("/calendars/moon", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/moon"), &b, TRUE);
 	if (b) {
 		wxString result2;
 
-		result2.Printf("Moon: %s",
+		result2.Printf(wxT("Moon: %s"),
 			       MoonPhaseText[gregorian_moon_phase
 					     (m_config->dt.GetYear(),
 					      m_config->dt.
 					      GetDayOfYear())]);
 		if (!result.IsEmpty()) {
-			result.Append("\n");
+			result.Append(wxT("\n"));
 		}
 
 		result.Append(result2);
 	}
 
-	m_config->Storage()->Read("/calendars/shire", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/shire"), &b, TRUE);
 	if (b) {
 		wxString result2;
 		struct shire_tm *my_shire_tm;
@@ -209,7 +209,7 @@ wxString calendarData()
 		if (my_shire_tm->sh_holiday > 0) {
 			/* no months and days for holidays */
 			if (my_shire_tm->sh_wday) {
-				result2.Printf("Shire: %s %s %i",
+				result2.Printf(wxT("Shire: %s %s %i"),
 					       shire_days_archaic
 					       [my_shire_tm->sh_wday],
 					       shire_holidays[my_shire_tm->
@@ -217,13 +217,13 @@ wxString calendarData()
 					       my_shire_tm->sh_year);
 
 			} else {
-				result2.Printf("Shire: %s %i",
+				result2.Printf(wxT("Shire: %s %i"),
 					       shire_holidays[my_shire_tm->
 							      sh_holiday],
 					       my_shire_tm->sh_year);
 			}
 		} else {
-			result2.Printf("Shire: %s %i %s %i",
+			result2.Printf(wxT("Shire: %s %i %s %i"),
 				       shire_days_archaic[my_shire_tm->
 							  sh_wday],
 				       my_shire_tm->sh_mday,
@@ -232,12 +232,12 @@ wxString calendarData()
 		}
 
 		if (!result.IsEmpty()) {
-			result.Append("\n");
+			result.Append(wxT("\n"));
 		}
 		result.Append(result2);
 	}
 
-	m_config->Storage()->Read("/calendars/stardate", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/stardate"), &b, TRUE);
 	if (b
 	    && m_config->dt.
 	    IsLaterThan(wxDateTime(1, wxDateTime::Jan, 1970))) {
@@ -247,9 +247,9 @@ wxString calendarData()
 		snprintf(sz_unixdate, 63, "U%u", m_config->dt.GetTicks());
 		if (1 == unixin(sz_unixdate, &dt)) {
 			wxString result2;
-			result2.Printf("Stardate: %s\n", sdout(&dt));
+			result2.Printf(wxT("Stardate: %s\n"), sdout(&dt));
 			if (!result.IsEmpty()) {
-				result.Append("\n");
+				result.Append(wxT("\n"));
 			}
 			result.Append(result2);
 		}

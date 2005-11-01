@@ -99,8 +99,7 @@ void
 		while (c) {
 			wxFileName fn2(f);
 			fn2.PrependDir(filename);
-			wxRegEx re(_T
-				   "(all|own|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"));
+			wxRegEx re(wxT("(all|own|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"));
 			if (!re.IsValid()) {
 				//todo, oops
 				return;
@@ -157,10 +156,13 @@ int library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 		      char *pszCharset, char *pszCategory, int force) {
 
 	return 0;
-} void
-    Library::AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
+} 
+
+
+void Library::AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
 		      wxString description, wxString language,
 		      wxString character_set, wxString category) {
+		      
 	Event *event = new Event();
 
 	event->type = t;
@@ -186,7 +188,7 @@ int library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 	if (-1 == conv.MB2WC(bufwc, description, EVT_DESC_LEN)) {
 		std::cout << "error: conv.MB2WC failed" << std::endl;
 		// fall back on a standard encoding
-		wxCSConv conv8859("iso-8859-1");
+		wxCSConv conv8859(wxT("iso-8859-1"));
 		conv.MB2WC(bufwc, description, WXSIZEOF(bufwc));
 
 		event->description = bufwc;
@@ -254,21 +256,19 @@ void Library::ReadFile(wxString fname) {
 		wxline.Empty();
 		wxline.Append(line);
 
-
-
 		// metadata/configuration?
 		wxRegEx re_config(_T("^[xX](\\w+)=([[:alnum:]\\-]+)"));
 		assert(re_config.IsValid());
 		if (re_config.Matches(wxline)) {
 			if (re_config.GetMatch(wxline, 1).
-			    IsSameAs("language")) {
+			    IsSameAs(wxT("language"))) {
 				language = re_config.GetMatch(wxline, 2);
 			} else if (re_config.GetMatch(wxline, 1).
-				   IsSameAs("charset")) {
+				   IsSameAs(wxT("charset"))) {
 				character_set =
 				    re_config.GetMatch(wxline, 2);
 			} else if (re_config.GetMatch(wxline, 1).
-				   IsSameAs("category")) {
+				   IsSameAs(wxT("category"))) {
 				category = re_config.GetMatch(wxline, 2);
 			} else {
 				// fprintf (stderr, "cday: %s line %i: bad code %s for X\n",
@@ -500,9 +500,9 @@ wxString Library::Show(int const category, int m, int d, int wday) {
 			}
 
 			if (0 == e->year) {
-				s.Printf("%s\n", bufc);
+				s.Printf(wxT("%s\n"), bufc);
 			} else {
-				s.Printf("%04d %s\n", e->year, bufc);
+				s.Printf(wxT("%04d %s\n"), e->year, bufc);
 			}
 			result.Append(s);
 			c++;
@@ -563,7 +563,7 @@ int main() {
 	std::cout << "Queue " << std::endl;
 
 
-	library->QueueFile("../it.all");
+	library->QueueFile(wxT("../it.all"));
 
 	std::cout << "ReadQ " << std::endl;
 

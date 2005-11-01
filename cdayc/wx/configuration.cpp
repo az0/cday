@@ -34,10 +34,10 @@ Configuration::Configuration()
 {
 // todo: configuration wizard for libraries on first execution
 	dt = wxDateTime::Now();
-	config = new wxConfig("cdaywx");
+	config = new wxConfig(wxT("cdaywx"));
 	//todo: test for overflow
-	config->Write(_T("execution_counter"),
-		      config->Read(_T("execution_counter"), 0L) + 1);
+	config->Write(wxT("execution_counter"),
+		      config->Read(wxT("execution_counter"), 0L) + 1);
 
 }
 
@@ -75,7 +75,7 @@ int wxWeekDayToInt(wxDateTime::WeekDay wd)
 	case wxDateTime::Sun:
 		return 0;
 	}
-	std::cout << "debug: invalid value for WeekDay" << std::endl;
+	std::cout << wxT("debug: invalid value for WeekDay") << std::endl;
 }
 
 
