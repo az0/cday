@@ -38,8 +38,6 @@
 #include "wx/wx.h"
 #endif
 
-#include <iostream>		//for debugging
-
 #include <wx/calctrl.h>
 #include <wx/checkbox.h>
 #include <wx/clipbrd.h>
@@ -174,12 +172,9 @@ enum {
 };
 
 // ----------------------------------------------------------------------------
-// event tables and other macros for wxWindows
+// event tables and other macros
 // ----------------------------------------------------------------------------
 
-// the event tables connect the wxWindows events with the functions (event
-// handlers) which process them. It can be also done at run-time, but for the
-// simple menu events like this the static method is much simpler.
 BEGIN_EVENT_TABLE(MyFrame, wxFrame)
     EVT_MENU(File_Quit, MyFrame::OnQuit)
     EVT_MENU(Edit_Copy, MyFrame::OnEditCopy)
@@ -200,14 +195,8 @@ BEGIN_EVENT_TABLE(MyFrame, wxFrame)
 	   OnLibraryDelete) EVT_CHECKBOX(ID_CONFIG_CALENDAR_CALENDARS,
 					 ConfigurationDialog::
 					 OnCalendarCalendars)
- END_EVENT_TABLE()
+END_EVENT_TABLE()
 
-
-// Create a new application object: this macro will allow wxWindows to create
-// the application object during program execution (it's better than using a
-// static object for many reasons) and also implements the accessor function
-// wxGetApp() which will return the reference of the right type (i.e. MyApp and
-// not wxApp)
 
 IMPLEMENT_APP(MyApp)
 
@@ -220,6 +209,7 @@ IMPLEMENT_APP(MyApp)
 // ----------------------------------------------------------------------------
 // the application class
 // ----------------------------------------------------------------------------
+
 
 bool MyApp::OnInit()
 {
@@ -243,9 +233,8 @@ int MyApp::OnExit()
 // main frame
 // ----------------------------------------------------------------------------
 
-// frame constructor
-MyFrame::MyFrame(const wxString & title, const wxPoint & pos, const wxSize & size, long style):wxFrame(NULL, -1, title, pos, size,
-	style)
+MyFrame::MyFrame(const wxString & title, const wxPoint & pos, const wxSize & size, long style)
+:wxFrame(NULL, -1, title, pos, size, style)
 {
 #if wxUSE_MENUS
 	wxMenu *menuFile = new wxMenu;
@@ -277,15 +266,11 @@ MyFrame::MyFrame(const wxString & title, const wxPoint & pos, const wxSize & siz
 	menuBar->Append(menuHelp, _T("&Help"));
 
 	SetMenuBar(menuBar);
+#else
+#error wxUSE_MENUS requierd
 #endif				// wxUSE_MENUS
 
 	m_panel = new MyPanel(this, 10, 10, 300, 300);
-
-#if wxUSE_STATUSBAR
-	// create a status bar just for fun (by default with 1 pane only)
-//    CreateStatusBar(2);
-//    SetStatusText(_T("Welcome to wxWindows!"));
-#endif				// wxUSE_STATUSBAR3A
 
 	m_configuration_dialog = new ConfigurationDialog(this);
 
@@ -308,15 +293,29 @@ void
 }
 
 
-void ConfigurationDialog::
-OnLibraryAddFile(wxCommandEvent & WXUNUSED(event))
+#if defined(DEBUG)
+#define myLogDebug(s) wxLogMessage(wxT("debug: ") + s);
+#else
+#define MyLogDebug(s)
+#endif
+
+/*
+void myLogDebug(wxString s)
+{
+#if defined(DEBUG)
+	wxLogMessage(wxT("debug: ") + s);
+#endif
+}*/
+
+
+void ConfigurationDialog::OnLibraryAddFile(wxCommandEvent & WXUNUSED(event))
 {
 	wxFileDialog dialog(this,
 			    wxT("Choose a CDAY library to scan for events"),
 			    m_config->
-			    Storage()-> Read("/library/last_file_add_file",
-					     wxFileName::GetHomeDir()), "",
-			    "*.*", wxOPEN);
+			    Storage()-> Read(wxT("/library/last_file_add_file"),
+					     wxFileName::GetHomeDir()), wxEmptyString,
+			    wxT("*.*"), wxOPEN);
 
 	// todo: check valid, no duplicates
 	if (wxID_OK == dialog.ShowModal()) {
@@ -324,14 +323,12 @@ OnLibraryAddFile(wxCommandEvent & WXUNUSED(event))
 		if (!fn.FileExists()) {
 			//possible?
 			wxMessageDialog msg(this,
-					    _T
-					    ("You must choose a file that exists."),
-					    _T("Error"),
+					    wxT("You must choose a file that exists."),
+					    wxT("Error"),
 					    wxOK | wxICON_ERROR);
 		} else {
 			m_config->Storage()->
-			    Write("/library/last_file_add_file",
-				  fn.GetPath());
+			    Write(wxT("/library/last_file_add_file"), fn.GetPath());
 			m_libraries_listbox->Append(dialog.GetPath());
 			b_lib_modified = TRUE;
 		}
@@ -342,16 +339,15 @@ void ConfigurationDialog::
 OnLibraryAddDirectory(wxCommandEvent & WXUNUSED(event))
 {
 	wxDirDialog dialog(this,
-			   _T
-			   ("Choose a directory to scan for CDAY library files"),
+			   wxT("Choose a directory to scan for CDAY library files"),
 			   m_config->Storage()->
-			   Read("/library/last_file_add_directory",
+			   Read(wxT("/library/last_file_add_directory"),
 				wxFileName::GetHomeDir()));
 
 	if (wxID_OK == dialog.ShowModal()) {
 		// todo: check exists, check valid
 		m_config->Storage()->
-		    Write("/library/last_file_add_directory",
+		    Write(wxT("/library/last_file_add_directory"),
 			  dialog.GetPath());
 		m_libraries_listbox->Append(dialog.GetPath());
 		b_lib_modified = TRUE;
@@ -381,41 +377,41 @@ void ConfigurationDialog::Go(bool * b_lib_refresh)
 {
 	bool b;
 
-	m_config->Storage()->Read("/calendars/any", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/any"), &b, TRUE);
 	m_calendar_cb_calendars->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/french", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/french"), &b, TRUE);
 	m_calendar_cb_french->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/gue", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/gue"), &b, TRUE);
 	m_calendar_cb_gue->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/hebrew", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/hebrew"), &b, TRUE);
 	m_calendar_cb_hebrew->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/gregorian", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/gregorian"), &b, TRUE);
 	m_calendar_cb_gregorian->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/julian", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/julian"), &b, TRUE);
 	m_calendar_cb_julian->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/jdn", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/jdn"), &b, TRUE);
 	m_calendar_cb_jdn->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/mayan", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/mayan"), &b, TRUE);
 	m_calendar_cb_mayan->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/moon", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/moon"), &b, TRUE);
 	m_calendar_cb_moon->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/shire", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/shire"), &b, TRUE);
 	m_calendar_cb_shire->SetValue(b);
 
-	m_config->Storage()->Read("/calendars/stardate", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/stardate"), &b, TRUE);
 	m_calendar_cb_stardate->SetValue(b);
 
 
-	m_config->Storage()->SetPath("/libraries/load");
+	m_config->Storage()->SetPath(wxT("/libraries/load"));
 
 	// todo: could be improved here
 	wxCommandEvent e;
@@ -439,43 +435,43 @@ void ConfigurationDialog::Go(bool * b_lib_refresh)
 
 	if (wxID_OK == ShowModal()) {
 		// commit settings to persistent storage
-		m_config->Storage()->Write("/calendars/any",
+		m_config->Storage()->Write(wxT("/calendars/any"),
 					   m_calendar_cb_calendars->
 					   GetValue());
-		m_config->Storage()->Write("/calendars/french",
+		m_config->Storage()->Write(wxT("/calendars/french"),
 					   m_calendar_cb_french->
 					   GetValue());
-		m_config->Storage()->Write("/calendars/gue",
+		m_config->Storage()->Write(wxT("/calendars/gue"),
 					   m_calendar_cb_gue->GetValue());
-		m_config->Storage()->Write("/calendars/hebrew",
+		m_config->Storage()->Write(wxT("/calendars/hebrew"),
 					   m_calendar_cb_hebrew->
 					   GetValue());
-		m_config->Storage()->Write("/calendars/gregorian",
+		m_config->Storage()->Write(wxT("/calendars/gregorian"),
 					   m_calendar_cb_gregorian->
 					   GetValue());
-		m_config->Storage()->Write("/calendars/julian",
+		m_config->Storage()->Write(wxT("/calendars/julian"),
 					   m_calendar_cb_julian->
 					   GetValue());
-		m_config->Storage()->Write("/calendars/jdn",
+		m_config->Storage()->Write(wxT("/calendars/jdn"),
 					   m_calendar_cb_jdn->GetValue());
-		m_config->Storage()->Write("/calendars/mayan",
+		m_config->Storage()->Write(wxT("/calendars/mayan"),
 					   m_calendar_cb_mayan->
 					   GetValue());
-		m_config->Storage()->Write("/calendars/moon",
+		m_config->Storage()->Write(wxT("/calendars/moon"),
 					   m_calendar_cb_moon->GetValue());
-		m_config->Storage()->Write("/calendars/shire",
+		m_config->Storage()->Write(wxT("/calendars/shire"),
 					   m_calendar_cb_shire->
 					   GetValue());
-		m_config->Storage()->Write("/calendars/stardate",
+		m_config->Storage()->Write(wxT("/calendars/stardate"),
 					   m_calendar_cb_stardate->
 					   GetValue());
 
-		m_config->Storage()->DeleteGroup("/libraries/load");
+		m_config->Storage()->DeleteGroup(wxT("/libraries/load"));
 
 		for (int i = 0; i < m_libraries_listbox->GetCount(); i++) {
 			wxString k;
 
-			k.Printf("/libraries/load/%i", i);
+			k.Printf(wxT("/libraries/load/%i"), i);
 
 			m_config->Storage()->Write(k,
 						   m_libraries_listbox->
@@ -650,7 +646,7 @@ ConfigurationDialog::~ConfigurationDialog()
 
 void LoadLibraries(Library * library, wxWindow * parent)
 {
-	m_config->Storage()->SetPath("/libraries/load");
+	m_config->Storage()->SetPath(wxT("/libraries/load"));
 
 	bool b;
 	long dummy;
@@ -771,8 +767,7 @@ void MyFrame::OnHelpAbout(wxCommandEvent & WXUNUSED(event))
 
 	wxStaticText *m_text =
 	    new wxStaticText(&dialog, -1,
-			     wxT
-			     ("cdaywx 0.5.1\nCDAY Calendar Almanac\nCopyright (c) 2003-2005 Andrew Ziem"),
+			     wxT("cdaywx 0.5.1\nCDAY Calendar Almanac\nCopyright (c) 2003-2005 Andrew Ziem"),
 			     wxDefaultPosition, wxDefaultSize,
 			     wxALIGN_CENTRE);
 
@@ -853,8 +848,7 @@ MyPanel::MyPanel(wxFrame * frame, int x, int y, int w,
 }
 
 
-void
- MyPanel::Refresh()
+void MyPanel::Refresh()
 {
 	wxTextCtrl & textCtrl = *GetTextCtrl();
 
@@ -862,22 +856,19 @@ void
 
 	bool b;
 
-	m_config->Storage()->Read("/calendars/any", &b, TRUE);
+	m_config->Storage()->Read(wxT("/calendars/any"), &b, TRUE);
 
 	if (b) {
 		data = calendarData();
 		data.Append(_T("\n"));
 	}
 
-	data.Append(library.
-		    Show(EVENT_GENERAL, m_config->GetMonth(),
+	data.Append(library.Show(EVENT_GENERAL, m_config->GetMonth(),
 			 m_config->dt.GetDay(),
 			 m_config->dt.GetWeekDay()));
-	data.Append(library.
-		    Show(EVENT_BIRTHDAY, m_config->GetMonth(),
+	data.Append(library.Show(EVENT_BIRTHDAY, m_config->GetMonth(),
 			 m_config->dt.GetDay(), m_config->GetWeekDay()));
-	data.Append(library.
-		    Show(EVENT_REMINDER, m_config->GetMonth(),
+	data.Append(library.Show(EVENT_REMINDER, m_config->GetMonth(),
 			 m_config->dt.GetDay(), m_config->GetWeekDay()));
 
 	textCtrl.SetValue(data);

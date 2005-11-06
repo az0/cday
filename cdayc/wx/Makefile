@@ -1,4 +1,28 @@
-CXX = $(shell wx-config --cxx)
+DEBUG := NO
+
+DEBUG_CXXFLAGS := -g -Wall
+RELEASE_CXXFLAGS := -Wall -O3
+
+ifeq (YES, $(DEBUG))
+	CXXFLAGS := $(DEBUG_CXXFLAGS) -DDEBUG
+else
+	CXXFLAGS := $(RELEASE_CXXFLAGS)
+endif
+
+CXXFLAGS := $(CXXFLAGS) `wx-config --cxxflags`
+INC = -I../misc -I../cal
+CXX ?= $(shell wx-config --cxx)
+
+INSTALL = install
+INSTALL_PROGRAM = $(INSTALL)
+INSTALL_DATA = $(INSTALL) -m 644
+INSTALL_DIR = $(INSTALL) -d -m 755
+
+prefix ?= /usr/local
+exec_prefix ?= $(prefix)
+bindir ?= $(prefix)/bin
+datarootdir ?= $(prefix)/share
+datadir ?= $(datarootdir)
 
 OBJECTS = ../misc/scaldate.o ../cal/french.o ../cal/cal.o ../misc/jdn_l.o ../cal/jewish.o ../cal/julian.o ../misc/commafmt.o ../cal/maya.o ../cal/shire.o ../cal/stardate.o ./calendar.o ./configuration.o ./library.o ./cdaywx.o 
 
@@ -6,20 +30,11 @@ OBJECTS = ../misc/scaldate.o ../cal/french.o ../cal/cal.o ../misc/jdn_l.o ../cal
 
 all:    cdaywx
 
-library.o : library.cpp library.h
-	$(CXX) -c -I ../cal -I ../misc `wx-config --cxxflags` -o $@ $<
-
-configuration.o : configuration.cpp configuration.h
-	$(CXX) -c -I ../cal -I ../misc `wx-config --cxxflags` -o $@ $<
-
-calendar.o : calendar.cpp calendar.h
-	$(CXX) -c -I ../cal -I ../misc `wx-config --cxxflags` -o $@ $<
-
-cdaywx.o : cdaywx.cpp
-	$(CXX) -c -I ../cal -I ../misc `wx-config --cxxflags` -o $@ $<
+%.o	: %.cpp
+	$(CXX) -c $(CXXFLAGS) $(INC) $< -o $@
 
 cdaywx:	$(OBJECTS)
-	$(CXX) -o cdaywx $(OBJECTS) `wx-config --libs`
+	$(CXX) -o cdaywx $(OBJECTS) `wx-config --libs`  /usr/local/lib/libwx*
 
 clean:
 	rm -f *.o cdaywx *.d

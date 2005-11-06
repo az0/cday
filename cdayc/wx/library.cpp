@@ -99,14 +99,14 @@ void
 		while (c) {
 			wxFileName fn2(f);
 			fn2.PrependDir(filename);
-			wxRegEx re(wxT("(all|own|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"));
+			wxRegEx
+			    re(wxT("(all|own|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"));
 			if (!re.IsValid()) {
 				//todo, oops
 				return;
 			}
 			if (re.Matches(fn2.GetExt())) {
-				wxString *s =
-				    new wxString(fn2.GetFullPath());
+				wxString *s = new wxString(fn2.GetFullPath());
 				filestoscan.Append(s);
 			}
 			c = dir.GetNext(&f);
@@ -121,48 +121,11 @@ void
 
 
 
-#ifdef adf
-int date_between(mon, day, b_mon, b_day, e_mon, e_day) {
-	int b, c, e;
-
-	// use scalar value for current, beginning, and ending
-	b = ymd_to_scalar(2000, b_mon, b_day);
-	c = ymd_to_scalar(2000, mon, day);
-	e = ymd_to_scalar(2000, e_mon, e_day);
-
-	if (-1 == e_mon || -1 == e_day) {
-		/* single day */
-		return (b == c);
-	} else {
-		/* date range */
-		if (e >= b) {
-			return (b <= c && c <= e);
-		} else {
-			return (e <= c && c <= b);
-		}
-	}
-}
-#endif
-
-/*
- *              y	wday	m1	d1	m2	d2
- *  BIRTHDAY    year	n/a	month	day	n/a	n/a
- *  EVENT	year	wday	month	day	n/a	n/a
- *  REMINDER	n/a	wday	b_month	b_day	e_month	e_day
- *
- */
-int library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
-		      int d2, char *pszMessage, char *pszLanguage,
-		      char *pszCharset, char *pszCategory, int force) {
-
-	return 0;
-} 
-
-
 void Library::AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
-		      wxString description, wxString language,
-		      wxString character_set, wxString category) {
-		      
+		       wxString description, wxString language,
+		       wxString character_set, wxString category)
+{
+
 	Event *event = new Event();
 
 	event->type = t;
@@ -174,35 +137,14 @@ void Library::AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
 	event->wday = w;
 	event->category = category;
 	event->language = language;
-
-	// convert to UTF-8
-
-#define EVT_DESC_LEN 1000
-	wxCSConv conv(character_set);
-	wchar_t *bufwc;
-	bufwc = (wchar_t *) malloc(sizeof(wchar_t) * (EVT_DESC_LEN + 1));
-	if (NULL == bufwc) {
-		std::cout << "could not allocate " << std::endl;
-		return;
-	}
-	if (-1 == conv.MB2WC(bufwc, description, EVT_DESC_LEN)) {
-		std::cout << "error: conv.MB2WC failed" << std::endl;
-		// fall back on a standard encoding
-		wxCSConv conv8859(wxT("iso-8859-1"));
-		conv.MB2WC(bufwc, description, WXSIZEOF(bufwc));
-
-		event->description = bufwc;
-	} else {
-		event->description = bufwc;
-	}
-
-	// todo: filter on !bStoreAll
+	event->description = description;
 
 	Append(event);
 
 }
 
-void strip_crlf(char *line) {
+void strip_crlf(char *line)
+{
 	/* remove trailing CR/LF */
 
 	if (strchr(line, 0x0D)) {
@@ -219,13 +161,104 @@ void strip_crlf(char *line) {
 }
 
 
-void Library::ReadFile(wxString fname) {
-//    std::string line;
-	wxString wxline;
-	wxString language;
-	wxString character_set;
-	wxString category;
-	int c;
+
+void Library::Metadata(std::string line)
+{
+	wxString wxline(line.c_str(), wxConvUTF8);
+
+	// metadata/configuration?
+	wxRegEx re_config(_T("^[xX](\\w+)=([[:alnum:]\\-]+)"));
+	assert(re_config.IsValid());
+	if (re_config.Matches(wxline)) {
+		if (re_config.GetMatch(wxline, 1).IsSameAs(wxT("language"))) {
+			language = re_config.GetMatch(wxline, 2);
+		} else if (re_config.GetMatch(wxline, 1).IsSameAs(wxT("charset"))) {
+			character_set = re_config.GetMatch(wxline, 2);
+		} else if (re_config.GetMatch(wxline, 1).IsSameAs(wxT("category"))) {
+			category = re_config.GetMatch(wxline, 2);
+		} else {
+			// fprintf (stderr, "cday: %s line %i: bad code %s for X\n",
+			//         fname, c, &line[1]);
+		}
+	}
+
+}
+
+wxString Library::StringToWxString(std::string s)
+{
+	wxCSConv conv(character_set);
+	return wxString(s.c_str(), conv);
+
+
+
+}
+
+void Library::BirthdayOrGeneralEvent(std::string line)
+{
+	int t;
+
+	if ('B' == line[0]) {
+		t = EVENT_BIRTHDAY;
+	} else {
+		t = EVENT_GENERAL;
+	}
+
+	long int m, d, y, w;
+	int rc;
+
+	rc = scanf(line.substr(2, 8).c_str(), "%02l%02l%04l", &m, &d, &y);
+
+/*
+				if (!re_data.GetMatch(wxline, 2).Mid(0, 2).ToLong(&m))
+					break;
+
+				if (!re_data.GetMatch(wxline, 2).Mid(2, 2).ToLong(&d))
+					break;
+
+				if (!re_data.GetMatch(wxline, 2).Mid(4).ToLong(&y)) {
+					y = 0;	
+				}
+				*/
+
+
+	if (EVENT_BIRTHDAY == t || (0 == atoi(line.substr(9, 1).c_str()))) {
+		w = -1;
+	}
+
+	
+	AddEvent(t, y, w, m, d, 0, 0, StringToWxString(line).Mid(10), language, character_set, category);
+
+}
+
+
+void Library::Reminder(std::string line)
+{
+	long int m1, d1, m2, d2, w;
+	int rc;
+
+	rc = scanf(line.substr(2, 8).c_str(), "%02l%02l%02l%02l", &m1, &d1, &m2, &d2);
+
+	if (2 == rc)
+	{
+		// m2 is optional
+		m2 = 0;
+		// d2 is optional
+		d2 = 0;
+	}
+	
+	if (0 == atoi(line.substr(9,1).c_str())) {
+		w = -1;
+	}
+
+	AddEvent(EVENT_REMINDER, 0, w, m1, d1, m2,
+		 d2, StringToWxString(line).Mid(10), language, character_set, category);
+
+}
+
+void Library::ReadFile(wxString fname)
+{
+	std::string line;
+	int line_number = 0;
 
 
 	// default values
@@ -236,142 +269,57 @@ void Library::ReadFile(wxString fname) {
 	// open file
 
 	std::ifstream in;
-	in.open(fname.c_str(), std::ios::in);
+	in.open(fname.fn_str(), std::ios::in);
 
 	if (!in) {
 		return;
 	}
 	// read file
-
-	c = 0;
-
 	while (!in.eof()) {
-		c++;
-		char line[10000];
+		char raw_line[10000];
 
-//      line.getline(in,50);
-		in.getline(line, 9999);
-		strip_crlf(line);
+		line_number++;
+		in.getline(raw_line, 9999);
+		strip_crlf(raw_line);
+		line = raw_line;
 
-		wxline.Empty();
-		wxline.Append(line);
+		// metadata?
+		Metadata(line);
 
-		// metadata/configuration?
-		wxRegEx re_config(_T("^[xX](\\w+)=([[:alnum:]\\-]+)"));
-		assert(re_config.IsValid());
-		if (re_config.Matches(wxline)) {
-			if (re_config.GetMatch(wxline, 1).
-			    IsSameAs(wxT("language"))) {
-				language = re_config.GetMatch(wxline, 2);
-			} else if (re_config.GetMatch(wxline, 1).
-				   IsSameAs(wxT("charset"))) {
-				character_set =
-				    re_config.GetMatch(wxline, 2);
-			} else if (re_config.GetMatch(wxline, 1).
-				   IsSameAs(wxT("category"))) {
-				category = re_config.GetMatch(wxline, 2);
-			} else {
-				// fprintf (stderr, "cday: %s line %i: bad code %s for X\n",
-				//         fname, c, &line[1]);
-			}
-		}
 		// data?
 		wxRegEx re_data(_T("^(B|S|R)([0-9]{4,8})"));
 		assert(re_data.IsValid());
-		if (re_data.Matches(wxline)) {
-			char line2[10000];
+		if (re_data.Matches(wxString(line.c_str(), wxConvUTF8))) {
+			char raw_line2[10000];
 
+			// Continued lines
 			do {
 
 				int pos = in.tellg();
-				in.getline(line2, 9999);
-				strip_crlf(line2);
+				in.getline(raw_line2, 9999);
+				strip_crlf(raw_line2);
 
-				if (strlen(line2) > 10 && 'C' == line2[9]) {
-					wxline.Append(_T(" "));
-					wxline.Append(&line2[10]);
-//              std::cout << "cat: " << wxline.c_str() << std::endl;        
+				if (strlen(raw_line2) > 10 && 'C' == raw_line2[9]) {
+					line += " " + raw_line2[10];
 				} else {
 					in.seekg(pos);
 				}
 			}
-			while (!in.eof() && strlen(line2) > 10
-			       && 'C' == line2[9]);
+			while (!in.eof() && strlen(raw_line2) > 10 && 'C' == raw_line2[9]);
 
+			switch (line[0]) {
 
-			int t;
-
-			switch (re_data.GetMatch(wxline, 1).c_str()[0]) {
+				// birthdays
 			case 'B':
+				// general events
 			case 'S':
-
-
-				if ('B' ==
-				    re_data.GetMatch(wxline,
-						     1).c_str()[0]) {
-					t = EVENT_BIRTHDAY;
-				} else {
-					t = EVENT_GENERAL;
-				}
-
-				long int m, d, y, w;
-
-				if (!re_data.GetMatch(wxline, 2).Mid(0, 2).
-				    ToLong(&m))
-					break;
-
-				if (!re_data.GetMatch(wxline, 2).Mid(2, 2).
-				    ToLong(&d))
-					break;
-
-				if (!re_data.GetMatch(wxline, 2).Mid(4).
-				    ToLong(&y)) {
-					y = 0;
-				}
-
-				if (EVENT_BIRTHDAY == t
-				    || !wxline.Mid(9, 1).ToLong(&w)) {
-					w = -1;
-				}
-
-				AddEvent(t, y, w, m, d, 0, 0,
-					 wxline.Mid(10), language,
-					 character_set, category);
+				BirthdayOrGeneralEvent(line);
 				break;
 
 
+				// reminders
 			case 'R':
-				long int m1, d1, m2, d2;
-
-				if (!re_data.GetMatch(wxline, 2).Mid(0, 2).
-				    ToLong(&m1))
-					break;
-
-				if (!re_data.GetMatch(wxline, 2).Mid(2, 2).
-				    ToLong(&d1))
-					break;
-
-				if (!re_data.GetMatch(wxline, 2).Mid(4, 2).
-				    ToLong(&m2)) {
-					// m2 is optional
-					m2 = 0;
-				}
-
-				if (!re_data.GetMatch(wxline, 2).Mid(6, 2).
-				    ToLong(&d2)) {
-					// d2 is optional
-					d2 = 0;
-				}
-
-				if (!wxline.Mid(9, 1).ToLong(&w)) {
-					w = -1;
-				}
-
-
-				AddEvent(EVENT_REMINDER, 0, w, m1, d1, m2,
-					 d2, wxline.Mid(10), language,
-					 character_set, category);
-
+				Reminder(line);
 				break;
 			}
 		}
@@ -379,25 +327,49 @@ void Library::ReadFile(wxString fname) {
 	in.close();
 }
 
-wxDateTime::Month IntToMonth(int m) {
+wxDateTime::Month IntToMonth(int m)
+{
 //todo: probably a better way
 	switch (m) {
 	case 1:
 		return wxDateTime::Jan;
-		case 2:return wxDateTime::Feb;
-		case 3:return wxDateTime::Mar;
-		case 4:return wxDateTime::Apr;
-		case 5:return wxDateTime::May;
+	case 2:
+		return wxDateTime::Feb;
+	case 3:
+		return wxDateTime::Mar;
+	case 4:
+		return wxDateTime::Apr;
+	case 5:
+		return wxDateTime::May;
+	case 6:
+		return wxDateTime::Jun;		
+	case 7:
+		return wxDateTime::Jul;				
+	case 8:
+		return wxDateTime::Aug;				
+	case 9:
+		return wxDateTime::Sep;				
+	case 10:
+		return wxDateTime::Oct;				
+	case 11:
+		return wxDateTime::Nov;				
+	case 12:
+		return wxDateTime::Dec;				
+	default:
+		wxLogError(wxT("IntToMonth; invalid month"));
+		return wxDateTime::Inv_Month;
+	}
+	
+	
+}
 
-
-}}
 #include <iostream>
-wxString Library::Show(int const category, int m, int d, int wday) {
+wxString Library::Show(int const category, int m, int d, int wday)
+{
 	wxString result;
 	int c = 0;
 
-	for (Library::Node * node = GetFirst(); node;
-	     node = node->GetNext()) {
+	for (Library::Node * node = GetFirst(); node; node = node->GetNext()) {
 		Event *e = node->GetData();
 		wxString s;
 
@@ -413,45 +385,32 @@ wxString Library::Show(int const category, int m, int d, int wday) {
 						continue;
 				} else {
 					// a range
-					wxDateTime
-					    d1(e->d1, IntToMonth(e->m1),
-					       2000);
-					wxDateTime d2(e->d2,
-						      IntToMonth(e->m2),
-						      2000);
-					wxDateTime t(d, IntToMonth(m),
-						     2000);
+					wxDateTime d1(e->d1, IntToMonth(e->m1), 2000);
+					wxDateTime d2(e->d2, IntToMonth(e->m2), 2000);
+					wxDateTime t(d, IntToMonth(m), 2000);
 
 					if (!d1.IsValid()) {
 						std::
 						    cout <<
 						    "error: invalid date d1 (d1="
-						    << e->
-						    d1 << ",m1=" << e->
-						    m1 << ")" << std::endl;
+						    << e->d1 << ",m1=" << e->m1 << ")" << std::endl;
 					}
 
 					if (!d2.IsValid()) {
 						std::
 						    cout <<
 						    "error: invalid date d2 (d2="
-						    << e->
-						    d2 << ",m2=" << e->
-						    m2 << ")" << std::endl;
+						    << e->d2 << ",m2=" << e->m2 << ")" << std::endl;
 					}
 
 					if (!t.IsValid()) {
-						std::
-						    cout <<
-						    "error: invalid date t"
-						    << std::endl;
+						std::cout << "error: invalid date t" << std::endl;
 					}
 
 					if (!t.IsBetween(d1, d2))
 						continue;
 				}
-				if (wday > 0 && wday != e->wday
-				    && e->wday > 0)
+				if (wday > 0 && wday != e->wday && e->wday > 0)
 					continue;
 
 			} else {
@@ -462,8 +421,7 @@ wxString Library::Show(int const category, int m, int d, int wday) {
 				if (m > 0 && m != e->m1)
 					continue;
 
-				if (wday > 0 && wday != e->wday
-				    && e->wday > 0)
+				if (wday > 0 && wday != e->wday && e->wday > 0)
 					continue;
 			}
 
@@ -472,34 +430,25 @@ wxString Library::Show(int const category, int m, int d, int wday) {
 				switch (category) {
 
 				case EVENT_GENERAL:
-					result.
-					    Append(_T
-						   ("\nOn this day...\n"));
+					result.Append(_T("\nOn this day...\n"));
 					break;
 
 				case EVENT_BIRTHDAY:
-					result.
-					    Append(_T
-						   ("\nHappy birthday to...\n"));
+					result.Append(_T("\nHappy birthday to...\n"));
 					break;
 
 				case EVENT_REMINDER:
-					result.
-					    Append(_T
-						   ("\nDon't forget...\n"));
+					result.Append(_T("\nDon't forget...\n"));
 					break;
 				}
 			}
 
 			char bufc[1000];
-			if (-1 ==
-			    wxConvLocal.WC2MB(bufc, e->description,
-					      WXSIZEOF(bufc) - 1)) {
-				std::cout << "conv.WC2MB failed" << std::
-				    endl;
+			if ((size_t)-1 == wxConvLocal.WC2MB(bufc, e->description, WXSIZEOF(bufc) - 1)) {
+				std::cout << "conv.WC2MB failed" << std::endl;
 			}
 
-			if (0 == e->year) {
+			if ((int)0 == e->year) {
 				s.Printf(wxT("%s\n"), bufc);
 			} else {
 				s.Printf(wxT("%04d %s\n"), e->year, bufc);
@@ -513,7 +462,8 @@ wxString Library::Show(int const category, int m, int d, int wday) {
 }
 
 
-int EventCompare(const Event ** e1, const Event ** e2) {
+int EventCompare(const Event ** e1, const Event ** e2)
+{
 	int r = 0;
 
 
@@ -538,14 +488,13 @@ int EventCompare(const Event ** e1, const Event ** e2) {
 }
 
 /* read files previously queued */
-void Library::ReadQueued(wxWindow * parent) {
+void Library::ReadQueued(wxWindow * parent)
+{
 	wxWindowDisabler disableAll;
 
-	wxBusyInfo info(wxT("Activating the time machine, please wait..."),
-			parent);
+	wxBusyInfo info(wxT("Activating the time machine, please wait..."), parent);
 
-	for (FilesToScan::Node * node = filestoscan.GetFirst(); node;
-	     node = node->GetNext()) {
+	for (FilesToScan::Node * node = filestoscan.GetFirst(); node; node = node->GetNext()) {
 		wxString *filename = node->GetData();
 		ReadFile(*filename);
 		wxTheApp->Yield();
@@ -554,7 +503,8 @@ void Library::ReadQueued(wxWindow * parent) {
 }
 
 #ifdef TEST_LIBRARY
-int main() {
+int main()
+{
 
 	std::cout << "Start " << std::endl;
 

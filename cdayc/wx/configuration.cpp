@@ -26,8 +26,9 @@
 //#include "wx/config.h"
 #include <wx/confbase.h>
 #include <wx/fileconf.h>
+#include <wx/log.h>
 
-#include <iostream>		//test
+//#include <iostream>		//test
 
 
 Configuration::Configuration()
@@ -74,8 +75,11 @@ int wxWeekDayToInt(wxDateTime::WeekDay wd)
 		return 6;
 	case wxDateTime::Sun:
 		return 0;
+	default:
+		wxLogError(wxT("invalid value for WeekDay"));	
 	}
-	std::cout << wxT("debug: invalid value for WeekDay") << std::endl;
+
+	return 0;
 }
 
 

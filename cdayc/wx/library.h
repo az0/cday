@@ -14,12 +14,9 @@ class Event {
 	int wday;		// -1 if undefined, 1=Monday...7=Sunday
 	wxString category;
 	wxString language;
-	wchar_t *description;
+	wxString description;
 
-	~Event() {
-		if (description)
-			free(description);
-}};
+};
 
 WX_DECLARE_LIST(Event, Events);
 
@@ -40,8 +37,16 @@ class Library:public Events {
 	FilesToScan filestoscan;
 
       private:
-	 bool bStoreAll;
 	void ReadFile(wxString fname);
+	void Metadata(std::string line);
+	void BirthdayOrGeneralEvent(std::string line);
+	void Reminder(std::string line);
+	wxString StringToWxString(std::string s);
+
+	wxString language;
+	wxString character_set;
+	wxString category;
+	bool bStoreAll;	
 };
 
 enum {
