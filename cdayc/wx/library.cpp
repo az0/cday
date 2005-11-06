@@ -54,12 +54,6 @@
 #include <wx/dir.h>
 #include <wx/busyinfo.h>
 
-#ifdef TEST_LIBRARY
-#include <iostream>
-#endif
-
-#include <iostream>		//test
-
 #include "library.h"
 
 #include <wx/listimpl.cpp>
@@ -363,7 +357,6 @@ wxDateTime::Month IntToMonth(int m)
 	
 }
 
-#include <iostream>
 wxString Library::Show(int const category, int m, int d, int wday)
 {
 	wxString result;

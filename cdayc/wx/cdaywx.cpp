@@ -66,9 +66,9 @@ class MyPanel: public wxPanel {
 		//todo: why doesn't this happen otherwise?
 		library.Clear();
 	};
-	wxTextCtrl *GetTextCtrl() const {
+	wxTextCtrl * GetTextCtrl() {
 		return m_textctrl;
-	} 
+	}
 	void Refresh();
 	void OnChar(wxKeyEvent & event);
 
@@ -115,7 +115,7 @@ class ConfigurationDialog: public wxDialog
 
 class MyFrame: public wxFrame {
       public:
-	// ctor(s)
+      
 	MyFrame(const wxString & title, const wxPoint & pos,
 		const wxSize & size, long style = wxDEFAULT_FRAME_STYLE);
 	~MyFrame();
@@ -135,7 +135,8 @@ class MyFrame: public wxFrame {
 	MyPanel * m_panel;
 	ConfigurationDialog *m_configuration_dialog;
 
-DECLARE_EVENT_TABLE()};
+DECLARE_EVENT_TABLE()
+};
 
 
 class MyApp: public wxApp {
@@ -176,25 +177,21 @@ enum {
 // ----------------------------------------------------------------------------
 
 BEGIN_EVENT_TABLE(MyFrame, wxFrame)
-    EVT_MENU(File_Quit, MyFrame::OnQuit)
-    EVT_MENU(Edit_Copy, MyFrame::OnEditCopy)
-    EVT_MENU(Options_Edit, MyFrame::OnOptionsEdit)
-    EVT_MENU(Options_Jump, MyFrame::OnOptionsJump)
-    EVT_MENU(Options_Yesterday, MyFrame::OnOptionsYesterday)
-    EVT_MENU(Options_Today, MyFrame::OnOptionsToday)
-    EVT_MENU(Options_Tomorrow, MyFrame::OnOptionsTomorrow)
-    EVT_MENU(Help_About, MyFrame::OnHelpAbout)
-    END_EVENT_TABLE()BEGIN_EVENT_TABLE(ConfigurationDialog, wxDialog)
-    EVT_BUTTON(ID_CONFIG_LIBRARY_ADD_DIRECTORY,
-	   ConfigurationDialog::
-	   OnLibraryAddDirectory) EVT_BUTTON(ID_CONFIG_LIBRARY_ADD_FILE,
-					     ConfigurationDialog::
-					     OnLibraryAddFile)
-    EVT_BUTTON(ID_CONFIG_LIBRARY_DELETE,
-	   ConfigurationDialog::
-	   OnLibraryDelete) EVT_CHECKBOX(ID_CONFIG_CALENDAR_CALENDARS,
-					 ConfigurationDialog::
-					 OnCalendarCalendars)
+	EVT_MENU(File_Quit, MyFrame::OnQuit)
+	EVT_MENU(Edit_Copy, MyFrame::OnEditCopy)
+	EVT_MENU(Options_Edit, MyFrame::OnOptionsEdit)
+	EVT_MENU(Options_Jump, MyFrame::OnOptionsJump)
+	EVT_MENU(Options_Yesterday, MyFrame::OnOptionsYesterday)
+	EVT_MENU(Options_Today, MyFrame::OnOptionsToday)
+	EVT_MENU(Options_Tomorrow, MyFrame::OnOptionsTomorrow)
+	EVT_MENU(Help_About, MyFrame::OnHelpAbout)
+END_EVENT_TABLE()
+    
+BEGIN_EVENT_TABLE(ConfigurationDialog, wxDialog)
+	EVT_BUTTON(ID_CONFIG_LIBRARY_ADD_DIRECTORY, ConfigurationDialog::OnLibraryAddDirectory) 
+	EVT_BUTTON(ID_CONFIG_LIBRARY_ADD_FILE, ConfigurationDialog::OnLibraryAddFile)
+	EVT_BUTTON(ID_CONFIG_LIBRARY_DELETE, ConfigurationDialog::OnLibraryDelete)    
+	EVT_CHECKBOX(ID_CONFIG_CALENDAR_CALENDARS, ConfigurationDialog::OnCalendarCalendars)
 END_EVENT_TABLE()
 
 
@@ -206,16 +203,11 @@ IMPLEMENT_APP(MyApp)
 // ============================================================================
 
 
-// ----------------------------------------------------------------------------
-// the application class
-// ----------------------------------------------------------------------------
-
-
 bool MyApp::OnInit()
 {
-	SetAppName(_T("cdaywx"));
+	SetAppName(wxT("cdaywx"));
 
-	m_frame = new MyFrame(_T("CDAY Calendar Almanac"),
+	m_frame = new MyFrame(wxT("CDAY Calendar Almanac"),
 			      wxPoint(50, 50), wxSize(450, 340));
 
 	m_frame->Show(TRUE);
@@ -234,7 +226,7 @@ int MyApp::OnExit()
 // ----------------------------------------------------------------------------
 
 MyFrame::MyFrame(const wxString & title, const wxPoint & pos, const wxSize & size, long style)
-:wxFrame(NULL, -1, title, pos, size, style)
+:wxFrame(NULL, wxID_ANY, title, pos, size, style)
 {
 #if wxUSE_MENUS
 	wxMenu *menuFile = new wxMenu;
@@ -245,25 +237,21 @@ MyFrame::MyFrame(const wxString & title, const wxPoint & pos, const wxSize & siz
 
 //todo: search database
 //todo: edit database
-	menuFile->Append(File_Quit, _T("E&xit\tAlt-X"),
-			 _T("Quit this program"));
-	menuEdit->Append(Edit_Copy, _T("&Copy\tCtrl-C"),
-			 _("Copy text to clipboard"));
-	menuOptions->Append(Options_Edit, _T("&Edit"), _("Edit options"));
-	menuOptions->AppendSeparator();
-	menuOptions->Append(Options_Jump, _T("&Jump"),
-			    _("Go to any date"));
-	menuOptions->Append(Options_Yesterday, _T("&Previous day"));
-	menuOptions->Append(Options_Today, _T("&Today"), _("Today"));
-	menuOptions->Append(Options_Tomorrow, _T("&Next day"));
-	menuHelp->Append(Help_About, _T("&About...\tF1"),
-			 _T("Show about dialog"));
+	menuFile->Append(File_Quit, wxT("E&xit\tAlt-X"), wxT("Quit this program"));
+	menuEdit->Append(Edit_Copy, wxT("&Copy\tCtrl-C"), wxT("Copy text to clipboard"));
+	menuOptions->Append(Options_Edit, wxT("&Edit"), wxT("Edit options"));
+	menuOptions->AppendSeparator(); 
+	menuOptions->Append(Options_Jump, wxT("&Jump"), wxT("Go to any date"));
+	menuOptions->Append(Options_Yesterday, wxT("&Previous day"));
+	menuOptions->Append(Options_Today, wxT("&Today"), wxT("Today"));
+	menuOptions->Append(Options_Tomorrow, wxT("&Next day"));
+	menuHelp->Append(Help_About, wxT("&About...\tF1"), wxT("Show about dialog"));
 
 	wxMenuBar *menuBar = new wxMenuBar();
-	menuBar->Append(menuFile, _T("&File"));
-	menuBar->Append(menuEdit, _T("&Edit"));
-	menuBar->Append(menuOptions, _T("&Options"));
-	menuBar->Append(menuHelp, _T("&Help"));
+	menuBar->Append(menuFile, wxT("&File"));
+	menuBar->Append(menuEdit, wxT("&Edit"));
+	menuBar->Append(menuOptions, wxT("&Options"));
+	menuBar->Append(menuHelp, wxT("&Help"));
 
 	SetMenuBar(menuBar);
 #else
@@ -293,29 +281,19 @@ void
 }
 
 
-#if defined(DEBUG)
-#define myLogDebug(s) wxLogMessage(wxT("debug: ") + s);
-#else
-#define MyLogDebug(s)
-#endif
-
-/*
 void myLogDebug(wxString s)
 {
 #if defined(DEBUG)
 	wxLogMessage(wxT("debug: ") + s);
 #endif
-}*/
+}
 
 
 void ConfigurationDialog::OnLibraryAddFile(wxCommandEvent & WXUNUSED(event))
 {
-	wxFileDialog dialog(this,
-			    wxT("Choose a CDAY library to scan for events"),
-			    m_config->
-			    Storage()-> Read(wxT("/library/last_file_add_file"),
-					     wxFileName::GetHomeDir()), wxEmptyString,
-			    wxT("*.*"), wxOPEN);
+	wxFileDialog dialog(this, wxT("Choose a CDAY library to scan for events"),
+				m_config->Storage()-> Read(wxT("/library/last_file_add_file"),
+				wxFileName::GetHomeDir()), wxEmptyString, wxT("*.*"), wxOPEN);
 
 	// todo: check valid, no duplicates
 	if (wxID_OK == dialog.ShowModal()) {
@@ -335,8 +313,7 @@ void ConfigurationDialog::OnLibraryAddFile(wxCommandEvent & WXUNUSED(event))
 	}
 }
 
-void ConfigurationDialog::
-OnLibraryAddDirectory(wxCommandEvent & WXUNUSED(event))
+void ConfigurationDialog::OnLibraryAddDirectory(wxCommandEvent & WXUNUSED(event))
 {
 	wxDirDialog dialog(this,
 			   wxT("Choose a directory to scan for CDAY library files"),
@@ -495,15 +472,11 @@ void ConfigurationDialog::OnLibraryDelete(wxCommandEvent & WXUNUSED(event))
 	}
 }
 
-ConfigurationDialog::ConfigurationDialog(wxWindow * parent):wxDialog(parent, -1, wxString(wxT("cday configuration")),
-	 wxDefaultPosition, wxSize(600,
-				   450))
+ConfigurationDialog::ConfigurationDialog(wxWindow * parent)
+: wxDialog(parent, wxID_ANY, wxString(wxT("cday configuration")),
+	 wxDefaultPosition, wxSize(600, 450))
 {
-//    wxDialog *m_dialog = new wxDialog(parent,1, _("Configuration"), wxDefaultPosition, wxSize(600,450), wxRESIZE_BORDER);
-
-	wxNotebook *m_notebook =
-	    new wxNotebook(this, -1, wxDefaultPosition, wxSize(550, 400));
-//    wxNotebookSizer *m_nbs = new wxNotebookSizer(m_notebook);
+	wxNotebook *m_notebook = new wxNotebook(this, wxID_ANY, wxDefaultPosition, wxSize(550, 400));
 
 	wxBoxSizer *topsizer = new wxBoxSizer(wxVERTICAL);
 	topsizer->Add(m_notebook, 1, 0, 10);
@@ -516,7 +489,7 @@ ConfigurationDialog::ConfigurationDialog(wxWindow * parent):wxDialog(parent, -1,
 	wxBoxSizer *m_libraries_sizer = new wxBoxSizer(wxHORIZONTAL);
 
 	m_libraries_listbox =
-	    new wxListBox(m_libraries, -1, wxPoint(10, 10),
+	    new wxListBox(m_libraries, wxID_ANY, wxPoint(10, 10),
 			  wxSize(400, 70));
 
 	m_libraries_sizer->Add(m_libraries_listbox, 0, wxEXPAND | wxALL,
@@ -524,17 +497,11 @@ ConfigurationDialog::ConfigurationDialog(wxWindow * parent):wxDialog(parent, -1,
 
 	wxBoxSizer *m_libraries_buttons_sizer = new wxBoxSizer(wxVERTICAL);
 
-	m_libraries_buttons_sizer->
-	    Add(new
-		wxButton(m_libraries, ID_CONFIG_LIBRARY_ADD_DIRECTORY,
-			 _T("Add directory")), 0, wxALL, 10);
-	m_libraries_buttons_sizer->
-	    Add(new
-		wxButton(m_libraries, ID_CONFIG_LIBRARY_ADD_FILE,
-			 _T("Add file")), 0, wxALL, 10);
-	m_libraries_buttons_sizer->
-	    Add(new
-		wxButton(m_libraries, ID_CONFIG_LIBRARY_DELETE,
+	m_libraries_buttons_sizer->Add(new wxButton(m_libraries, ID_CONFIG_LIBRARY_ADD_DIRECTORY,
+			 wxT("Add directory")), 0, wxALL, 10);
+	m_libraries_buttons_sizer->Add(new wxButton(m_libraries, ID_CONFIG_LIBRARY_ADD_FILE,
+			 wxT("Add file")), 0, wxALL, 10);
+	m_libraries_buttons_sizer->Add(new wxButton(m_libraries, ID_CONFIG_LIBRARY_DELETE,
 			 wxT("Delete")), 0, wxALL, 10);
 
 	m_libraries_sizer->Add(m_libraries_buttons_sizer, 1, wxEXPAND);
@@ -554,60 +521,47 @@ ConfigurationDialog::ConfigurationDialog(wxWindow * parent):wxDialog(parent, -1,
 
 	wxBoxSizer *m_calendar_sizer = new wxBoxSizer(wxVERTICAL);
 
-	m_calendar_cb_calendars =
-	    new wxCheckBox(m_calendar, ID_CONFIG_CALENDAR_CALENDARS,
+	m_calendar_cb_calendars = new wxCheckBox(m_calendar, ID_CONFIG_CALENDAR_CALENDARS,
 			   wxT("Enable calendars"));
 	m_calendar_sizer->Add(m_calendar_cb_calendars, 0, wxALL, 5);
 	m_calendar_cb_calendars->
 	    SetToolTip(wxT("Uncheck to disable all calendars."));
 
-	m_calendar_cb_french =
-	    new wxCheckBox(m_calendar, -1, wxT("French Revolutionary"));
+	m_calendar_cb_french = new wxCheckBox(m_calendar, wxID_ANY, wxT("French Revolutionary"));
 	m_calendar_sizer->Add(m_calendar_cb_french, 0, wxALL, 5);
 
-	m_calendar_cb_gregorian =
-	    new wxCheckBox(m_calendar, -1, wxT("Gregorian"));
+	m_calendar_cb_gregorian = new wxCheckBox(m_calendar, wxID_ANY, wxT("Gregorian"));
 	m_calendar_sizer->Add(m_calendar_cb_gregorian, 0, wxALL, 5);
-	m_calendar_cb_gregorian->
-	    SetToolTip(wxT("The most popular calendar in use"));
+	m_calendar_cb_gregorian->SetToolTip(wxT("The world standard calendar"));
 
-	m_calendar_cb_gue =
-	    new wxCheckBox(m_calendar, -1, _T("Great Underground Empire"));
+	m_calendar_cb_gue = new wxCheckBox(m_calendar, wxID_ANY, wxT("Great Underground Empire"));
 	m_calendar_sizer->Add(m_calendar_cb_gue, 0, wxALL, 5);
-	m_calendar_cb_gue->SetToolTip(_T("Used in Zork"));
+	m_calendar_cb_gue->SetToolTip(wxT("Used in Zork"));
 
-	m_calendar_cb_hebrew =
-	    new wxCheckBox(m_calendar, -1, wxT("Hebrew"));
+	m_calendar_cb_hebrew = new wxCheckBox(m_calendar, wxID_ANY, wxT("Hebrew"));
 	m_calendar_sizer->Add(m_calendar_cb_hebrew, 0, wxALL, 5);
 
-	m_calendar_cb_julian =
-	    new wxCheckBox(m_calendar, -1, wxT("Julian"));
+	m_calendar_cb_julian = new wxCheckBox(m_calendar, wxID_ANY, wxT("Julian"));
 	m_calendar_sizer->Add(m_calendar_cb_julian, 0, wxALL, 5);
-	m_calendar_cb_julian->
-	    SetToolTip(wxT("The father of the Gregorian calendar"));
+	m_calendar_cb_julian->SetToolTip(wxT("The father of the Gregorian calendar"));
 
-	m_calendar_cb_jdn =
-	    new wxCheckBox(m_calendar, -1, wxT("Julian Day Numbers"));
+	m_calendar_cb_jdn = new wxCheckBox(m_calendar, wxID_ANY, wxT("Julian Day Numbers"));
 	m_calendar_sizer->Add(m_calendar_cb_jdn, 0, wxALL, 5);
-	m_calendar_cb_jdn->
-	    SetToolTip(_T
-		       ("A serial date system popular in astronomy; not related to the Julian calendar"));
+	m_calendar_cb_jdn->SetToolTip(
+		wxT("A serial date system popular in astronomy; not related to the Julian calendar"));
 
-	m_calendar_cb_mayan = new wxCheckBox(m_calendar, -1, _T("Mayan"));
+	m_calendar_cb_mayan = new wxCheckBox(m_calendar, wxID_ANY, wxT("Mayan"));
 	m_calendar_sizer->Add(m_calendar_cb_mayan, 0, wxALL, 5);
 
-	m_calendar_cb_moon =
-	    new wxCheckBox(m_calendar, -1, _T("Moon phase"));
+	m_calendar_cb_moon = new wxCheckBox(m_calendar, wxID_ANY, wxT("Moon phase"));
 	m_calendar_sizer->Add(m_calendar_cb_moon, 0, wxALL, 5);
 
-	m_calendar_cb_shire = new wxCheckBox(m_calendar, -1, _T("Shire"));
+	m_calendar_cb_shire = new wxCheckBox(m_calendar, wxID_ANY, wxT("Shire"));
 	m_calendar_sizer->Add(m_calendar_cb_shire, 0, wxALL, 5);
 
-	m_calendar_cb_shire->
-	    SetToolTip(_T("Used in Tolkein's Lord of the Rings"));
+	m_calendar_cb_shire->SetToolTip(wxT("Used in Tolkein's Lord of the Rings"));
 
-	m_calendar_cb_stardate =
-	    new wxCheckBox(m_calendar, -1, _T("Star date"));
+	m_calendar_cb_stardate = new wxCheckBox(m_calendar, wxID_ANY, wxT("Star date"));
 	m_calendar_sizer->Add(m_calendar_cb_stardate, 0, wxALL, 5);
 
 	m_calendar_sizer->SetSizeHints(m_calendar);
@@ -623,12 +577,12 @@ ConfigurationDialog::ConfigurationDialog(wxWindow * parent):wxDialog(parent, -1,
 
 	wxButton *m_button_ok = new wxButton(this, wxID_OK, wxT("Save"));
 	m_button_ok->
-	    SetToolTip(_T("Save configuration changes and close"));
+	    SetToolTip(wxT("Save configuration changes and close"));
 	button_sizer->Add(m_button_ok, 0, wxALL, 10);
 
 	wxButton *m_button_cancel =
 	    new wxButton(this, wxID_CANCEL, wxT("Discard"));
-	m_button_cancel->SetToolTip(_T("Close without saving changes"));
+	m_button_cancel->SetToolTip(wxT("Close without saving changes"));
 	button_sizer->Add(m_button_cancel, 0, wxALL, 10);
 
 	//todo: defaults for this page
@@ -701,21 +655,20 @@ void MyFrame::OnOptionsEdit(wxCommandEvent & WXUNUSED(event))
 
 void MyFrame::OnOptionsJump(wxCommandEvent & WXUNUSED(event))
 {
-	wxDialog *dlg =
-	    new wxDialog(this, -1, _T("Choose a date"), wxPoint(-1, -1),
-			 wxSize(-1, -1), wxCAPTION);
+	wxDialog *dlg = new wxDialog(this, wxID_ANY, wxT("Choose a date"), wxDefaultPosition,
+			 wxDefaultSize, wxCAPTION);
 
 	wxDateTime d(m_config->GetDateTime());
 
 	wxBoxSizer *topsizer = new wxBoxSizer(wxVERTICAL);
 
 	wxCalendarCtrl *cal =
-	    new wxCalendarCtrl(dlg, -1, wxDefaultDateTime,
+	    new wxCalendarCtrl(dlg, wxID_ANY, wxDefaultDateTime,
 			       wxDefaultPosition,
 			       wxDefaultSize,
 			       wxCAL_SUNDAY_FIRST |
 			       wxCAL_SHOW_SURROUNDING_WEEKS,
-			       _T("Choose a date"));
+			       wxT("Choose a date"));
 	cal->SetDate(d);
 
 	topsizer->Add(cal, 1, wxEXPAND | wxALL, 10);
@@ -760,13 +713,12 @@ void MyFrame::OnOptionsTomorrow(wxCommandEvent & WXUNUSED(event))
 
 void MyFrame::OnHelpAbout(wxCommandEvent & WXUNUSED(event))
 {
-	wxDialog dialog(this, -1, wxT("About cday"), wxDefaultPosition,
+	wxDialog dialog(this, wxID_ANY, wxT("About cday"), wxDefaultPosition,
 			wxSize(300, 200));
 
 	wxBoxSizer *m_sizer = new wxBoxSizer(wxVERTICAL);
 
-	wxStaticText *m_text =
-	    new wxStaticText(&dialog, -1,
+	wxStaticText *m_text = new wxStaticText(&dialog, wxID_ANY,
 			     wxT("cdaywx 0.5.1\nCDAY Calendar Almanac\nCopyright (c) 2003-2005 Andrew Ziem"),
 			     wxDefaultPosition, wxDefaultSize,
 			     wxALIGN_CENTRE);
@@ -821,16 +773,14 @@ void MyPanel::OnChar(wxKeyEvent & event)
 }
 
 
-MyPanel::MyPanel(wxFrame * frame, int x, int y, int w,
-		 int h):wxPanel(frame, -1, wxPoint(x, y), wxSize(w, h),
-				wxWANTS_CHARS)
+MyPanel::MyPanel(wxFrame * frame, int x, int y, int w, int h)
+: wxPanel(frame, wxID_ANY, wxPoint(x, y), wxSize(w, h), wxWANTS_CHARS)
 {
 	wxBoxSizer *m_boxsizer = new wxBoxSizer(wxVERTICAL);
 
 	//todo: wants chars doesnt really work    
 	//todo: make read only plus clipboard
-	m_textctrl =
-	    new wxTextCtrl(this, -1, _T(""), wxDefaultPosition,
+	m_textctrl = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition,
 			   wxDefaultSize,
 			   wxTE_MULTILINE | wxWANTS_CHARS | wxTE_READONLY);
 
@@ -850,17 +800,15 @@ MyPanel::MyPanel(wxFrame * frame, int x, int y, int w,
 
 void MyPanel::Refresh()
 {
-	wxTextCtrl & textCtrl = *GetTextCtrl();
-
 	wxString data;
-
 	bool b;
 
 	m_config->Storage()->Read(wxT("/calendars/any"), &b, TRUE);
 
 	if (b) {
+		myLogDebug(wxT("Refresh: getting calendar data"));
 		data = calendarData();
-		data.Append(_T("\n"));
+		data.Append(wxT("\n"));
 	}
 
 	data.Append(library.Show(EVENT_GENERAL, m_config->GetMonth(),
@@ -871,6 +819,6 @@ void MyPanel::Refresh()
 	data.Append(library.Show(EVENT_REMINDER, m_config->GetMonth(),
 			 m_config->dt.GetDay(), m_config->GetWeekDay()));
 
-	textCtrl.SetValue(data);
+	m_textctrl->SetValue(data);
 
 }

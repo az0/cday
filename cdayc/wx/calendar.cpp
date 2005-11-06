@@ -44,7 +44,6 @@
 #include "shire.h"
 #include "stardate.h"
 
-#include <iostream>		//debug
 
 wxString calendarData()
 {
