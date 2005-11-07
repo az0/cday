@@ -27,33 +27,21 @@
 #include "scaldate.h"		/* isleap() */
 
 
-char *gregorian_days[7] =
-    { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
+char *gregorian_days[7] = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
 	"Saturday"
 };
 
 
-char *gregorian_months[] = { "January",	/* 1 */
-	"February",		/* 2 */
-	"March",		/* 3 */
-	"April",		/* 4 */
-	"May",			/* 5 */
-	"June",			/* 6 */
-	"July",			/* 7 */
-	"August",		/* 8 */
-	"September",		/* 9 */
-	"October",		/* 10 */
-	"November",		/* 11 */
-	"December"		/* 12 */
+char *gregorian_months[] = { "January", "February", "March", "April",
+	"May", "June", "July", "August", "September", "October",
+	"November", "December"
 };
 
-char *gue_months[12] =
-    { "Estuary", "Frobuary", "Arch", "Oracle", "Mage", "Jam", "Jelly",
+char *gue_months[12] = { "Estuary", "Frobuary", "Arch", "Oracle", "Mage", "Jam", "Jelly",
 	"Augur", "Suspendur", "Ottobur", "Mumberbur", "Dismembur"
 };
 
-char *gue_days[7] =
-    { "Sand Day", "Mud Day", "Grues Day", "Wands Day", "Birthday",
+char *gue_days[7] = { "Sand Day", "Mud Day", "Grues Day", "Wands Day", "Birthday",
 	"Frob Day", "Star Day"
 };
 
@@ -62,46 +50,19 @@ char *gue_days[7] =
    accent.) -- CALENDAR.FAQ */
 
 /* from Scott Lee */
-char *FrenchMonthName[14] =
-    { "", "Vendemiaire", "Brumaire", "Frimaire", "Nivose", "Pluviose",
+char *FrenchMonthName[14] = { "", "Vendemiaire", "Brumaire", "Frimaire", "Nivose", "Pluviose",
 	"Ventose", "Germinal", "Floreal", "Prairial", "Messidor",
 	"Thermidor", "Fructidor", "Extra"
 };
 
-char *FrenchWeekDays[] =
-    { "", "Primidi", "Duodi", "Tridi", "Quartidi", "Quintidi", "Sextidi",
+char *FrenchWeekDays[] = { "", "Primidi", "Duodi", "Tridi", "Quartidi", "Quintidi", "Sextidi",
 	"Septidi", "Octidi", "Nonidi", "Decadi"
 };
 
 /* from DAYNUM.C */
-char *MoonPhaseText[8] =
-    { "new", "waxing crescent", "first quarter", "waxing gibbous", "full",
+char *MoonPhaseText[8] = { "new", "waxing crescent", "first quarter", "waxing gibbous", "full",
 	"waning gibbous", "third quarter", "waning crescent"
 };
-
-#ifdef NOTUSED
-char *moon_text[] = { "new",	/* totally dark                         */
-	"waxing crescent",	/* increasing to full & quarter light   */
-	"first quarter",	/* increasing to full & half light      */
-	"waxing gibbous",	/* increasing to full & > than half     */
-	"full",			/* fully lighted                        */
-	"waning gibbous",	/* decreasing from full & > than half   */
-	"last quarter",		/* decreasing from full & half light    */
-	"waning crescent"	/* decreasing from full & quarter light */
-};
-char *dias_espanoles[7] = { "Domingo" "Lunes" "Martes" "Miercol‚s"	/* accented 'e' #130 in DOS */
-	    "Jueves" "Viernes" "S bado"	/* accented 'a' #160 in DOS */
-};
-char *meses_espanoles[12] =
-    { "Enero", "Febrero", "Marzo", "Abril", "Junio", "Julio", "Augusto",
-	"Septiembre", "Octubre", "Noviembre" "Deciembre"
-};
-char *german_days[7] =
-    { "Sonntag", "Muintag", "Tiustag", "Wotanstag", "Thunarrstag",
-	"Freyjastag", "Saturday"	/* ? */
-};
-
-#endif				/* NOTUSED */
 
 
 /*
@@ -153,12 +114,9 @@ unsigned int gregorian_moon_phase(int year, int diy)
 	/* Calculate the phase, using the magic numbers defined above. Note that
 	 * (phase and 7) is equivalent to (phase mod 8) and is needed on two days
 	 * per year (when the algorithm yields 8). */
-	phase =
-	    (((((diy + gregorian_epact(year)) * 6) + 11) % 177) / 22) & 7;
+	phase = (((((diy + gregorian_epact(year)) * 6) + 11) % 177) / 22) & 7;
 	if (8 == phase) {
-		phase =
-		    (((((diy + gregorian_epact(year)) * 6) +
-		       11) % 177) / 22) % 8;
+		phase = (((((diy + gregorian_epact(year)) * 6) + 11) % 177) / 22) % 8;
 	}
 	return phase;
 }
@@ -173,8 +131,7 @@ unsigned int gregorian_moon_phase(int year, int diy)
  */
 int gregorian_check_date(unsigned yr, unsigned mo, unsigned day)
 {
-	unsigned int days[] =
-	    { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+	unsigned int days[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 	if ((1 > mo || 12 < mo)
 	    || (1 > day || day > (days[mo - 1] + (2 == mo && isleap(yr))))
 	    || (0 == yr))
