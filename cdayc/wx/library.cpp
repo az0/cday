@@ -48,12 +48,14 @@
 
 #include <string.h>
 #include <fstream>
+
 #include <wx/filename.h>
 #include <wx/regex.h>
 #include <wx/datetime.h>
 #include <wx/dir.h>
 #include <wx/busyinfo.h>
 
+#include "general.h"
 #include "library.h"
 
 #include <wx/listimpl.cpp>
@@ -78,6 +80,7 @@ Library::~Library()
 void
  Library::QueueFile(wxString filename)
 {
+	myLogDebug(wxT("QueueFile: filenane = ") + filename);
 	wxFileName fn(filename);
 	if (fn.DirExists()) {
 		wxDir dir(filename);
@@ -89,16 +92,19 @@ void
 		wxString f;
 
 		bool c = dir.GetFirst(&f, wxEmptyString, wxDIR_FILES);
+		
+		wxRegEx re(wxT("(all|own|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"), wxRE_EXTENDED |  wxRE_ICASE);		
+		if (!re.IsValid()) {
+			//todo, oops
+			return;
+		}
+
 
 		while (c) {
-			wxFileName fn2(f);
-			fn2.PrependDir(filename);
-			wxRegEx
-			    re(wxT("(all|own|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"));
-			if (!re.IsValid()) {
-				//todo, oops
-				return;
-			}
+			wxFileName fn2;
+			myLogDebug(wxT("QueueFile: f= ") +f);			
+			fn2.Assign(filename,f);
+
 			if (re.Matches(fn2.GetExt())) {
 				wxString *s = new wxString(fn2.GetFullPath());
 				filestoscan.Append(s);
@@ -132,7 +138,16 @@ void Library::AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
 	event->category = category;
 	event->language = language;
 	event->description = description;
-
+	
+	wxASSERT(m1 >= 0);	
+	wxASSERT(m1 <= 12);
+	wxASSERT(d1 >= 0);		
+	wxASSERT(d1 <= 31);			
+	wxASSERT(m2 >= 0);	
+	wxASSERT(m2 <= 12);
+	wxASSERT(d2 >= 0);		
+	wxASSERT(d2 <= 31);			
+	
 	Append(event);
 
 }
@@ -200,26 +215,17 @@ void Library::BirthdayOrGeneralEvent(std::string line)
 	long int m, d, y, w;
 	int rc;
 
-	rc = scanf(line.substr(2, 8).c_str(), "%02l%02l%04l", &m, &d, &y);
-
-/*
-				if (!re_data.GetMatch(wxline, 2).Mid(0, 2).ToLong(&m))
-					break;
-
-				if (!re_data.GetMatch(wxline, 2).Mid(2, 2).ToLong(&d))
-					break;
-
-				if (!re_data.GetMatch(wxline, 2).Mid(4).ToLong(&y)) {
-					y = 0;	
-				}
-				*/
-
+	rc = sscanf(line.substr(1, 8).c_str(), "%02ld%02ld%04ld", &m, &d, &y);
+	
+	if (2 == rc)
+	{
+		y = 0;
+	}
 
 	if (EVENT_BIRTHDAY == t || (0 == atoi(line.substr(9, 1).c_str()))) {
 		w = -1;
 	}
 
-	
 	AddEvent(t, y, w, m, d, 0, 0, StringToWxString(line).Mid(10), language, character_set, category);
 
 }
@@ -230,7 +236,7 @@ void Library::Reminder(std::string line)
 	long int m1, d1, m2, d2, w;
 	int rc;
 
-	rc = scanf(line.substr(2, 8).c_str(), "%02l%02l%02l%02l", &m1, &d1, &m2, &d2);
+	rc = sscanf(line.substr(1, 8).c_str(), "%02ld%02ld%02ld%02ld", &m1, &d1, &m2, &d2);
 
 	if (2 == rc)
 	{
@@ -254,6 +260,8 @@ void Library::ReadFile(wxString fname)
 	std::string line;
 	int line_number = 0;
 
+
+	myLogDebug(wxT("ReadFile: ") +fname);
 
 	// default values
 	language = _T("en_US");
@@ -288,7 +296,6 @@ void Library::ReadFile(wxString fname)
 
 			// Continued lines
 			do {
-
 				int pos = in.tellg();
 				in.getline(raw_line2, 9999);
 				strip_crlf(raw_line2);
@@ -300,7 +307,7 @@ void Library::ReadFile(wxString fname)
 				}
 			}
 			while (!in.eof() && strlen(raw_line2) > 10 && 'C' == raw_line2[9]);
-
+			
 			switch (line[0]) {
 
 				// birthdays
@@ -323,7 +330,6 @@ void Library::ReadFile(wxString fname)
 
 wxDateTime::Month IntToMonth(int m)
 {
-//todo: probably a better way
 	switch (m) {
 	case 1:
 		return wxDateTime::Jan;
@@ -350,7 +356,7 @@ wxDateTime::Month IntToMonth(int m)
 	case 12:
 		return wxDateTime::Dec;				
 	default:
-		wxLogError(wxT("IntToMonth; invalid month"));
+		wxLogError(wxString::Format(wxT("IntToMonth; invalid month = %i"), m));
 		return wxDateTime::Inv_Month;
 	}
 	
@@ -383,21 +389,16 @@ wxString Library::Show(int const category, int m, int d, int wday)
 					wxDateTime t(d, IntToMonth(m), 2000);
 
 					if (!d1.IsValid()) {
-						std::
-						    cout <<
-						    "error: invalid date d1 (d1="
-						    << e->d1 << ",m1=" << e->m1 << ")" << std::endl;
+						wxLogError(wxString::Format(wxT("invalid first date in reminder: month = %i, day =%i"), e->m1, e->d1));
 					}
 
 					if (!d2.IsValid()) {
-						std::
-						    cout <<
-						    "error: invalid date d2 (d2="
-						    << e->d2 << ",m2=" << e->m2 << ")" << std::endl;
+						wxLogError(wxString::Format(wxT("invalid second date in reminder: month = %i, day =%i"), e->m2, e->d2));					
 					}
 
 					if (!t.IsValid()) {
 						std::cout << "error: invalid date t" << std::endl;
+						wxLogError(wxString::Format(wxT("invalid date t (today), d=%i, m=%i"), d, m));
 					}
 
 					if (!t.IsBetween(d1, d2))
@@ -436,15 +437,10 @@ wxString Library::Show(int const category, int m, int d, int wday)
 				}
 			}
 
-			char bufc[1000];
-			if ((size_t)-1 == wxConvLocal.WC2MB(bufc, e->description, WXSIZEOF(bufc) - 1)) {
-				std::cout << "conv.WC2MB failed" << std::endl;
-			}
-
 			if ((int)0 == e->year) {
-				s.Printf(wxT("%s\n"), bufc);
+				s = e->description + wxT("\n");
 			} else {
-				s.Printf(wxT("%04d %s\n"), e->year, bufc);
+				s = wxString::Format(wxT("%04d "), e->year) + e->description + wxT("\n");
 			}
 			result.Append(s);
 			c++;

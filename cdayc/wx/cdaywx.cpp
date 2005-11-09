@@ -208,6 +208,12 @@ bool MyApp::OnInit()
 {
 	SetAppName(wxT("cdaywx"));
 
+#ifdef DEBUG	
+	// log to CUI instead of GUI
+	wxLog *logger = new wxLogStderr();
+	wxLog::SetActiveTarget(logger);
+#endif	
+
 	m_frame = new MyFrame(wxT("CDAY Calendar Almanac"),
 			      wxPoint(50, 50), wxSize(450, 340));
 
