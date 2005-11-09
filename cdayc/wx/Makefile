@@ -24,7 +24,7 @@ bindir ?= $(prefix)/bin
 datarootdir ?= $(prefix)/share
 datadir ?= $(datarootdir)
 
-OBJECTS = ../misc/scaldate.o ../cal/french.o ../cal/cal.o ../misc/jdn_l.o ../cal/jewish.o ../cal/julian.o ../misc/commafmt.o ../cal/maya.o ../cal/shire.o ../cal/stardate.o ./calendar.o ./configuration.o ./library.o ./cdaywx.o 
+OBJECTS = ../misc/scaldate.o ../cal/french.o ../cal/cal.o ../misc/jdn_l.o ../cal/jewish.o ../cal/julian.o ../misc/commafmt.o ../cal/maya.o ../cal/shire.o ../cal/stardate.o ./calendar.o ./configuration.o ./library.o ./general.o ./cdaywx.o 
 
 .SUFFIXES:	.o .cpp
 

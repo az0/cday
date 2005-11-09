@@ -49,6 +49,7 @@
 
 #include "calendar.h"
 #include "configuration.h"
+#include "general.h"
 #include "library.h"
 
 
@@ -280,13 +281,6 @@ void
 	Close(TRUE);
 }
 
-
-void myLogDebug(wxString s)
-{
-#if defined(DEBUG)
-	wxLogMessage(wxT("debug: ") + s);
-#endif
-}
 
 
 void ConfigurationDialog::OnLibraryAddFile(wxCommandEvent & WXUNUSED(event))
@@ -780,9 +774,10 @@ MyPanel::MyPanel(wxFrame * frame, int x, int y, int w, int h)
 
 	//todo: wants chars doesnt really work    
 	//todo: make read only plus clipboard
+	//todo: wxWANTS_CHARS not available in 2.6.2?
 	m_textctrl = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition,
-			   wxDefaultSize,
-			   wxTE_MULTILINE | wxWANTS_CHARS | wxTE_READONLY);
+			   wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
+			
 
 
 	m_boxsizer->Add(m_textctrl, 1, wxEXPAND | wxALL, 10);
@@ -806,14 +801,12 @@ void MyPanel::Refresh()
 	m_config->Storage()->Read(wxT("/calendars/any"), &b, TRUE);
 
 	if (b) {
-		myLogDebug(wxT("Refresh: getting calendar data"));
 		data = calendarData();
 		data.Append(wxT("\n"));
 	}
 
 	data.Append(library.Show(EVENT_GENERAL, m_config->GetMonth(),
-			 m_config->dt.GetDay(),
-			 m_config->dt.GetWeekDay()));
+			 m_config->dt.GetDay(), m_config->dt.GetWeekDay()));
 	data.Append(library.Show(EVENT_BIRTHDAY, m_config->GetMonth(),
 			 m_config->dt.GetDay(), m_config->GetWeekDay()));
 	data.Append(library.Show(EVENT_REMINDER, m_config->GetMonth(),
