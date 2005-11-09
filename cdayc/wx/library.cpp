@@ -123,7 +123,7 @@ void
 
 void Library::AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
 		       wxString description, wxString language,
-		       wxString character_set, wxString category)
+		       wxString category)
 {
 
 	Event *event = new Event();
@@ -197,9 +197,6 @@ wxString Library::StringToWxString(std::string s)
 {
 	wxCSConv conv(character_set);
 	return wxString(s.c_str(), conv);
-
-
-
 }
 
 void Library::BirthdayOrGeneralEvent(std::string line)
@@ -226,7 +223,9 @@ void Library::BirthdayOrGeneralEvent(std::string line)
 		w = -1;
 	}
 
-	AddEvent(t, y, w, m, d, 0, 0, StringToWxString(line).Mid(10), language, character_set, category);
+	//todo: set w
+	
+	AddEvent(t, y, w, m, d, 0, 0, StringToWxString(line).Mid(10), language, category);
 
 }
 
@@ -249,9 +248,11 @@ void Library::Reminder(std::string line)
 	if (0 == atoi(line.substr(9,1).c_str())) {
 		w = -1;
 	}
+	
+	//todo: set w
 
 	AddEvent(EVENT_REMINDER, 0, w, m1, d1, m2,
-		 d2, StringToWxString(line).Mid(10), language, character_set, category);
+		 d2, StringToWxString(line).Mid(10), language, category);
 
 }
 

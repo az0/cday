@@ -1,6 +1,6 @@
 DEBUG := NO
 
-DEBUG_CXXFLAGS := -g -Wall
+DEBUG_CXXFLAGS := -g -W -Wall
 RELEASE_CXXFLAGS := -Wall -O3
 
 ifeq (YES, $(DEBUG))
@@ -14,7 +14,7 @@ INC = -I../misc -I../cal
 CXX ?= $(shell wx-config --cxx)
 
 INSTALL = install
-INSTALL_PROGRAM = $(INSTALL)
+INSTALL_PROGRAM = $(INSTALL) -s
 INSTALL_DATA = $(INSTALL) -m 644
 INSTALL_DIR = $(INSTALL) -d -m 755
 
@@ -23,6 +23,7 @@ exec_prefix ?= $(prefix)
 bindir ?= $(prefix)/bin
 datarootdir ?= $(prefix)/share
 datadir ?= $(datarootdir)
+docrootdir ?= $(prefix)/share/doc
 
 OBJECTS = ../misc/scaldate.o ../cal/french.o ../cal/cal.o ../misc/jdn_l.o ../cal/jewish.o ../cal/julian.o ../misc/commafmt.o ../cal/maya.o ../cal/shire.o ../cal/stardate.o ./calendar.o ./configuration.o ./library.o ./general.o ./cdaywx.o 
 
@@ -35,6 +36,16 @@ all:    cdaywx
 
 cdaywx:	$(OBJECTS)
 	$(CXX) -o cdaywx $(OBJECTS) `wx-config --libs`  /usr/local/lib/libwx*
+
+install:
+	$(INSTALL_DIR) $(DESTDIR)$(bindir)
+	$(INSTALL_DIR) $(DESTDIR)$(datadir)/applications
+	$(INSTALL_DIR) $(DESTDIR)$(docrootdir)/cday
+	
+	$(INSTALL_PROGRAM) cdaywx $(DESTDIR)$(bindir)/
+	$(INSTALL_DATA) cday.desktop $(DESTDIR)$(datadir)/applications/
+#	$(INSTALL_DATA) ../COPYING $(DESTDIR)$(docrootdir)/cday/
+
 
 clean:
 	rm -f *.o cdaywx *.d

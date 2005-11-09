@@ -28,10 +28,9 @@ class Library:public Events {
 	~Library();
 	void QueueFile(wxString filename);
 	void ReadQueued(wxWindow * parent);
-//    void Sort(void);
 	void AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
 		      wxString description, wxString language,
-		      wxString character_set, wxString category);
+		      wxString category);
 	wxString Show(int const category, int m = 0, int d = 0, int wday =
 		      0);
 	FilesToScan filestoscan;
