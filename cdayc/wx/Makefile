@@ -39,7 +39,7 @@ dist:	tarball
 	$(CXX) -c $(CXXFLAGS) $(INC) $< -o $@
 
 cdaywx:	$(OBJECTS)
-	$(CXX) -o cdaywx $(OBJECTS) `wx-config --libs` /usr/local/i386-mingw32/lib/libwxregex-2.6-i386-mingw32msvc.a
+	$(CXX) -o cdaywx $(OBJECTS) `wx-config --libs`  /usr/local/lib/libwx*
 
 install:
 	$(INSTALL_DIR) $(DESTDIR)$(bindir)
