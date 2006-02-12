@@ -1,8 +1,6 @@
 
 # ------------------------------- defintions ---------------------------
 
-CC = gcc
-
 INC = -I. -I./misc -I./cal $(INC_DEF)
 CFLAGS = $(INC) -Wall -O3
 LDFLAGS = -L. $(LIB_DEF)

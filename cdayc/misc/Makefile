@@ -1,8 +1,6 @@
 
 # ------------------------------- defintions ---------------------------
 
-CC = gcc
-
 INC = -I.  $(INC_DEF)
 CFLAGS = -ansi -pedantic -W -Wall -O2 $(INC)
 LDFLAGS = -L. $(LIB_DEF)
