@@ -1,39 +1,32 @@
 
-#  makefile for GNU C compilers:
-#     EMX 
-#     RSXNT
-#     DJGPP
-#  for use with CDAY
-
-
-
-
 # ------------------------------- defintions ---------------------------
 
+CC = gcc
+
 INC = -I.  $(INC_DEF)
-CFLAGS = $(INC)
+CFLAGS = -ansi -pedantic -W -Wall -O2 $(INC)
 LDFLAGS = -L. $(LIB_DEF)
 
 LIBS = $(INC_LIB)
 CLIBS = -L$(INC_LIB)
 
-SRC = commafmt.c daynum.c dirport.c fnsplit.c jdn_l.c l2roman.c lls.c \
+SRC = commafmt.c daynum.c jdn_l.c lls.c \
        ord_text.c scaldate.c w_wrap.c
 
 OBJ = $(SRC:.c=.o)
 
 # ------------------------------- make stuff ---------------------------
 
-all : libmisc.a 
+all : libmisc.a
 
-.c.o :  
+.c.o :  $(SRC) 
 	$(CC) $(CFLAGS) -c $< -o $@
 
 libmisc.a : $(OBJ)
-	if exist libmisc.a del libmisc.a
 	$(AR) rc libmisc.a $(OBJ) 
+	ranlib libmisc.a
 
 clean :
-	del *.o
-	
+	rm -f *.a 
+	rm -f *.o
 

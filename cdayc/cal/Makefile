@@ -1,11 +1,4 @@
 
-#  makefile for CDAY and GNU C compilers:
-#     GNU GCC
-#     EMX
-#     RSXNT
-#     DJGPP
-#
-
 # ------------------------------- definitions --------------------------
 
 CC = gcc
@@ -24,22 +17,22 @@ CFLAGS = -I. -I.. -I../misc/ -ansi -pedantic -W -Wall -O3 $(INC_CFLAGS)
 
 all : libcal.a 
 
-french$(O) : french.c makefile
+french$(O) : french.c
 	$(CC) $(CFLAGS) -c french.c
 
-gregor$(O) : gregor.c makefile
+gregor$(O) : gregor.c
 	$(CC) $(CFLAGS) -c gregor.c
 
-julian$(O) : julian.c makefile
+julian$(O) : julian.c
 	$(CC) $(CFLAGS) -c julian.c
 
-jewish$(O) : jewish.c makefile
+jewish$(O) : jewish.c
 	$(CC) $(CFLAGS) -c jewish.c
 
-maya$(O) : maya.c maya.h makefile
+maya$(O) : maya.c maya.h
 	$(CC) $(CFLAGS) -c maya.c
 
-stardate$(O) : stardate.c stardate.h makefile
+stardate$(O) : stardate.c stardate.h
 	$(CC) $(CFLAGS) -c stardate.c
 
 libcal.a : $(OBJ) 
@@ -49,4 +42,5 @@ libcal.a : $(OBJ)
 clean :
 	$(RM) -f *.a
 	$(RM) -f *.o
+	$(RM) -f *~	
 

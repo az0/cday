@@ -2,13 +2,13 @@
 Summary: An application that shows multiple calendars and an almanac
 Name: cdaywx 
 Version: %{ver}
-Release: 2 
+Release: 1%{?dist}
 License: GPL 
 Url: http://cday.sourceforge.net
-Vendor: Andrew Ziem
 Group: Applications/Databases 
 Source: cdaywx-%{ver}.tar.bz2 
 #BuildRequires: wx-config
+BuildRequires: gtk2-devel, libjpeg-devel
 BuildRoot: %{_tmppath}/%{name}-%{version}-buildroot
 
 
@@ -20,8 +20,8 @@ calendars and displays events that happened on this day in history.
 %setup
 
 %build
-make
-cd wx;make
+make %{?_smp_mflags}
+cd wx; make %{?_smp_mflags}
 
 %install
 rm -rf $RPM_BUILD_ROOT
@@ -39,7 +39,7 @@ cd wx;make prefix=$RPM_BUILD_ROOT bindir=$RPM_BUILD_ROOT%{_bindir} datadir=$RPM_
 
 
 %changelog
-* Tue Nov  8 2005 Andrew Ziem <andrewziem> 0.5.2-1
+* Sat Feb 11 2006 Andrew Ziem <andrewziem> 0.5.2-1fc4
  - cleanup
  - update
 * Sat May 15 2004 Andrew Ziem <andrewziem> 0.5.1-1
