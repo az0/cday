@@ -1,6 +1,6 @@
 /*
  *  CDAY Calendar-Almanac
- *  Copyright (c) 2003-2005 by Andrew Ziem.  All rights reserved.
+ *  Copyright (c) 2003-2006 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net  
  *
  *     CDAY.C -- command-line code, configures and displays
@@ -479,7 +479,7 @@ void show_banner(int force)
 		printf(PROG_NAME " version " PROG_VER " -- " PROG_DATE
 		       "\n");
 		printf
-		    ("Copyright (C) 2003-2005 by Andrew Ziem.  All Rights Reserved.\n");
+		    ("Copyright (C) 2003-2006 by Andrew Ziem.  All Rights Reserved.\n");
 		printf
 		    ("This program comes with NO WARRANTY.  Redistribute freely under GPL.\n");
 		printf("\n");

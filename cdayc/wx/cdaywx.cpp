@@ -1,6 +1,6 @@
 /*
  *  CDAY Calendar-Almanac
- *  Copyright (c) 2003-2005 by Andrew Ziem.  All rights reserved.
+ *  Copyright (c) 2003-2006 by Andrew Ziem.  All rights reserved.
  *  http://cday.sourceforge.net
  *
  * This program is free software; you can redistribute it and/or modify
@@ -719,7 +719,7 @@ void MyFrame::OnHelpAbout(wxCommandEvent & WXUNUSED(event))
 	wxBoxSizer *m_sizer = new wxBoxSizer(wxVERTICAL);
 
 	wxStaticText *m_text = new wxStaticText(&dialog, wxID_ANY,
-			     wxT("cdaywx 0.5.1\nCDAY Calendar Almanac\nCopyright (c) 2003-2005 Andrew Ziem"),
+			     wxT("cdaywx 0.5.2\nCDAY Calendar Almanac\nCopyright (c) 2003-2006 Andrew Ziem"),
 			     wxDefaultPosition, wxDefaultSize,
 			     wxALIGN_CENTRE);
 
