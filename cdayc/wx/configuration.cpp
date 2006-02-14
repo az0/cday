@@ -20,15 +20,14 @@
  */
 
 
-#include "datetime.h"
 #include "configuration.h"
+#include "datetime.h"
+#include "general.h"
 
-//#include "wx/config.h"
 #include <wx/confbase.h>
 #include <wx/fileconf.h>
 #include <wx/log.h>
-
-//#include <iostream>		//test
+#include <wx/stdpaths.h>
 
 
 Configuration::Configuration()
@@ -36,9 +35,25 @@ Configuration::Configuration()
 // todo: configuration wizard for libraries on first execution
 	dt = wxDateTime::Now();
 	config = new wxConfig(wxT("cdaywx"));
-	//todo: test for overflow
-	config->Write(wxT("execution_counter"),
-		      config->Read(wxT("execution_counter"), 0L) + 1);
+}
+
+void Configuration::Init()
+{
+	// this init should be done later than constructor in start-up
+
+	// when running first-time
+	if (!config->Exists(wxT("/initialized")))
+	{
+		wxStandardPaths standardpaths;	
+#if defined(__UNIX__) && !defined(__WXMSW__)		
+		standardpaths.SetInstallPrefix(wxT("/usr"));		
+#endif
+		Storage()->Write(wxT("/libraries/load/0"), standardpaths.GetDataDir());		
+		Storage()->Write(wxT("/libraries/load/1"), standardpaths.GetUserDataDir());
+		
+		Storage()->Write(wxT("/initialized"), 1);		
+	
+	}
 
 }
 

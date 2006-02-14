@@ -398,7 +398,7 @@ wxString Library::Show(int const category, int m, int d, int wday)
 					}
 
 					if (!t.IsValid()) {
-						myLogDebug("error: invalid date t");
+						myLogDebug(wxT("error: invalid date t"));
 						wxLogError(wxString::Format(wxT("invalid date t (today), d=%i, m=%i"), d, m));
 					}
 

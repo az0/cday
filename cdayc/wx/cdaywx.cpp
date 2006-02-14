@@ -96,9 +96,8 @@ class ConfigurationDialog: public wxDialog
 	void OnCalendarCalendars(wxCommandEvent & WXUNUSED(event));
 	void Go(bool * b_lib_refresh);
 
-      private:
-	DECLARE_EVENT_TABLE()bool b_lib_modified;
-
+      private:	
+	bool b_lib_modified;
 	wxListBox *m_libraries_listbox;
 	wxCheckBox *m_calendar_cb_calendars;
 	wxCheckBox *m_calendar_cb_french;
@@ -112,6 +111,7 @@ class ConfigurationDialog: public wxDialog
 	wxCheckBox *m_calendar_cb_shire;
 	wxCheckBox *m_calendar_cb_stardate;
 
+	DECLARE_EVENT_TABLE()
 };
 
 class MyFrame: public wxFrame {
@@ -136,7 +136,7 @@ class MyFrame: public wxFrame {
 	MyPanel * m_panel;
 	ConfigurationDialog *m_configuration_dialog;
 
-DECLARE_EVENT_TABLE()
+	DECLARE_EVENT_TABLE()
 };
 
 
@@ -213,6 +213,7 @@ bool MyApp::OnInit()
 	wxLog *logger = new wxLogStderr();
 	wxLog::SetActiveTarget(logger);
 #endif	
+	m_config->Init();
 
 	m_frame = new MyFrame(wxT("CDAY Calendar Almanac"),
 			      wxPoint(50, 50), wxSize(450, 340));

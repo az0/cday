@@ -2,6 +2,7 @@
 #ifndef __LIBRARY_H__
 #define __LIBRARY_H__
 
+#include <iostream>
 
 class Event {
       public:
