@@ -80,7 +80,7 @@ Library::~Library()
 void
  Library::QueueFile(wxString filename)
 {
-	myLogDebug(wxT("QueueFile: filenane = ") + filename);
+	myLogDebug(wxT("QueueFile: filename = ") + filename);
 	wxFileName fn(filename);
 	if (fn.DirExists()) {
 		wxDir dir(filename);

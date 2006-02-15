@@ -20,6 +20,7 @@
  */
 
 
+#include "cdaywx.h"
 #include "configuration.h"
 #include "datetime.h"
 #include "general.h"
@@ -34,26 +35,53 @@ Configuration::Configuration()
 {
 // todo: configuration wizard for libraries on first execution
 	dt = wxDateTime::Now();
-	config = new wxConfig(wxT("cdaywx"));
 }
+
+
 
 void Configuration::Init()
 {
 	// this init should be done later than constructor in start-up
 
+	wxStandardPaths standardpaths;	
+#if defined(__UNIX__) && !defined(__WXMSW__)		
+	standardpaths.SetInstallPrefix(wxT("/usr"));		
+#endif
+	wxString appname = ::wxGetApp().GetAppName();
+	::wxGetApp().SetAppName(wxT("cday"));				
+		
+#ifdef __WXMSW__
+	config = new wxConfig();
+#else	
+	if (!wxDirExists(standardpaths.GetUserDataDir()))
+	{
+		const wxString dir = standardpaths.GetUserDataDir();
+// todo: in Unicode, dir.fn_str() fails
+		if (!wxMkdir(dir, 0700))
+		{
+			wxLogError(wxT("Could not create directory: ") + standardpaths.GetUserDataDir());
+		}
+	}
+
+
+	config = new wxFileConfig(wxT("cday"), wxEmptyString, 
+		standardpaths.GetUserDataDir() + wxFileName::GetPathSeparator() + wxT("cdaywx.ini"));
+#endif		
+	
 	// when running first-time
 	if (!config->Exists(wxT("/initialized")))
 	{
-		wxStandardPaths standardpaths;	
-#if defined(__UNIX__) && !defined(__WXMSW__)		
-		standardpaths.SetInstallPrefix(wxT("/usr"));		
-#endif
+
 		Storage()->Write(wxT("/libraries/load/0"), standardpaths.GetDataDir());		
 		Storage()->Write(wxT("/libraries/load/1"), standardpaths.GetUserDataDir());
-		
-		Storage()->Write(wxT("/initialized"), 1);		
-	
+		Storage()->Write(wxT("/initialized"), 1);			
 	}
+	
+
+	
+	::wxGetApp().SetAppName(appname);			
+	
+	
 
 }
 
