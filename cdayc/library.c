@@ -35,6 +35,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include "scaldate.h"
 #include "cal/cal.h"
@@ -49,7 +50,7 @@ int ListLibraries;
 int libraries;
 int ListEvents;
 int events;
-int CompareResult;
+static int CompareResult;
 
 #define	is_digit(ch) (((ch)>=(unsigned)'0'&&(ch)<=(unsigned)'9')?1:0)	/* from Linux kernel headers */
 
@@ -69,8 +70,10 @@ int file_exists(char *fname)
 }
 
 
-void strip_crlf(char *line)
+static void strip_crlf(char *line)
 {
+	assert(NULL != line);
+
 	/* remove trailing CR/LF */
 
 	if (strchr(line, 0x0D)) {
@@ -103,7 +106,7 @@ int resource_exists(char *rname)
  * events_compare()
  * Compare two events for sorting.
  */
-int events_compare(const void *C1, const void *C2)
+static int events_compare(const void *C1, const void *C2)
 {
 	int RetVal;
 	RetVal = 0;
@@ -166,14 +169,14 @@ int library_sort(void)
 #else
 #define GLOB_FLAG 0
 #endif
-int filename_matches(char *fname, int force)
+static int filename_matches(char *fname, int force)
 {
 	char *library_extensions[] =
 	    { "*.own", "*.all", "*.jan", "*.feb", "*.mar", "*.apr",
 		"*.may", "*.jun", "*.jul", "*.aug", "*.sep",
 		"*.oct", "*.nov", "*.dec"
 	};
-	int i;
+	unsigned int i;
 
 	for (i = 0; i <= 13; i++) {
 		if (0 == fnmatch(library_extensions[i], fname, GLOB_FLAG)) {
@@ -192,7 +195,7 @@ int filename_matches(char *fname, int force)
 
 
 /* queue file to scan later */
-void library_file_queue(char *fname)
+static void library_file_queue(char *fname)
 {
 	LIBRARY l;
 
@@ -261,9 +264,10 @@ void library_file_add(char *fname, int force)
 }				/* library_file_add() */
 
 
-int date_between(mon, day, b_mon, b_day, e_mon, e_day)
+static int date_between(unsigned int mon, unsigned int day, unsigned int b_mon, 
+	unsigned int b_day, int e_mon, int e_day)
 {
-	int b, c, e;
+	long int b, c, e;
 
 	// use scalar value for current, beginning, and ending
 	b = ymd_to_scalar(2000, b_mon, b_day);
@@ -290,7 +294,7 @@ int date_between(mon, day, b_mon, b_day, e_mon, e_day)
  *  REMINDER	n/a	wday	b_month	b_day	e_month	e_day
  *
  */
-int
+static int
 library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 		  int d2, char *pszMessage, char *pszLanguage,
 		  char *pszCharset, char *pszCategory, int force)
@@ -387,7 +391,7 @@ library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 	return 1;
 }
 
-void library_file_read(char *fname, int force)
+static void library_file_read(char *fname, int force)
 {
 	FILE *in;
 	char line[MAX_FGETS_READ], szLanguage[30], szCharset[30],
@@ -403,7 +407,7 @@ void library_file_read(char *fname, int force)
 
 	if (mopts.debug) {
 		printf("debug: searching database `%s'...\n", fname);
-		printf("debug: raw-date(search) %i-%i-%i\n", greg.year,
+		printf("debug: raw-date(search) %i-%ui-%ui\n", greg.year,
 		       greg.month, greg.mday);
 	}
 
