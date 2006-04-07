@@ -83,7 +83,7 @@ char *MoonPhaseText[8] = { "new", "waxing crescent", "first quarter", "waxing gi
  * Adapted to C from the Calendar FAQ.
  *
  */
-int gregorian_epact(int year)
+unsigned int gregorian_epact(int year)
 {
 	unsigned int epact = 0, century;
 	century = (year / 100) + 1;
@@ -109,7 +109,7 @@ int gregorian_epact(int year)
  */
 unsigned int gregorian_moon_phase(int year, int diy)
 {
-	int phase;
+	unsigned int phase;
 
 	/* Calculate the phase, using the magic numbers defined above. Note that
 	 * (phase and 7) is equivalent to (phase mod 8) and is needed on two days

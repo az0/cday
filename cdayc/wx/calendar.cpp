@@ -204,7 +204,6 @@ wxString calendarData()
 
 		my_shire_tm =
 		    shire_date(m_config->dt.GetYear(),
-			       m_config->GetMonth(), m_config->dt.GetDay(),
 			       m_config->dt.GetDayOfYear() - 1);
 		// todo: check on -1
 

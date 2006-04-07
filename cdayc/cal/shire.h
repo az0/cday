@@ -30,8 +30,7 @@
 extern "C" {
 #endif
 
-extern struct shire_tm *shire_date (int greg_year, int greg_month,
-				    int greg_day, int greg_daynum);
+extern struct shire_tm *shire_date (int greg_year, int greg_daynum);
 extern char *shire_days_archaic[];
 extern char *shire_days_modern[];
 extern char *shire_months[];

@@ -39,7 +39,7 @@ dist:	tarball
 	$(CXX) -c $(CXXFLAGS) $(INC) $< -o $@
 
 cdaywx:	$(OBJECTS)
-	$(CXX) -o cdaywx $(OBJECTS) `wx-config --libs` 
+	$(CXX) -o cdaywx $(OBJECTS) `wx-config --libs`
 
 install:
 	$(INSTALL_DIR) $(DESTDIR)$(bindir)

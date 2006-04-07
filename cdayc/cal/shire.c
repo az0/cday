@@ -71,8 +71,7 @@ char *shire_holidays[] =
 /*
  * greg_daynum is day of year (0 to 355)
  */
-struct shire_tm *shire_date(int greg_year, int greg_month, int greg_day,
-			    int greg_daynum)
+struct shire_tm *shire_date(int greg_year, int greg_daynum)
 {
 	int ourleap;
 	int leap;

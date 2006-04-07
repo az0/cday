@@ -15,7 +15,7 @@ extern char *FrenchMonthName[14];
 extern char *FrenchWeekDays[];
 extern char *MoonPhaseText[8];
 
-int gregorian_epact (int year);
+unsigned int gregorian_epact (int year);
 
 unsigned int gregorian_moon_phase (int year, int diy);
 

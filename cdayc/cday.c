@@ -42,6 +42,7 @@
 #include <wordexp.h>
 #include <limits.h>
 #include "lls.h"
+#include "w_wrap.h"
 
 #define INC_DATABASE
 #define INC_CALENDAR
@@ -66,12 +67,12 @@ MOPTS mopts;
 GREG greg;
 
 
-void library_event_show(char *string, int indent)
+void library_event_show(char *string, size_t indent)
 {
 	char *line, *end_line;
 	int last = 0, first = 0;
 	size_t len;
-	word_wrap(string, get_terminal_width() - indent);
+	(void) word_wrap(string, get_terminal_width() - indent);
 	line = string;
 	while (!last) {
 		end_line = strchr(line, '\n');
@@ -83,7 +84,7 @@ void library_event_show(char *string, int indent)
 		if (0 != first) {
 			printf("\n");
 			if (indent)
-				printf("%*c", indent, ' ');
+				printf("%*c", (int) indent, ' ');
 		}
 
 		else
@@ -279,9 +280,9 @@ show_calendar(char *pszLongLabel, char *pszShortLabel,
  */
 void show_calendars(void)
 {
-	if ((opts.showfrench || opts.showgregorian || opts.showmaya
-	     || opts.showjewish || opts.showjulian || opts.showjdn
-	     || opts.showshire || opts.showgue || opts.showmoon)
+	if ((opts.showfrench | opts.showgregorian | opts.showmaya
+	     | opts.showjewish | opts.showjulian | opts.showjdn
+	     | opts.showshire | opts.showgue | opts.showmoon)
 	    && DISPLAY_HTML == mopts.display_mode) {
 		printf("<TABLE>\n");
 	}
@@ -296,7 +297,7 @@ void show_calendars(void)
 		SdnToFrench(greg.jdn, &fyear, &fmonth, &fday);
 
 		if (fyear != 0) {
-			sprintf(szDescription, "%s, %s %i, %i",
+			snprintf(szDescription, 30, "%s, %s %i, %i",
 				FrenchWeekDays[french_dow(fday)],
 				FrenchMonthName[fmonth], fday, fyear);
 			show_calendar("French Republican", "French Rep.",
@@ -316,7 +317,7 @@ void show_calendars(void)
 
 		char szDescription[30];
 
-		sprintf(szDescription, "%s, %s %i, %i",
+		snprintf(szDescription, 30, "%s, %s %ui, %i",
 			gue_days[greg.wday], gue_months[greg.month - 1],
 			greg.mday, abs(greg.year - 1027));
 		show_calendar("Great Undergrond Empire", "Great Under.",
@@ -326,7 +327,7 @@ void show_calendars(void)
 	if (opts.showgregorian) {
 		char szDescription[30];
 
-		sprintf(szDescription, "%s, %s %i, %s%i%s",
+		snprintf(szDescription, 30, "%s, %s %ui, %s%i%s",
 			gregorian_days[greg.wday],
 			gregorian_months[greg.month - 1], greg.mday,
 			greg.year > 0 ? "AD " : "", abs(greg.year),
@@ -338,7 +339,7 @@ void show_calendars(void)
 		char szDescription[30];
 		SdnToJewish(greg.jdn, &jyear, &jmonth, &jday);
 
-		sprintf(szDescription, "%s %i, AM %i",
+		snprintf(szDescription, 30, "%s %i, AM %i",
 			JewishMonthName[jmonth], jday, jyear);
 		show_calendar("Hebrew", NULL, szDescription);
 	}
@@ -349,7 +350,7 @@ void show_calendars(void)
 		char szDescription[30];
 
 		SdnToJulian(greg.jdn, &jyear, &jmonth, &jday);
-		sprintf(szDescription, "%s %i, %i",
+		snprintf(szDescription, 30, "%s %i, %i",
 			gregorian_months[jmonth - 1], jday, jyear);
 
 		show_calendar("Julian", NULL, szDescription);
@@ -376,7 +377,7 @@ void show_calendars(void)
 		SdnToHaab(greg.jdn, &hm, &hd);
 		SdnToMayaLongcountStr(greg.jdn, lc);
 
-		sprintf(szDescription, "%s, %i %s, %i %s", lc,
+		snprintf(szDescription, 30, "%s, %i %s, %i %s", lc,
 			SdnToTzolkin13(greg.jdn),
 			MayaTzolkinDays[SdnToTzolkin20(greg.jdn)], hd,
 			MayaHaabMonths[hm]);
@@ -394,24 +395,23 @@ void show_calendars(void)
 
 
 		my_shire_tm =
-		    shire_date(greg.year, greg.month, greg.mday,
-			       greg.yday - 1);
+		    shire_date(greg.year, greg.yday - 1);
 
 		szDescription[0] = '\0';
 
 		if (my_shire_tm->sh_holiday > 0) {
 			/* no months and days for holidays */
 			if (my_shire_tm->sh_wday) {
-				sprintf(szDescription, "%s ",
+				snprintf(szDescription, 30, "%s ",
 					shire_days_archaic[my_shire_tm->
 							   sh_wday]);
 			}
-			sprintf(szDescription, "%s%s %i",
+			snprintf(szDescription, 30, "%s%s %i",
 				szDescription,
 				shire_holidays[my_shire_tm->sh_holiday],
 				my_shire_tm->sh_year);
 		} else {
-			sprintf(szDescription, "%s %i %s %i",
+			snprintf(szDescription, 30, "%s %i %s %i",
 				shire_days_archaic[my_shire_tm->sh_wday],
 				my_shire_tm->sh_mday,
 				shire_months[my_shire_tm->sh_mon],
