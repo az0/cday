@@ -108,6 +108,7 @@ class MyFrame: public wxFrame {
 	void OnOptionsYesterday(wxCommandEvent & event);
 	void OnOptionsTomorrow(wxCommandEvent & event);
 	void OnHelpAbout(wxCommandEvent & event);
+	void OnHelpWebsite(wxCommandEvent & event);	
 
 
       private:
@@ -146,6 +147,7 @@ enum {
 	Options_Tomorrow,
 	Options_Today,
 	Options_Yesterday,
+	Help_Website,			
 	Help_About = wxID_ABOUT,
 	// configuration dialog
 	ID_CONFIG_LIBRARY_ADD_DIRECTORY,

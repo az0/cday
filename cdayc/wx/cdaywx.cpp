@@ -40,6 +40,9 @@ BEGIN_EVENT_TABLE(MyFrame, wxFrame)
 	EVT_MENU(Options_Today, MyFrame::OnOptionsToday)
 	EVT_MENU(Options_Tomorrow, MyFrame::OnOptionsTomorrow)
 	EVT_MENU(Help_About, MyFrame::OnHelpAbout)
+#ifdef WEBBROWSER	
+	EVT_MENU(Help_Website, MyFrame::OnHelpWebsite)	
+#endif
 END_EVENT_TABLE()
     
 BEGIN_EVENT_TABLE(ConfigurationDialog, wxDialog)
@@ -113,6 +116,9 @@ MyFrame::MyFrame(const wxString & title, const wxPoint & pos, const wxSize & siz
 	menuOptions->Append(Options_Today, wxT("&Today"), wxT("Today"));
 	menuOptions->Append(Options_Tomorrow, wxT("&Next day"));
 	menuHelp->Append(Help_About, wxT("&About...\tF1"), wxT("Show about dialog"));
+#ifdef WEBBROWSER	
+	menuHelp->Append(Help_Website, wxT("Web site"), wxT("Go to the CDAY web site"));	
+#endif
 
 	wxMenuBar *menuBar = new wxMenuBar();
 	menuBar->Append(menuFile, wxT("&File"));
@@ -599,6 +605,15 @@ void MyFrame::OnHelpAbout(wxCommandEvent & WXUNUSED(event))
 }
 
 
+void MyFrame::OnHelpWebsite(wxCommandEvent & WXUNUSED(event))
+{
+	if (!wxLaunchDefaultBrowser(wxT("http://cday.sourceforge.net?from_app=true")))
+	{
+		wxMessageBox(wxT("Could not launch browser."),
+			wxT("Error"), wxOK | wxICON_ERROR, this);
+	}
+
+}
 
 void MyPanel::OnChar(wxKeyEvent & event)
 {
