@@ -1,0 +1,200 @@
+/*
+ *  CDAY Calendar-Almanac
+ *  Copyright (c) 2003-2006 by Andrew Ziem.  All rights reserved.
+ *  http://cday.sourceforge.net
+ *
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ *
+ */
+
+
+#include <cppunit/BriefTestProgressListener.h>
+#include <cppunit/CompilerOutputter.h>
+#include <cppunit/extensions/TestFactoryRegistry.h>
+#include <cppunit/TestResult.h>
+#include <cppunit/TestResultCollector.h>
+#include <cppunit/TestRunner.h>
+
+#include "datetime.h"
+#include "unittest.h"
+#include "maya.h"
+#include "scaldate.h"
+#include "shire.h"
+
+
+CPPUNIT_TEST_SUITE_REGISTRATION( DaynumTestCase );
+
+
+void DaynumTestCase::valiDate()
+{
+	// leap year
+	CPPUNIT_ASSERT( False_ == ::valiDate(1900, 2, 29) );	
+	CPPUNIT_ASSERT( True_ == ::valiDate(2000, 2, 29) );		
+	CPPUNIT_ASSERT( False_ == ::valiDate(2100, 2, 29) );			
+	CPPUNIT_ASSERT( True_ == ::valiDate(2400, 2, 29) );			
+	
+	// last day of month
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 1, 31) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 1, 32) );
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 2, 28) );						
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 2, 29) );						
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 3, 31) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 3, 32) );												
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 4, 30) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 4, 31) );							
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 5, 31) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 3, 32) );							
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 6, 30) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 6, 31) );							
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 7, 31) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 7, 32) );							
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 8, 31) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 8, 32) );							
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 9, 30) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 9, 31) );							
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 10, 31) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 10, 32) );							
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 11, 30) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 11, 31) );							
+	CPPUNIT_ASSERT( True_ == ::valiDate(2005, 12, 31) );
+	CPPUNIT_ASSERT( False_ == ::valiDate(2005, 12, 32) );							
+
+}
+
+void DaynumTestCase::dow()
+{
+#if (!ISO_CAL)   
+	CPPUNIT_ASSERT_EQUAL((unsigned)0, ::dow(2005, 10, 16));		
+	CPPUNIT_ASSERT_EQUAL((unsigned)1, ::dow(2005, 10, 17));			
+	CPPUNIT_ASSERT_EQUAL((unsigned)2, ::dow(2005, 10, 18));				
+	CPPUNIT_ASSERT_EQUAL((unsigned)3, ::dow(2005, 10, 19));					
+	CPPUNIT_ASSERT_EQUAL((unsigned)4, ::dow(2005, 10, 20));						
+	CPPUNIT_ASSERT_EQUAL((unsigned)5, ::dow(2005, 10, 21));							
+	CPPUNIT_ASSERT_EQUAL((unsigned)6, ::dow(2005, 10, 22));								
+#endif
+}
+
+void DaynumTestCase::daynum()
+{
+	CPPUNIT_ASSERT_EQUAL(1, ::daynum(2000, 1, 1));	
+	CPPUNIT_ASSERT_EQUAL(2, ::daynum(2000, 1, 2));		
+	CPPUNIT_ASSERT_EQUAL(366, ::daynum(2000, 12, 31));		
+	CPPUNIT_ASSERT_EQUAL(365, ::daynum(2005, 12, 31));	
+}
+
+
+CPPUNIT_TEST_SUITE_REGISTRATION( JDNLTestCase );
+
+void JDNLTestCase::ymd_to_jdnl()
+{
+	CPPUNIT_ASSERT_EQUAL((long)2453664, ::ymd_to_jdnl(2005, 10, 20, 0));		
+}
+
+
+
+CPPUNIT_TEST_SUITE_REGISTRATION( ScaldateTestCase );
+
+
+void ScaldateTestCase::scalar()
+{
+	unsigned int year, month, day;
+	long scalar;
+
+	scalar = ymd_to_scalar(2005, 10, 21);
+	scalar_to_ymd(scalar, &year, &month, &day);
+	CPPUNIT_ASSERT_EQUAL((unsigned int)2005, year);		
+	CPPUNIT_ASSERT_EQUAL((unsigned int)10, month);			
+	CPPUNIT_ASSERT_EQUAL((unsigned int)21, day);				
+}
+
+void ScaldateTestCase::isleap()
+{
+	CPPUNIT_ASSERT_EQUAL(1, ::isleap(1600));	
+	CPPUNIT_ASSERT_EQUAL(0, ::isleap(1700));		
+	CPPUNIT_ASSERT_EQUAL(0, ::isleap(1800));			
+	CPPUNIT_ASSERT_EQUAL(0, ::isleap(1900));				
+	CPPUNIT_ASSERT_EQUAL(1, ::isleap(1996));	
+	CPPUNIT_ASSERT_EQUAL(0, ::isleap(1999));	
+	CPPUNIT_ASSERT_EQUAL(1, ::isleap(2000));	
+	CPPUNIT_ASSERT_EQUAL(0, ::isleap(2001));		
+	CPPUNIT_ASSERT_EQUAL(1, ::isleap(2004));			
+	CPPUNIT_ASSERT_EQUAL(0, ::isleap(2100));				
+	CPPUNIT_ASSERT_EQUAL(1, ::isleap(2400));						
+}
+
+
+CPPUNIT_TEST_SUITE_REGISTRATION( CalendarsTestCase );
+
+void CalendarsTestCase::maya()
+{
+	MAYA_JDN jdn = 2451283;		/* apr-14-1999 */
+	int hm, hd;
+	SdnToHaab(jdn, &hm, &hd);	
+	CPPUNIT_ASSERT_EQUAL(9, SdnToTzolkin13(jdn));
+	CPPUNIT_ASSERT_EQUAL(0, SdnToTzolkin20(jdn));		
+	CPPUNIT_ASSERT_EQUAL(1, hm);				
+	CPPUNIT_ASSERT_EQUAL(8, hd);		
+	
+	char str[100];	
+	SdnToMayaLongcountStr(MAYA_FIRST_JDN, str);
+	if (0 != strcmp(str, "13.0.0.0.0"))
+		CPPUNIT_FAIL("MAYA_FIRST_JDN is not 13.0.0.0.0 long count.");
+	SdnToMayaLongcountStr(2456283, str);
+	if (0 != strcmp(str, "13.0.0.0.0"))
+		CPPUNIT_FAIL("December 21, 2012, is not 13.0.0.0.0 long count.");		
+
+}
+
+void CalendarsTestCase::shire()
+{
+	struct shire_tm *my_shire_tm;
+
+	my_shire_tm = shire_date(2005, daynum(2005, 10, 21) - 1);	
+	CPPUNIT_ASSERT_EQUAL(7469, my_shire_tm->sh_year);						
+	CPPUNIT_ASSERT_EQUAL(10, my_shire_tm->sh_mon);							
+	CPPUNIT_ASSERT_EQUAL(29, my_shire_tm->sh_mday);								
+	CPPUNIT_ASSERT_EQUAL(1, my_shire_tm->sh_wday);										
+	CPPUNIT_ASSERT_EQUAL(0, my_shire_tm->sh_holiday);									
+	
+	my_shire_tm = shire_date(2003, daynum(2003, 2, 20) - 1);	
+	CPPUNIT_ASSERT_EQUAL(7467, my_shire_tm->sh_year);						
+	CPPUNIT_ASSERT_EQUAL(2, my_shire_tm->sh_mon);							
+	CPPUNIT_ASSERT_EQUAL(29, my_shire_tm->sh_mday);								
+	CPPUNIT_ASSERT_EQUAL(4, my_shire_tm->sh_wday);										
+	CPPUNIT_ASSERT_EQUAL(0, my_shire_tm->sh_holiday);									
+}
+
+
+
+int main ()
+{
+	CPPUNIT_NS::TestResult controller;
+	
+	CPPUNIT_NS::TestResultCollector result;
+	controller.addListener( &result );        
+
+	CPPUNIT_NS::BriefTestProgressListener progress;
+	controller.addListener( &progress );      
+
+	CPPUNIT_NS::TestRunner runner;
+	runner.addTest( CPPUNIT_NS::TestFactoryRegistry::getRegistry().makeTest() );
+	runner.run( controller );
+
+	CPPUNIT_NS::CompilerOutputter outputter( &result, std::cerr );
+	outputter.write(); 
+
+	return result.wasSuccessful() ? 0 : 1;
+}

@@ -47,10 +47,12 @@ protected:
 class CalendarsTestCase : public CPPUNIT_NS::TestFixture 
 {
 	CPPUNIT_TEST_SUITE( CalendarsTestCase );
+	CPPUNIT_TEST( maya );		
 	CPPUNIT_TEST( shire );
 	CPPUNIT_TEST_SUITE_END();
 	
 protected:
+	void maya();			
 	void shire();		
 };
 
