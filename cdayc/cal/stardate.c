@@ -115,11 +115,9 @@ typedef struct {
   uint32 frac; /* range 0-(2^32-1) */
 } intdate;
 
-static uint16 gregin(char const *, intdate *);
 uint16 unixin(char const *, intdate *);
 
 char const *sdout(intdate const *);
-static char const *qcout(intdate const *);
 
 static uint16 sddigits = 2;
 
@@ -132,14 +130,11 @@ static uint16 sddigits = 2;
 #define uint64hval(n) ((n).high)
 #define uint64lval(n) ((n).low)
 static uint64 uint64mk(uint32, uint32);
-static uint1 uint64iszero(uint64);
 static uint1 uint64le(uint64, uint64);
 #define uint64lt(a, b) (!uint64le((b), (a)))
 #define uint64gt(a, b) (!uint64le((a), (b)))
 #define uint64ge(a, b) (uint64le((b), (a)))
-static uint1 uint64eq(uint64, uint64);
 #define uint64ne(a, b) (!uint64eq((a), (b)))
-static uint64 uint64inc(uint64);
 static uint64 uint64dec(uint64);
 static uint64 uint64add(uint64, uint64);
 static uint64 uint64sub(uint64, uint64);
@@ -147,7 +142,6 @@ static uint64 uint64mul(uint64, uint32);
 static uint64 uint64div(uint64, uint32);
 static uint32 uint64mod(uint64, uint32);
 static char const *uint64str(uint64, uint16, uint16);
-static uint32 strtouint32(char const *, char **, uint16);
 static uint64 strtouint64(char const *, char **, uint16);
 
 /* The length of one quadcent year, 12622780800 / 400 == 31556952 seconds. */
@@ -155,8 +149,6 @@ static uint64 strtouint64(char const *, char **, uint16);
 #define STDYEAR 31536000UL
 
 /* Definitions to help with leap years. */
-static uint16 nrmdays[12]={ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
-static uint16 lyrdays[12]={ 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 #define jleapyear(y) ( !((y)%4L) )
 #define gleapyear(y) ( !((y)%4L) && ( ((y)%100L) || !((y)%400L) ) )
 #define jdays(y) (jleapyear(y) ? lyrdays : nrmdays)
@@ -193,132 +185,6 @@ struct caldate {
   uint16 month, day;
   uint16 hour, min, sec;
 };
-static uint16 readcal(struct caldate *, char const *, char);
-
-static uint16 calin(char const *, intdate *, uint1);
-
-static uint16 gregin(char const *date, intdate *dt)
-{
-  return calin(date, dt, 1);
-}
-
-static uint16 calin(char const *date, intdate *dt, uint1 gregp)
-{
-  struct caldate c;
-  uint64 t;
-  uint1 low;
-  uint16 cycle;
-  uint16 n = readcal(&c, date, gregp ? '-' : '=');
-  if(n != 1)
-    return n;
-  cycle = uint64mod(c.year, 400UL);
-  if(c.day > xdays(gregp, cycle)[c.month - 1]) {
-    fprintf(stderr, "cday: day is out of range: %s\n", date);
-    return 2;
-  }
-  if(low = (gregp && uint64iszero(c.year)))
-    c.year = uint64mk(0, 399UL);
-  else
-    c.year = uint64dec(c.year);
-  t = uint64mul(c.year, 365UL);
-  if(gregp) {
-    t = uint64sub(t, uint64div(c.year, 100UL));
-    t = uint64add(t, uint64div(c.year, 400UL));
-  }
-  t = uint64add(t, uint64div(c.year, 4UL));
-  n = 2*(uint16)gregp + c.day - 1;
-  for(c.month--; c.month--; )
-    n += xdays(gregp, cycle)[c.month];
-  t = uint64add(t, uint64mk(0, n));
-  if(low)
-    t = uint64sub(t, uint64mk(0, 146097UL));
-  t = uint64mul(t, 86400UL);
-  dt->sec = uint64add(t, uint64mk(0, c.hour*3600UL + c.min*60UL + c.sec));
-  dt->frac = 0;
-  return 1;
-}
-
-
-static uint16 readcal(struct caldate *c, char const *date, char sep)
-{
-  errnot oerrno;
-  uint32 ul;
-  char *ptr;
-  char const *pos = date;
-  if(!ISDIGIT(*pos))
-    return 0;
-  while(ISDIGIT(*++pos));
-  if(*pos++ != sep || !ISDIGIT(*pos))
-    return 0;
-  while(ISDIGIT(*++pos));
-  if(*pos++ != sep || !ISDIGIT(*pos))
-    return 0;
-  while(ISDIGIT(*++pos));
-  if(*pos) {
-    if((*pos != 'T' && *pos != 't') || !ISDIGIT(*++pos)) {
-      badtime:
-      fprintf(stderr, "cday: malformed time of day: %s\n", date);
-      return 2;
-    }
-    while(ISDIGIT(*++pos));
-    if(*pos++ != ':' || !ISDIGIT(*pos))
-      goto badtime;
-    while(ISDIGIT(*++pos));
-    if(*pos) {
-      if(*pos++ != ':' || !ISDIGIT(*pos))
-	goto badtime;
-      while(ISDIGIT(*++pos));
-      if(*pos)
-	goto badtime;
-    }
-  }
-  errno = 0;
-  c->year = strtouint64(date, &ptr, 10);
-  oerrno = errno;
-  errno = 0;
-  ul = strtouint32(ptr+1, &ptr, 10);
-  if(errno || !ul || ul > 12UL) {
-    fprintf(stderr, "cday: month is out of range: %s\n", date);
-    return 2;
-  }
-  c->month = ul;
-  ul = strtouint32(ptr+1, &ptr, 10);
-  if(errno || !ul || ul > 31UL) {
-    fprintf(stderr, "cday: day is out of range: %s\n", date);
-    return 2;
-  }
-  c->day = ul;
-  if(!*ptr) {
-    c->hour = c->min = c->sec = 0;
-    errno = oerrno;
-    return 1;
-  }
-  ul = strtouint32(ptr+1, &ptr, 10);
-  if(errno || ul > 23UL) {
-    fprintf(stderr, "cday: hour is out of range: %s\n", date);
-    return 2;
-  }
-  c->hour = ul;
-  ul = strtouint32(ptr+1, &ptr, 10);
-  if(errno || ul > 59UL) {
-    fprintf(stderr, "cday: minute is out of range: %s\n", date);
-    return 2;
-  }
-  c->min = ul;
-  if(!*ptr) {
-    c->sec = 0;
-    errno = oerrno;
-    return 1;
-  }
-  ul = strtouint32(ptr+1, &ptr, 10);
-  if(errno || ul > 59UL) {
-    fprintf(stderr, "cday: second is out of range: %s\n", date);
-    return 2;
-  }
-  c->sec = ul;
-  errno = oerrno;
-  return 1;
-}
 
 uint16 unixin(char const *date, intdate *dt)
 {
@@ -396,6 +262,10 @@ char const *sdout(intdate const *dt)
       }
     }
   }
+  else
+  {
+  	perror("stardate neither positive nor negative");
+  }
   sprintf(ret, "[%s%lu]%04lu", "-" + !isneg, nissue, integer);
   if(sddigits) {
     char *ptr = strchr(ret, 0);
@@ -441,68 +311,6 @@ static char const *tngsdout(intdate const *dt)
 }
 
 
-static char const *docalout(char, uint1, uint16, uint64, uint16, uint32);
-
-
-static char const *docalout(char sep, uint1 gregp, uint16 cycle,
-    uint64 year, uint16 ndays, uint32 tod)
-{
-  uint16 nmonth = 0;
-  uint16 hr, min, sec;
-  static char ret[UINT64_DIGITS + 16];
-  /* Walk through the months, fixing the year, and as a side effect *
-   * calculating the month number and day of the month.             */
-  while(ndays >= xdays(gregp, cycle)[nmonth]) {
-    ndays -= xdays(gregp, cycle)[nmonth];
-    if(++nmonth == 12) {
-      nmonth = 0;
-      year = uint64inc(year);
-      cycle++;
-    }
-  }
-  ndays++;
-  nmonth++;
-  /* Now sort out the time of day. */
-  hr = tod / 3600;
-  tod %= 3600;
-  min = tod / 60;
-  sec = tod % 60;
-  sprintf(ret, "%s%c%02d%c%02dT%02d:%02d:%02d",
-      uint64str(year, 10, 4), sep, nmonth, sep, ndays, hr, min, sec);
-  return ret;
-}
-
-
-
-static char const *qcout(intdate const *dt)
-{
-  uint64 secs = dt->sec;
-  uint32 nsec;
-  uint64 year, h, l;
-  uint1 low;
-  if(low = uint64lt(secs, qcepoch))
-    secs = uint64add(secs, quadcent);
-  secs = uint64sub(secs, qcepoch);
-  nsec = uint64mod(secs, QCYEAR);
-  secs = uint64div(secs, QCYEAR);
-  if(low)
-    year = uint64sub(secs, uint64mk(0, 400 - 323));
-  else
-    year = uint64add(secs, uint64mk(0, 323));
-  /* We need to translate the nsec:dt->frac value (real seconds up to *
-   * 31556952:0) into quadcent seconds.  This can be done by          *
-   * multiplying by 146000 and dividing by 146097.  Normally this     *
-   * would overflow, so we do this in two parts.                      */
-  h = uint64mk(0, nsec);
-  l = uint64mk(0, dt->frac);
-  h = uint64mul(h, 146000);
-  l = uint64mul(l, 146000);
-  h = uint64add(h, uint64mk(0, uint64hval(l)));
-  nsec = uint64lval(uint64div(h, 146097));
-  return docalout('*', 0, 1, year, nsec / 86400, nsec % 86400UL);
-}
-
-
 static uint64 uint64mk(uint32 h, uint32 l)
 {
   uint64 r;
@@ -511,31 +319,11 @@ static uint64 uint64mk(uint32 h, uint32 l)
   return r;
 }
 
-static uint1 uint64iszero(uint64 n)
-{
-  return !n.high && !n.low;
-}
-
 static uint1 uint64le(uint64 a, uint64 b)
 {
   return a.high < b.high || (a.high == b.high && a.low <= b.low);
 }
 
-static uint1 uint64eq(uint64 a, uint64 b)
-{
-  return a.low == b.low && a.high == b.high;
-}
-
-static uint64 uint64inc(uint64 n)
-{
-  n.low++;
-  if(!(n.low &= 0xffffffffUL)) {
-    n.high = (n.high+1) & 0xffffffffUL;
-    if(!n.high)
-      errno = ERANGE;
-  }
-  return n;
-}
 
 static uint64 uint64dec(uint64 n)
 {
@@ -639,29 +427,6 @@ static char const *uint64str(uint64 n, uint16 radix, uint16 min)
   while(pos > end)
     *--pos = '0';
   return pos;
-}
-
-static uint32 strtouint32(char const *str, char **ptr, uint16 radix)
-{
-  errnot oerrno = errno;
-  uint32 n = 0;
-  for(; *str; str++) {
-    char const *d;
-    uint16 v;
-    if((d = strchr(xdigits, *str)))
-      v = d - xdigits;
-    else if((d = strchr(cdigits, *str)))
-      v = d - cdigits;
-    else
-      break;
-    if(n > (UINT32_HIGH-v) / radix)
-      oerrno = ERANGE;
-    n = n*radix + v;
-  }
-  errno = oerrno;
-  if(ptr)
-    *ptr = (char *)str;
-  return n;
 }
 
 static uint64 strtouint64(char const *str, char **ptr, uint16 radix)
