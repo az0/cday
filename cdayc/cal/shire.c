@@ -207,36 +207,3 @@ struct shire_tm *shire_date(int greg_year, int greg_daynum)
 
 }
 
-#ifdef TEST_SHIRE
-int main()
-{
-	struct shire_tm *my_shire_tm;
-	struct tm *my_tm;
-	time_t t;
-
-
-	tzset();
-	t = time(NULL);
-	my_tm = localtime(&t);
-
-	my_shire_tm =
-	    shire_date(my_tm->tm_year + 1900, my_tm->tm_mon + 1,
-		       my_tm->tm_mday, my_tm->tm_yday);
-
-	if (my_shire_tm->sh_holiday) {
-		printf("holiday = %i\n", my_shire_tm->sh_holiday);
-	}
-
-	printf("shire: year = %i, month = %i, day = %i\n",
-	       my_shire_tm->sh_year, my_shire_tm->sh_mon,
-	       my_shire_tm->sh_mday);
-
-	printf("shire: %s %i %s %i\n",
-	       shire_days_archaic[my_shire_tm->sh_wday],
-	       my_shire_tm->sh_mday, shire_months[my_shire_tm->sh_mon],
-	       my_shire_tm->sh_year);
-
-
-}
-
-#endif
