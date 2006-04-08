@@ -317,7 +317,7 @@ void show_calendars(void)
 
 		char szDescription[30];
 
-		snprintf(szDescription, 30, "%s, %s %ui, %i",
+		snprintf(szDescription, 30, "%s, %s %u, %i",
 			gue_days[greg.wday], gue_months[greg.month - 1],
 			greg.mday, abs(greg.year - 1027));
 		show_calendar("Great Undergrond Empire", "Great Under.",
@@ -327,7 +327,7 @@ void show_calendars(void)
 	if (opts.showgregorian) {
 		char szDescription[30];
 
-		snprintf(szDescription, 30, "%s, %s %ui, %s%i%s",
+		snprintf(szDescription, 30, "%s, %s %u, %s%i%s",
 			gregorian_days[greg.wday],
 			gregorian_months[greg.month - 1], greg.mday,
 			greg.year > 0 ? "AD " : "", abs(greg.year),
