@@ -6,24 +6,9 @@
 extern "C" {
 #endif
 
-typedef unsigned int uint16;
-
-typedef unsigned long uint32;
-
-typedef struct {
-  uint32 high; /* multiples of 2^32 */
-  uint32 low; /* range 0-(2^32-1) */
-} uint64;
-
-typedef struct {
-  uint64 sec; /* seconds since 0001=01=01; unlimited range */
-  uint32 frac; /* range 0-(2^32-1) */
-} intdate;
-
-uint16 unixin(char const *, intdate *);
-
-char const *sdout(intdate const *);
-
+char const *greg_to_sdate(int year, unsigned int month, unsigned int day,
+		    unsigned int hour, unsigned int minute, unsigned int second);
+		    
 #ifdef __cplusplus
 }
 #endif
