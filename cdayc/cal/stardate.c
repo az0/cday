@@ -65,6 +65,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -86,7 +87,7 @@
 
 /* atleast types */
 
-typedef unsigned char uint1;
+typedef bool uint1;
 
 typedef unsigned int uint16;
 
@@ -120,7 +121,7 @@ static uint16 gregin(char const *, intdate *);
 
 static char const *sdout(intdate const *);
 
-static uint16 sddigits = 2;
+static uint16 sddigits = 0;
 
 #define UINT64INIT(high, low) { (high), (low) }
 #define uint64hval(n) ((n).high)
@@ -155,21 +156,6 @@ static uint16 lyrdays[12]={ 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 #define gdays(y) (gleapyear(y) ? lyrdays : nrmdays)
 #define xdays(gp, y) (((gp) ? gleapyear(y) : jleapyear(y)) ? lyrdays : nrmdays)
 
-/* The date 0323-01-01 (0323*01*01) is 117609 days after the internal   *
- * epoch, 0001=01=01 (0000-12-30).  This is a difference of             *
- * 117609*86400 (0x1cb69*0x15180) == 10161417600 (0x25daaed80) seconds. */
-static uint64 const qcepoch = UINT64INIT(0x2UL, 0x5daaed80UL);
-
-/* The length of four centuries, 146097 days of 86400 seconds, is *
- * 12622780800 (0x2f0605980) seconds.                             */
-static uint64 const quadcent = UINT64INIT(0x2UL, 0xf0605980UL);
-
-/* The epoch for Unix time, 1970-01-01, is 719164 (0xaf93c) days after *
- * our internal epoch, 0001=01=01 (0000-12-30).  This is a difference  *
- * of 719164*86400 (0xaf93c*0x15180) == 62135769600 (0xe77949a00)      *
- * seconds.                                                            */
-static uint64 const unixepoch = UINT64INIT(0xeUL, 0x77949a00UL);
-
 /* The epoch for stardates, 2162-01-04, is 789294 (0xc0b2e) days after *
  * the internal epoch.  This is 789294*86400 (0xc0b2e*0x15180) ==      *
  * 68195001600 (0xfe0bd2500) seconds.                                  */
@@ -191,19 +177,19 @@ static uint16 calin(char const *, intdate *, uint1);
 
 static uint16 julin(char const *date, intdate *dt)
 {
-  return calin(date, dt, 0);
+  return calin(date, dt, false);
 }
 
 static uint16 gregin(char const *date, intdate *dt)
 {
-  return calin(date, dt, 1);
+  return calin(date, dt, true);
 }
 
 static uint16 calin(char const *date, intdate *dt, uint1 gregp)
 {
   struct caldate c;
   uint64 t;
-  uint1 low;
+  bool low;
   uint16 cycle;
   uint16 n = readcal(&c, date, gregp ? '-' : '=');
   if(n != 1)
@@ -213,7 +199,7 @@ static uint16 calin(char const *date, intdate *dt, uint1 gregp)
     fprintf(stderr, "cday: day is out of range: %s\n", date);
     return 2;
   }
-  if(low = (gregp && uint64iszero(c.year)))
+  if((low = (gregp && uint64iszero(c.year))))
     c.year = uint64mk(0, 399UL);
   else
     c.year = uint64dec(c.year);
@@ -330,7 +316,7 @@ static char const *sdout(intdate const *dt)
     /* Negative stardate */
     uint64 diff = uint64dec(uint64sub(ufpepoch, dt->sec));
     uint32 nsecs = 2000UL*86400UL - 1 - uint64mod(diff, 2000UL * 86400UL);
-    isneg = 1;
+    isneg = true;
     nissue = 1 + uint64lval(uint64div(diff, 2000UL * 86400UL));
     integer = nsecs / (86400UL/5);
     frac = uint64mul(uint64mk(nsecs % (86400UL/5), dt->frac), 50UL);
@@ -338,7 +324,7 @@ static char const *sdout(intdate const *dt)
     /* Positive stardate */
     uint64 diff = uint64sub(dt->sec, ufpepoch);
     uint32 nsecs = uint64mod(diff, 2000UL * 86400UL);
-    isneg = 0;
+    isneg = false;
     nissue = uint64lval(uint64div(diff, 2000UL * 86400UL));
     if(nissue < 19 || (nissue == 19 && nsecs < 7340UL * (86400UL/5))) {
       /* TOS era */
@@ -365,7 +351,7 @@ static char const *sdout(intdate const *dt)
       }
     }
   }
-  sprintf(ret, "[%s%lu]%04lu", "-" + !isneg, nissue, integer);
+  (void) snprintf(ret, 18, "[%s%lu]%04lu", "-" + !isneg, nissue, integer);
   if(sddigits) {
     char *ptr = strchr(ret, 0);
     /* At this point, frac is a fractional part of a unit, in the range *
@@ -399,7 +385,7 @@ static char const *tngsdout(intdate const *dt)
   l = uint64mul(uint64mk(0, dt->frac), 125000000UL);
   h = uint64add(h, uint64mk(0, uint64hval(l)));
   h = uint64div(h, 27UL*146097UL);
-  sprintf(ret, "[%s]%05lu", uint64str(nissue, 10, 1),
+  (void) snprintf(ret, UINT64_DIGITS + 15, "[%s]%05lu", uint64str(nissue, 10, 1),
       uint64lval(uint64div(h, 1000000UL)));
   if(sddigits) {
     char *ptr = strchr(ret, 0);
@@ -584,7 +570,7 @@ char const *greg_to_sdate(int year, unsigned int month, unsigned int day,
 {
 	intdate dt;
 	char utc[20];
-	snprintf(utc, 20, "%04d-%02u-%02uT%02u:%02u:%02u", year, month, day, hour, minute, second);
+	(void) snprintf(utc, 20, "%04d-%02u-%02uT%02u:%02u:%02u", year, month, day, hour, minute, second);
 	gregin(utc, &dt);
 	return sdout(&dt);
 }
