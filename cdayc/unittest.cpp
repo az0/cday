@@ -28,11 +28,14 @@
 #include <cppunit/TestResultCollector.h>
 #include <cppunit/TestRunner.h>
 
+#include <string>
+
 #include "datetime.h"
 #include "unittest.h"
 #include "maya.h"
 #include "scaldate.h"
 #include "shire.h"
+#include "stardate.h"
 
 
 CPPUNIT_TEST_SUITE_REGISTRATION( DaynumTestCase );
@@ -149,12 +152,13 @@ void CalendarsTestCase::maya()
 	CPPUNIT_ASSERT_EQUAL(8, hd);		
 	
 	char str[100];	
+	std::string s;
 	SdnToMayaLongcountStr(MAYA_FIRST_JDN, str);
-	if (0 != strcmp(str, "13.0.0.0.0"))
-		CPPUNIT_FAIL("MAYA_FIRST_JDN is not 13.0.0.0.0 long count.");
+	s = str;
+	CPPUNIT_ASSERT_EQUAL(std::string("13.0.0.0.0"), s);
 	SdnToMayaLongcountStr(2456283, str);
-	if (0 != strcmp(str, "13.0.0.0.0"))
-		CPPUNIT_FAIL("December 21, 2012, is not 13.0.0.0.0 long count.");		
+	s = str;	
+	CPPUNIT_ASSERT_EQUAL(std::string("13.0.0.0.0"), s);	
 
 }
 
@@ -177,6 +181,17 @@ void CalendarsTestCase::shire()
 	CPPUNIT_ASSERT_EQUAL(0, my_shire_tm->sh_holiday);									
 }
 
+void CalendarsTestCase::stardate()
+{
+	std::string s;
+	
+	s = std::string(greg_to_sdate(1964,11,18,0,0,0));
+	CPPUNIT_ASSERT_EQUAL(std::string("[-36]0000"), s);									
+	s = std::string(greg_to_sdate(2167,6,27,0,0,0));
+	CPPUNIT_ASSERT_EQUAL(std::string("[1]0000"), s);	
+	s = std::string(greg_to_sdate(2292,12,19,0,0,0));
+	CPPUNIT_ASSERT_EQUAL(std::string("[19]9521"), s);										
+}
 
 
 int main ()
