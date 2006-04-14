@@ -151,95 +151,83 @@
 #define DAYS_PER_5_MONTHS  153
 #define DAYS_PER_4_YEARS   1461
 
-void
-SdnToJulian(
-    long int  sdn,
-    int      *pYear,
-    int      *pMonth,
-    int      *pDay)
+void SdnToJulian(long int sdn, int *pYear, int *pMonth, int *pDay)
 {
-    int       year;
-    int       month;
-    int       day;
-    long int  temp;
-    int       dayOfYear;
+	int year;
+	int month;
+	int day;
+	long int temp;
+	int dayOfYear;
 
-    if (sdn <= 0) {
-	*pYear = 0;
-	*pMonth = 0;
-	*pDay = 0;
-	return;
-    }
+	if (sdn <= 0) {
+		*pYear = 0;
+		*pMonth = 0;
+		*pDay = 0;
+		return;
+	}
 
-    temp = (sdn + J_SDN_OFFSET) * 4 - 1;
+	temp = (sdn + J_SDN_OFFSET) * 4 - 1;
 
-    /* Calculate the year and day of year (1 <= dayOfYear <= 366). */
-    year = temp / DAYS_PER_4_YEARS;
-    dayOfYear = (temp % DAYS_PER_4_YEARS) / 4 + 1;
+	/* Calculate the year and day of year (1 <= dayOfYear <= 366). */
+	year = temp / DAYS_PER_4_YEARS;
+	dayOfYear = (temp % DAYS_PER_4_YEARS) / 4 + 1;
 
-    /* Calculate the month and day of month. */
-    temp = dayOfYear * 5 - 3;
-    month = temp / DAYS_PER_5_MONTHS;
-    day = (temp % DAYS_PER_5_MONTHS) / 5 + 1;
+	/* Calculate the month and day of month. */
+	temp = dayOfYear * 5 - 3;
+	month = temp / DAYS_PER_5_MONTHS;
+	day = (temp % DAYS_PER_5_MONTHS) / 5 + 1;
 
-    /* Convert to the normal beginning of the year. */
-    if (month < 10) {
-	month += 3;
-    } else {
-	year += 1;
-	month -= 9;
-    }
+	/* Convert to the normal beginning of the year. */
+	if (month < 10) {
+		month += 3;
+	} else {
+		year += 1;
+		month -= 9;
+	}
 
-    /* Adjust to the B.C./A.D. type numbering. */
-    year -= 4800;
-    if (year <= 0) year--;
+	/* Adjust to the B.C./A.D. type numbering. */
+	year -= 4800;
+	if (year <= 0)
+		year--;
 
-    *pYear = year;
-    *pMonth = month;
-    *pDay = day;
+	*pYear = year;
+	*pMonth = month;
+	*pDay = day;
 }
 
-long int
-JulianToSdn(
-    int inputYear,
-    int inputMonth,
-    int inputDay)
+long int JulianToSdn(int inputYear, int inputMonth, int inputDay)
 {
-    int year;
-    int month;
+	int year;
+	int month;
 
-    /* check for invalid dates */
-    if (inputYear == 0 || inputYear < -4713 ||
-	inputMonth <= 0 || inputMonth > 12 ||
-	inputDay <= 0 || inputDay > 31)
-    {
-	return(0);
-    }
-
-    /* check for dates before SDN 1 (Jan 2, 4713 B.C.) */
-    if (inputYear == -4713) {
-	if (inputMonth == 1 && inputDay == 1) {
-	    return(0);
+	/* check for invalid dates */
+	if (inputYear == 0 || inputYear < -4713 ||
+	    inputMonth <= 0 || inputMonth > 12 || inputDay <= 0 || inputDay > 31) {
+		return (0);
 	}
-    }
 
-    /* Make year always a positive number. */
-    if (inputYear < 0) {
-	year = inputYear + 4801;
-    } else {
-	year = inputYear + 4800;
-    }
+	/* check for dates before SDN 1 (Jan 2, 4713 B.C.) */
+	if (inputYear == -4713) {
+		if (inputMonth == 1 && inputDay == 1) {
+			return (0);
+		}
+	}
 
-    /* Adjust the start of the year. */
-    if (inputMonth > 2) {
-	month = inputMonth - 3;
-    } else {
-	month = inputMonth + 9;
-	year--;
-    }
+	/* Make year always a positive number. */
+	if (inputYear < 0) {
+		year = inputYear + 4801;
+	} else {
+		year = inputYear + 4800;
+	}
 
-    return( (year * DAYS_PER_4_YEARS) / 4
-	    + (month * DAYS_PER_5_MONTHS + 2) / 5
-	    + inputDay
-	    - J_SDN_OFFSET );
+	/* Adjust the start of the year. */
+	if (inputMonth > 2) {
+		month = inputMonth - 3;
+	} else {
+		month = inputMonth + 9;
+		year--;
+	}
+
+	return ((year * DAYS_PER_4_YEARS) / 4
+		+ (month * DAYS_PER_5_MONTHS + 2) / 5 + inputDay - J_SDN_OFFSET);
 }

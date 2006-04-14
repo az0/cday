@@ -92,41 +92,32 @@
 #define FRENCH_FIRST_VALID        2375840
 #define FRENCH_LAST_VALID         2380952
 
-void SdnToFrench(long int  sdn,
-    int      *pYear,
-    int      *pMonth,
-    int      *pDay)
+void SdnToFrench(long int sdn, int *pYear, int *pMonth, int *pDay)
 {
-    long int  temp;
-    int       dayOfYear;
+	long int temp;
+	int dayOfYear;
 
-    if (sdn < FRENCH_FIRST_VALID  /* || sdn > FRENCH_LAST_VALID*/) {
-	*pYear = 0;
-	*pMonth = 0;
-	*pDay = 0;
-	return;
-    }
+	if (sdn < FRENCH_FIRST_VALID /* || sdn > FRENCH_LAST_VALID */ ) {
+		*pYear = 0;
+		*pMonth = 0;
+		*pDay = 0;
+		return;
+	}
 
-    temp = (sdn - FRENCH_SDN_OFFSET) * 4 - 1;
-    *pYear = temp / FRENCH_DAYS_PER_4_YEARS;
-    dayOfYear = (temp % FRENCH_DAYS_PER_4_YEARS) / 4;
-    *pMonth = dayOfYear / FRENCH_DAYS_PER_MONTH + 1;
-    *pDay = dayOfYear % FRENCH_DAYS_PER_MONTH + 1;
+	temp = (sdn - FRENCH_SDN_OFFSET) * 4 - 1;
+	*pYear = temp / FRENCH_DAYS_PER_4_YEARS;
+	dayOfYear = (temp % FRENCH_DAYS_PER_4_YEARS) / 4;
+	*pMonth = dayOfYear / FRENCH_DAYS_PER_MONTH + 1;
+	*pDay = dayOfYear % FRENCH_DAYS_PER_MONTH + 1;
 }
 
 long int FrenchToSdn(int year, int month, int day)
 {
-    /* check for invalid dates */
-    if (year < 1 || year > 14 ||
-        month < 1 || month > 13 ||
-        day < 1 || day > 30)
-    {
-       return(0);
-    }
+	/* check for invalid dates */
+	if (year < 1 || year > 14 || month < 1 || month > 13 || day < 1 || day > 30) {
+		return (0);
+	}
 
-    return( (year * FRENCH_DAYS_PER_4_YEARS) / 4
-         + (month - 1) * FRENCH_DAYS_PER_MONTH
-	    + day
-         + FRENCH_SDN_OFFSET );
+	return ((year * FRENCH_DAYS_PER_4_YEARS) / 4
+		+ (month - 1) * FRENCH_DAYS_PER_MONTH + day + FRENCH_SDN_OFFSET);
 }
-

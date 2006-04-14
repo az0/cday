@@ -81,9 +81,7 @@ MAYA_JDN SdnToMayaDays(MAYA_JDN jdn)
  * returns: Maya Loungcount components 
  *
  */
-void
-SdnToMayaLongcount(MAYA_JDN jdn, int *pBaktun, int *pKatun, int *pTun,
-		   int *pUnial, int *pKin)
+void SdnToMayaLongcount(MAYA_JDN jdn, int *pBaktun, int *pKatun, int *pTun, int *pUnial, int *pKin)
 {
 	MAYA_JDN i;
 	i = SdnToMayaDays(jdn);
@@ -114,11 +112,9 @@ char *SdnToMayaLongcountStr(MAYA_JDN jdn, char *retstr)
 	MAYALONGCOUNT mlc;
 	i = SdnToMayaDays(jdn);
 	i = i % 260;
-	SdnToMayaLongcount(jdn, &mlc.baktun, &mlc.katun, &mlc.tun,
-			   &mlc.unial, &mlc.kin);
+	SdnToMayaLongcount(jdn, &mlc.baktun, &mlc.katun, &mlc.tun, &mlc.unial, &mlc.kin);
 	/* todo: check for buffer overflow */
-	sprintf(retstr, "%i.%i.%i.%i.%i", mlc.baktun, mlc.katun, mlc.tun,
-		mlc.unial, mlc.kin);
+	sprintf(retstr, "%i.%i.%i.%i.%i", mlc.baktun, mlc.katun, mlc.tun, mlc.unial, mlc.kin);
 	return (char *) retstr;
 }
 
@@ -145,8 +141,7 @@ int SdnToTzolkin13(MAYA_JDN jdn)
 int SdnToTzolkin20(MAYA_JDN jdn)
 {
 	MAYALONGCOUNT mlc;
-	SdnToMayaLongcount(jdn, &mlc.baktun, &mlc.katun, &mlc.tun,
-			   &mlc.unial, &mlc.kin);
+	SdnToMayaLongcount(jdn, &mlc.baktun, &mlc.katun, &mlc.tun, &mlc.unial, &mlc.kin);
 	return mlc.kin;
 }
 
@@ -177,4 +172,3 @@ void SdnToHaab(MAYA_JDN jdn, int *pMonth, int *pDay)
 		*pMonth = (doy / 20) + 1;
 	}
 }
-
