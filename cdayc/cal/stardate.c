@@ -71,6 +71,8 @@
 #include <string.h>
 #include <time.h>
 
+#include <stardate.h>
+
 /* compensate for ANSI-challenged <stdlib.h> */
 
 #ifndef EXIT_SUCCESS
@@ -89,37 +91,15 @@
 
 typedef bool uint1;
 
-typedef unsigned int uint16;
 
-typedef unsigned long uint32;
-#define UINT32_HIGH 0xffffffffUL
-
-typedef struct {
-  uint32 high; /* multiples of 2^32 */
-  uint32 low; /* range 0-(2^32-1) */
-} uint64;
 #define UINT64_DIGITS 20
 
 /* To avoid using the raw type name avoidably */
 
 typedef int errnot;
 
-/* Internal date format: an extended Unix-style date format.
- * This consists of the number of seconds since 0001=01=01 stored in a
- * 64 bit type, plus an additional 32 bit fraction of a second.
- * Each of the date formats used for I/O has a pair of functions,
- * used for converting from/to the internal format.
- */
-
-typedef struct {
-  uint64 sec; /* seconds since 0001=01=01; unlimited range */
-  uint32 frac; /* range 0-(2^32-1) */
-} intdate;
-
 static uint16 julin(char const *, intdate *);
 static uint16 gregin(char const *, intdate *);
-
-static char const *sdout(intdate const *);
 
 static uint16 sddigits = 0;
 
@@ -155,6 +135,12 @@ static uint16 lyrdays[12]={ 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 #define jdays(y) (jleapyear(y) ? lyrdays : nrmdays)
 #define gdays(y) (gleapyear(y) ? lyrdays : nrmdays)
 #define xdays(gp, y) (((gp) ? gleapyear(y) : jleapyear(y)) ? lyrdays : nrmdays)
+
+/* The epoch for Unix time, 1970-01-01, is 719164 (0xaf93c) days after *
+ * our internal epoch, 0001=01=01 (0000-12-30).  This is a difference  *
+ * of 719164*86400 (0xaf93c*0x15180) == 62135769600 (0xe77949a00)      *
+ * seconds.                                                            */
+static uint64 const unixepoch = UINT64INIT(0xeUL, 0x77949a00UL);
 
 /* The epoch for stardates, 2162-01-04, is 789294 (0xc0b2e) days after *
  * the internal epoch.  This is 789294*86400 (0xc0b2e*0x15180) ==      *
@@ -302,9 +288,36 @@ static uint16 readcal(struct caldate *c, char const *date, char sep)
   return 1;
 }
 
+uint16 unixin(char const *date, intdate *dt)
+{
+  char const *pos = date+1;
+  uint16 radix = 10;
+  uint1 neg;
+  char *ptr;
+  uint64 mag;
+  if(date[0] != 'u' && date[0] != 'U')
+    return 0;
+  pos += neg = *pos == '-';
+  if(pos[0] == '0' && (pos[1] == 'x' || pos[1] == 'X')) {
+    pos += 2;
+    radix = 16;
+  }
+  if(!ISALNUM(*pos)) {
+    bad:
+    fprintf(stderr, "cday: malformed Unix date: %s\n", date);
+    return 2;
+  }
+  mag = strtouint64(pos, &ptr, radix);
+  if(*ptr)
+    goto bad;
+  dt->sec = (neg ? uint64sub : uint64add)(unixepoch, mag);
+  dt->frac = 0;
+  return 1;
+}
+
 static char const *tngsdout(intdate const *);
 
-static char const *sdout(intdate const *dt)
+char const *sdout(intdate const *dt)
 {
   uint1 isneg;
   uint32 nissue, integer;
@@ -312,11 +325,11 @@ static char const *sdout(intdate const *dt)
   static char ret[18];
   if(uint64le(tngepoch, dt->sec))
     return tngsdout(dt);
+  isneg = uint64lt(dt->sec, ufpepoch);
   if(uint64lt(dt->sec, ufpepoch)) {
     /* Negative stardate */
     uint64 diff = uint64dec(uint64sub(ufpepoch, dt->sec));
     uint32 nsecs = 2000UL*86400UL - 1 - uint64mod(diff, 2000UL * 86400UL);
-    isneg = true;
     nissue = 1 + uint64lval(uint64div(diff, 2000UL * 86400UL));
     integer = nsecs / (86400UL/5);
     frac = uint64mul(uint64mk(nsecs % (86400UL/5), dt->frac), 50UL);
@@ -324,7 +337,6 @@ static char const *sdout(intdate const *dt)
     /* Positive stardate */
     uint64 diff = uint64sub(dt->sec, ufpepoch);
     uint32 nsecs = uint64mod(diff, 2000UL * 86400UL);
-    isneg = false;
     nissue = uint64lval(uint64div(diff, 2000UL * 86400UL));
     if(nissue < 19 || (nissue == 19 && nsecs < 7340UL * (86400UL/5))) {
       /* TOS era */
