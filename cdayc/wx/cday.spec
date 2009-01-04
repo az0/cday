@@ -1,13 +1,14 @@
-%define ver 0.5.2
+%define ver 0.5.3
+
 Summary: An application that shows multiple calendars and an almanac
-Name: cdaywx 
+Name: cdaywx
 Version: %{ver}
 Release: 1%{?dist}
-License: GPL 
+License: GPLv3
 Url: http://cday.sourceforge.net
-Group: Applications/Databases 
-Source: cdaywx-%{ver}.tar.bz2 
-#BuildRequires: wx-config
+Group: Applications/Databases
+Source: cdaywx-%{ver}.tar.bz2
+BuildRequires: wxGTK-devel
 BuildRequires: gtk2-devel, libjpeg-devel
 BuildRoot: %{_tmppath}/%{name}-%{version}-buildroot
 
@@ -21,11 +22,11 @@ calendars and displays events that happened on this day in history.
 
 %build
 make %{?_smp_mflags}
-cd wx; make %{?_smp_mflags}
+make -C wx %{?_smp_mflags}
 
 %install
 rm -rf $RPM_BUILD_ROOT
-cd wx;make prefix=$RPM_BUILD_ROOT bindir=$RPM_BUILD_ROOT%{_bindir} datadir=$RPM_BUILD_ROOT%{_datadir} install
+make -C wx prefix=$RPM_BUILD_ROOT bindir=$RPM_BUILD_ROOT%{_bindir} datadir=$RPM_BUILD_ROOT%{_datadir} install
 
 
 %clean
@@ -39,6 +40,8 @@ cd wx;make prefix=$RPM_BUILD_ROOT bindir=$RPM_BUILD_ROOT%{_bindir} datadir=$RPM_
 
 
 %changelog
+* Sun Jan 04 2009 Andrew Ziem <andrewziem>
+ - freshen for Fedora 9
 * Sat Feb 11 2006 Andrew Ziem <andrewziem> 0.5.2-1fc4
  - cleanup
  - update

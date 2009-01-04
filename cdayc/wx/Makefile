@@ -1,4 +1,6 @@
-VERSION := 0.5.2
+VERSION := 0.5.3
+
+WXCONFIG ?= wx-config
 
 DEBUG := NO
 
@@ -11,9 +13,10 @@ else
 	CXXFLAGS := $(RELEASE_CXXFLAGS)
 endif
 
-CXXFLAGS := $(CXXFLAGS) `wx-config --cxxflags`
+CXXFLAGS := $(CXXFLAGS) `$(WXCONFIG) --cxxflags`
 INC = -I../misc -I../cal
-CXX ?= $(shell wx-config --cxx)
+CXX ?= $(shell $(WXCONFIG) --cxx)
+WXLIBS = `$(WXCONFIG) --libs`
 
 INSTALL = install
 INSTALL_PROGRAM = $(INSTALL) -s
@@ -39,7 +42,7 @@ dist:	tarball
 	$(CXX) -c $(CXXFLAGS) $(INC) $< -o $@
 
 cdaywx:	$(OBJECTS)
-	$(CXX) -o cdaywx $(OBJECTS) `wx-config --libs`
+	$(CXX) -o cdaywx $(OBJECTS) $(WXLIBS)
 
 install:
 	$(INSTALL_DIR) $(DESTDIR)$(bindir)
