@@ -46,6 +46,7 @@ oldtest : testcal.c cal/libcal.a misc/libmisc.a
 	./testcal
 
 test : unittest.cpp cal/libcal.a misc/libmisc.a
+	cppunit-config || exit
 	$(CC) $(CFLAGS) $(INC) -o unittest unittest.cpp cal/libcal.a misc/libmisc.a `cppunit-config --libs`
 	./unittest
 
