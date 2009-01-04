@@ -58,11 +58,14 @@
 #include "general.h"
 #include "library.h"
 
+
 #include <wx/listimpl.cpp>
 WX_DEFINE_LIST(Events);
 
 #include <wx/listimpl.cpp>
 WX_DEFINE_LIST(FilesToScan);
+
+
 
 Library::Library()
 {
@@ -199,6 +202,8 @@ wxString Library::StringToWxString(std::string s)
 	return wxString(s.c_str(), conv);
 }
 
+
+
 void Library::BirthdayOrGeneralEvent(std::string line)
 {
 	int t;
@@ -272,7 +277,7 @@ void Library::ReadFile(wxString fname)
 	// open file
 
 	std::ifstream in;
-	in.open(fname.fn_str(), std::ios::in);
+	in.open(wxFNCONV(fname), std::ios::in);
 
 	if (!in) {
 		return;
@@ -492,35 +497,3 @@ void Library::ReadQueued(wxWindow * parent)
 	Sort(EventCompare);
 }
 
-#ifdef TEST_LIBRARY
-int main()
-{
-
-	std::cout << "Start " << std::endl;
-
-	Library *library = new Library();
-
-	std::cout << "Queue " << std::endl;
-
-
-	library->QueueFile(wxT("../it.all"));
-
-	std::cout << "ReadQ " << std::endl;
-
-	library->ReadQueued();
-
-	std::cout << "delete " << std::endl;
-
-	library->Sort(EventCompare);
-
-	std::cout << library->Show().c_str() << std::endl;
-
-	delete library;
-
-
-
-
-	return 0;
-}
-
-#endif

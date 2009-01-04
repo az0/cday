@@ -236,20 +236,12 @@ wxString calendarData()
 
 	m_config->Storage()->Read(wxT("/calendars/stardate"), &b, TRUE);
 	if (b && m_config->dt.IsLaterThan(wxDateTime(1, wxDateTime::Jan, 1970))) {
-		char sz_unixdate[64];
-		intdate dt;
 
-		snprintf(sz_unixdate, 63, "U%u", m_config->dt.GetTicks());
-		if (1 == unixin(sz_unixdate, &dt)) {
-			wxString result2;
-			result2.Printf(wxT("Stardate: %s\n"), wxString::FromAscii(sdout(&dt)).c_str());
-			if (!result.IsEmpty()) {
+		wxString result2;
+		result2.Printf(wxT("Stardate: %s\n"), greg_to_sdate(m_config->dt.GetYear(),
+		m_config->dt.GetMonth(), m_config->dt.GetDay(), 0, 0, 0));
 				result.Append(wxT("\n"));
-			}
-			result.Append(result2);
-		}
-
-
+		result.Append(result2);
 	}
 
 	return result;
