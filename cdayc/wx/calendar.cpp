@@ -239,7 +239,7 @@ wxString calendarData()
 
 		wxString result2;
 		result2.Printf(wxT("Stardate: %s\n"), greg_to_sdate(m_config->dt.GetYear(),
-		m_config->dt.GetMonth(), m_config->dt.GetDay(), 0, 0, 0));
+		m_config->GetMonth(), m_config->dt.GetDay(), 0, 0, 0));
 				result.Append(wxT("\n"));
 		result.Append(result2);
 	}
