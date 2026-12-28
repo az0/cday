@@ -1,0 +1,9 @@
+VER="1.20-pre1"
+PACKAGE="cday-c"
+SUBPACKAGE="linux"
+DISTFILE1=${PACKAGE}-${VER}-${SUBPACKAGE}
+DISTFILE2=${DISTFILE1}.zip
+
+#zip ${DISTFILE2} -r ${PACKAGE}-${VER}
+tar -c ${PACKAGE}-${VER} > ${DISTFILE1}.tar
+gzip ${DISTFILE1}.tar

@@ -1,0 +1,74 @@
+
+What's New in the World of CDAY
+
+
+-= Version 1.15
+
+   September 1998 my hard drives crashed, and I lost all
+   of CDAY's databases and the modern source codes.  I've done
+   what I can.
+
+   Currently, the 16-bit DOS executable is defunct, but because an
+   official release is long overdue, that will have to wait.
+
+   Send me code mods and database additions!
+
+
+-= Changes
+
+  I lost the list of changes in the crash too.  =)  Hmm.
+
+   * More powerful command line.
+
+   * Dynamic allocation of data.
+
+   * In-memory sorting of data.
+
+   * Full moons have special names which are now displayed.
+
+   * Support for DOS 16-bit (Borland Turbo C++), DOS 32-bit (DJGPP),
+     OS/2 (EMX) and Windows'95 (RSX) platforms.
+
+
+-= Known Bugs, Imperfections, Suspicions, Idiocies, and Quirks
+
+   * Must use trailing backslash ('\') when using '-lib' command
+     line parameter:
+
+     Change: 'pday -lib=c:\library'              (filename)
+         To: 'pday -lib=c:\library\'             (directory)
+
+     CDAY does not do it automatically.
+
+
+   * Order of sorting now: BC, no year, AD years.
+
+     Should be: no year, BC, AD years.
+
+
+   * I'm unsure of how precise the moon phase routines are.  I suspect
+     they work best for the late 20th century.
+
+
+   * Most calendars have a year zero problem.  There is no such date.
+     Using the Discordian calendar as an example, "0 y.C." might be
+     displayed.  The Gregorian calendar has been fixed, though.
+
+
+   * The plain -c[+/-] and -l[+/-] switches don't work in OS/2.  [?]
+
+
+-= Hopes for Tomorrow
+
+   * Internal pausing (in place of using the MORE pipe).
+   * High-precision lunar routines.
+      * Calculate days after new moon and/or luminescence percentage.
+   * HTML generation.
+   * Linux support.
+   * Pretty colors.
+   * Reminder support.
+   * Special entry formats for non-Gregorian calendars.
+   * Environment variable to use as command line input.
+
+
+-- end of file

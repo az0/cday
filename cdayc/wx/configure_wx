@@ -1,0 +1,11 @@
+./configure --with-gtk --disable-shared \
+	 --without-libjpg --without-libtiff --disable-pnm --disable-pcx \
+	--disable-iff --disable-gif \
+	--enable-no_rtti --enable-no_exceptions \
+	--enable-libpng \
+#experimental
+	--enable-gtk2 --enable-unicode
+	
+
+
+

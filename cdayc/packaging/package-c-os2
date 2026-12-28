@@ -1,0 +1,12 @@
+DISTFILE_SHORT="cday120o.zip"
+VER="1.20-pre2"
+PACKAGE="cday-c"
+SUBPACKAGE="os2"
+DISTFILE1=${PACKAGE}-${VER}-${SUBPACKAGE}
+DISTFILE2=${DISTFILE1}.zip
+
+echo "Packaging for Sourceforge.net..."
+zip ${DISTFILE2} -r ${PACKAGE}-${VER}
+
+echo "Packaging for Hobbes..."
+zip ${DISTFILE_SHORT} -r ${PACKAGE}-${VER}

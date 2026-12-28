@@ -1,0 +1,16 @@
+SHORTNAME="cday120.zip"
+VER="1.20-pre1"
+PACKAGE="cday-c"
+SUBPACKAGE="dos"
+DISTFILE1=${PACKAGE}-${VER}-${SUBPACKAGE}
+DISTFILE2=${DISTFILE1}.zip
+
+echo "Packaging for Simtel.net (8+3)..."
+
+cd ${PACKAGE}-${VER}
+zip ../${SHORTNAME} -r .
+cd ..
+
+echo "Packaging for Sourceforge.net..."
+
+zip ${DISTFILE2} -r ${PACKAGE}-${VER}

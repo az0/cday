@@ -1,0 +1,9 @@
+VER="0.50"
+PACKAGE="cdaywx"
+SUBPACKAGE="linux-i386"
+DISTFILE1=${PACKAGE}-${VER}-${SUBPACKAGE}
+DISTFILE2=${DISTFILE1}.zip
+
+#zip ${DISTFILE2} -r ${PACKAGE}-${VER}
+tar -c ${PACKAGE}-${VER} > ${DISTFILE1}.tar
+gzip ${DISTFILE1}.tar

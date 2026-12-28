@@ -1,0 +1,131 @@
+
+CDAY Calendar-Almanac
+What's New for version 1.20
+
+
+
+-= Summary of Changes
+
+
+-= Known bugs
+
+   * Files should be scanned after reading whole command line in the event
+     that an alternate date is chosen.
+
+   * Hebrew calendar 16-bit problem.    
+   
+   * Hebrew calendar ends at sun down, not at midnight.
+   
+   
+
+-= Change log
+
+   * See CVS.
+   
+   * CGI.
+   
+   * HTML.
+
+   * Seperated JDN from Julian calendar.
+
+   * Banner no longer shown in normal run.
+   
+   * Added UNIX terminal width detection.
+
+   * Fixed GNU/Linux (UNIX) and reading CR/LF problem. 
+   
+   * Fixed lack of space between library lines continued onto next.
+
+   * Changed name of Maya calendar to Mayan.
+   
+   * Changed name of Jewish calendar to Hebrew.
+
+   * Added notes about the calendars in the documentation.
+
+   * Added Tolkein calendar thanks to Tom Braun's Perl module.  Needs
+     testing.  David Mediavilla requested this in the 1990s.  Sorry
+     for the delay, David.
+
+   * Supports timezone set in time.h instead of just reading environment
+     variable TZ.
+
+   * Removed ordinal text (e.g. nd) from full dates (e.g. May 22, 2003) 
+     because it's improper.
+     
+   * Changed an error message to print to stderr instead of stdout.  More
+     needed.
+   
+   * Made GNU/Linux version more sensitive to DOS line ending.  Not finished.
+
+   * Reorganized, edit, and shortened documentation.
+
+   * Added GNU/Linux support with GCC, e.g. in the makefile.
+   
+   * Added MinGW support for Microsoft Windows, e.g. in the makefile.
+   
+   * Adding POSIX directory support.
+   
+   * Removed initial linefeed from operation.
+   
+   * Updated usage information.
+   
+   * Changed command line option for Julian calendar.
+   
+   * Changed command line: unrecognized options are reached to be existing
+     files, and if so, scanned for library data.  Accomodates POSIX globbing,
+     as the old system accomodated DOS non-globbing.
+
+   * Removed rawtime.txt.
+   
+   * Moved figure.c/.h to calendar.c/.h.  Removed figure.c/.h.
+
+   * New software license.
+   
+   * Removed name.h.   
+   
+   * Removed CSOFT.URL file.
+
+   * Discontinued MS-DOS and OS/2 support.
+   
+   * Dropped calendars: Discordian, Goddess Lunar, Illuminati, Thelemic,
+     Jusanotoron.
+     
+   * Dropped unused Pagan moon associations.
+   
+   * Dropped unused astrological signs and days.
+   
+   * Dropped unused Latin months.
+   
+   * Dropped unused Amiga reference.
+   
+   * Removed readme.src in src folder.
+   
+   * Removed useless test.c from src folder.
+   
+   * Useless "SUPERY2K" removed.
+   
+
+
+-= Hopes for Tomorrow -- "It's Coming"
+
+   Any volunteers?
+   
+   * Store configuration somewhere
+   
+   * Search for "CDAY" on web and remove old versions from other sites.
+
+   * French Republican Calendar: 5-6 special days after Fructidor.
+
+   * To add new calendars:
+     - Stardates,
+     - and astrological positions of the Sun and Moon.
+
+   * Solar longitude needs only a few things.  First, I need to do
+     summation by calculating sigma with several variables.
+
+   * To add holidays and events specific to each calendar.
+
+   * Friendlier interface: GUI.  
+
+
+-- end of file

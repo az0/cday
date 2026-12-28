@@ -1,0 +1,21 @@
+#!/bin/bash
+VER="0.5.2"
+PACKAGE="cdaywx"
+SUBPACKAGE="src"
+#DISTFILE1=${PACKAGE}-${VER}-${SUBPACKAGE}
+DISTFILE1=${PACKAGE}-${VER}
+DISTFILE2=${DISTFILE1}.zip
+
+cd ${PACKAGE}-${VER} ; make clean ; cd ..
+find ${PACKAGE}-${VER} -type d -name CVS -exec rm -rf \{\} \;
+
+#zip ${DISTFILE2} -r ${PACKAGE}-${VER}
+rm -rf ${DISTFILE1}.tar{,.gz,.bz2}
+tar -c ${PACKAGE}-${VER} > ${DISTFILE1}.tar
+gzip -9 ${DISTFILE1}.tar
+
+tar -c ${PACKAGE}-${VER} > ${DISTFILE1}.tar
+bzip2 -9 ${DISTFILE1}.tar
+
+
+

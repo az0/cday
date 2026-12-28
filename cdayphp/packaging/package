@@ -1,0 +1,10 @@
+VER="0.54"
+PACKAGE="cday-php"
+DISTFILE1=${PACKAGE}-${VER}
+
+tar -c ${PACKAGE}-${VER} > ${DISTFILE1}.tar
+gzip -9 ${DISTFILE1}.tar
+
+~/tmp/d2u ./ ${PACKAGE}-${VER}/*
+zip -9 -r ${DISTFILE1}.zip ${PACKAGE}-${VER}
+~/tmp/d2u ./ ${PACKAGE}-${VER}/*

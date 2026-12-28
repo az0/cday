@@ -1,0 +1,7 @@
+* getenv seems to require export for COLUMNS
+* check for memory leaks
+* make library.c generic (for GUI/CLI)
+* separate CLI from library.c
+* look into GETOPT
+* stricmp for OS/2
+
