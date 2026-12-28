@@ -1,0 +1,241 @@
+* CDAY database
+* http://cday.sourceforge.net
+
+B11011871 Stephen Crane
+B11011935 Gary Player
+B11011957 Lyle Lovett
+B11011960 Fernando Valenzuela
+B11011972 Jenny McCarthy
+B11021755 Marie Antoinette
+B11021795 James K. Polk
+B11021901 Paul Ford
+B11021913 Burt Lancaster
+B11021914 Ray Walston
+B11021938 Pat Buchanan
+B11021942 Stefanie Powers
+B11021961 k.d. lang
+B11031921 Charles Bronson
+B11031933 Ken Berry
+B11031933 Michael Dukakis
+B11031952 Roseanne
+B11031953 Dennis Miller
+B11031954 Adam Ant
+B11041879 Will Rogers
+B11041916 Walter Cronkite
+B11041918 Art Carney
+B11041919 Martin Balsam
+B11041937 Loretta Swit
+B11041950 Markie Post
+B11041954 Yanni
+B11041962 Ralph Macchio
+B11041970 Sean "Puff Daddy" Combs
+B11051905 Joel McCrea
+B11051911 Roy Rogers
+B11051913 Vivien Leigh
+B11051931 Ike Turner
+B11051940 Elke Sommer
+B11051941 Art Garfunkel
+B11051943 Sam Shepard
+B11051959 Bryan Adams
+B11051963 Tatum O'Neal
+B11061854 John Philip Sousa
+B11061861 James Naismith
+B11061887 Walter Perry Johnson
+B11061931 Mike Nichols
+B11061946 Sally Field
+B11061948 Glenn Frey
+B11061955 Maria Shriver
+B11071867 Madame Curie
+B11071903 Dean Jagger
+B11071918 Billy Graham
+B11071922 Al Hirt
+B11071926 Joan Sutherland
+B11071943 Joni Mitchell
+B11071959 Keith Lockhart
+B11071972 Jason and Jeremy London
+B11081900 Margaret Mitchell
+B11081927 Patti Page
+B11081931 Morley Safer
+B11081933 Esther Rolle
+B11081949 Bonnie Raitt
+B11081951 Mary Hart
+B11091913 Hedy Lamarr
+B11091918 Spiro Agnew
+B11091934 Carl Sagan
+B11091936 Mary Travers
+B11091941 Tom Fogerty
+B11091951 Lou Ferrigno
+B11101483 Martin Luther
+B11101889 Claude Rains
+B11101925 Richard Burton
+B11101935 Roy Scheider
+B11101944 Tim Rice
+B11101949 Donna Fargo
+B11101956 Sinbad
+B11101959 MacKenzie Phillips
+B11111885 George Patton
+B11111899 Pat O'Brien
+B11111904 Alger Hiss
+B11111922 Kurt Vonnegut, Jr.
+B11111925 Jonathan Winters
+B11111935 Bibi Andersson
+B11111962 Demi Moore
+B11111964 Calista Flockhart
+B11111970 Peta Wilson
+B11111974 Leonardo DiCaprio
+B11121840 Auguste Rodin
+B11121918 Jo Stafford
+B11121929 Grace Kelly
+B11121934 Charles Manson
+B11121943 Wallace Shawn
+B11121944 Al Michaels
+B11121945 Neil Young
+B11121961 Nadia Comaneci
+B11121966 David Schwimmer
+B11121968 Sammy Sosa
+B11121970 Tonya Harding
+B11131850 Robert Louis Stevenson
+B11131856 Louis Brandeis
+B11131915 Nathaniel Benchley
+B11131922 Oskar Werner
+B11131938 Jean Seberg
+B11131949 Whoopi Goldberg
+B11141765 Robert Fulton
+B11141840 Claude Monet
+B11141889 Jawaharlal Nehru
+B11141900 Aaron Copland
+B11141904 Dick Powell
+B11141909 Senator Joseph McCarthy
+B11141910 Rosemary DeCamp
+B11141921 Brian Keith
+B11141929 McLean Stevenson
+B11141948 Prince Charles
+B11151887 Georgia O'Keeffe
+B11151929 Ed Asner
+B11151932 Petula Clark
+B11151940 Sam Waterston
+B11151945 Frida Lyngstad
+B11161908 Burgess Meredith
+B11161916 Daws Butler
+B11161964 Dwight Gooden
+B11161967 Lisa Bonet
+B11171901 Lee Strasberg
+B11171925 Rock Hudson
+B11171938 Gordon Lightfoot
+B11171942 Martin Scorsese
+B11171943 Lauren Hutton
+B11171944 Danny DeVito
+B11171944 Lorne Michaels
+B11171944 Tom Seaver
+B11171960 RuPaul
+B11171980 Isaac Hanson
+B11181836 William Gilbert
+B11181899 Eugene Ormandy
+B11181908 Imogene Coca
+B11181923 Alan Shepard, Jr.
+B11181939 Brenda Vaccaro
+B11181942 Linda Evans
+B11191905 Tommy Dorsey
+B11191917 Indira Gandhi
+B11191933 Larry King
+B11191936 Dick Cavett
+B11191938 Ted Turner
+B11191942 Calvin Klein
+B11191961 Meg Ryan
+B11191962 Jodie Foster
+B11191977 Kerri Strug
+B11191997 McCaughey septuplets
+B11201908 Alistair Cooke
+B11201925 Robert F. Kennedy
+B11201926 Kaye Ballard
+B11201927 Estelle Parsons
+B11201932 Richard Dawson
+B11201939 Dick Smothers
+B11201943 Veronica Hamel
+B11201956 Bo Derek
+B11211694 Jean Francois Voltaire
+B11211785 William Beaumont
+B11211898 Rene Magritte
+B11211920 Stan Musial
+B11211927 Joseph Campanella
+B11211938 Marlo Thomas
+B11211941 Juliet Mills
+B11211944 Harold Ramis
+B11211945 Goldie Hawn
+B11211965 Björk Guðmundsdóttir
+B11211966 Troy Aikman
+B11221899 Hoagy Carmichael
+B11221913 Benjamin Britten
+B11221921 Rodney Dangerfield
+B11221932 Robert Vaughn
+B11221943 Billie Jean King
+B11221958 Jamie Lee Curtis
+B11221961 Mariel Hemingway
+B11221964 Stephen Geoffreys
+B11231804 Franklin Pierce
+B11231859 Billy the Kid
+B11231887 Boris Karloff
+B11231888 Harpo Marx
+B11241784 Zachary Taylor
+B11241853 Bat Masterson
+B11241868 Scott Joplin
+B11241888 Dale Carnegie
+B11241925 William F. Buckley, Jr.
+B11251846 Carry Nation
+B11251914 Joe DiMaggio
+B11251920 Ricardo Montalban
+B11251947 John Larroquette
+B11251960 Amy Grant
+B11251960 John F. Kennedy, Jr.
+B11251971 Christina Applegate
+B11261912 Eugene Ionesco
+B11261912 Eric Severeid
+B11261922 Charles Schulz
+B11261933 Robert Goulet
+B11261938 Rich Little
+B11261938 Tina Turner
+B11271909 James Agee
+B11271917 "Buffalo" Bob Smith
+B11271941 Eddie Rabbit
+B11271957 Caroline Kennedy
+B11271964 Robin Givens
+B11271976 Jaleel White
+B11281894 Brooks Atkinson
+B11281929 Berry Gordy, Jr.
+B11281943 Randy Newman
+B11281946 Joe Dante
+B11281949 Alexander Godunov
+B11281949 Paul Shaffer
+B11281950 Ed Harris
+B11281959 Judd Nelson
+B11281965 Jon Stewart
+B11281967 Anna Nicole Smith
+B11291832 Louisa May Alcott
+B11291895 Busby Berkeley
+B11291898 C.S. Lewis
+B11291908 Adam Clayton Powell, Jr.
+B11291918 Madeline L'Engle
+B11291927 Vin Scully
+B11291932 Diane Ladd
+B11291933 John Mayall
+B11291939 Peter Bergman
+B11291940 Chuck Mangione
+B11291949 Garry Shandling
+B11291955 Howie Mandel
+B11291956 Jeff Fahey
+B11291960 Cathy Moriarty
+B11301667 Jonathan Swift
+B11301835 Mark Twain
+B11301874 Winston Churchill
+B11301923 Efrem Zimbalist, Jr.
+B11301926 Richard Crenna
+B11301929 Dick Clark
+B11301930 G. Gordon Liddy
+B11301936 Abbie Hoffman
+B11301937 Robert Guillaume
+B11301947 David Mamet
+B11301952 Mandy Patinkin
+B11301953 Shuggie Otis
+B11301955 Billy Idol
+B11301962 Bo Jackson
+B11301965 Ben Stiller

@@ -1,0 +1,562 @@
+<HTML>
+<HEAD>
+<TITLE>CDAY Calendar-Almanac documentation</TITLE>
+</HEAD>
+
+<BODY BGCOLOR="#1F3F6F" TEXT="#EFDFCF" LINK="#D9D919" VLINK="#AFAF5F">
+
+<P><FONT SIZE="+2"><B>CDAY Calendar-Almanac</B> version 1.16</FONT>
+<BR>(k) by Andrew Ziem 1997, 1998, 1999
+<BR>Released: 1999-07-01 (Gregorian)</FONT>
+
+
+<P ALIGN=RIGHT><CITE>&quot;With CDAY your days are numbered!&quot;</CITE></P>
+
+<P><CENTER>[ <A HREF="http://cday.sourceforge.net/">CDAY website</A> | <A HREF="http://cday.sourceforge.net">CDAY online</A> ]</CENTER>
+
+
+<P><H2>Contents</H2>
+<UL>
+ <LI>Introduction
+ <LI><A HREF="#license_agreement">License Agreement</A>
+ <LI><A HREF="#command_line">Command Line Arguments</A>
+ <LI><A HREF="#included_files">Included Files</A>
+ <LI><A HREF="#redirection">Redirection</A>
+ <LI><A HREF="#no_dpmi">Common Problems: &quot;Load error: no DPMI&quot;</A>
+ <LI><A HREF="#low_memory_386">Common Problems: not enough memory using PAT386.EXE under OS/2</A>
+ <LI><A HREF="#no_emx">Common Problems: &quot;emx not found&quot;</A>
+ <LI><A HREF="#references">References and Recommended Reading</A>
+ <LI><A HREF="#distribution">Distribution</A>
+ <LI><A HREF="#credits">Acknowledgments and Credits</A>
+ </UL>
+
+
+<P><H2>Introduction</H2>
+
+<P>The CDAY Calendar-Almanac (refered to as "CDAY") can report what
+happened in history, whose birthday it is, astronomical events, religious
+happenings and the phase of the moon as well as display the date in
+a variety of calendrical systems.  CDAY's inspiration came from
+other programs and an article by <A HREF="http://rawilson.com">Robert Anton Wilson</A>.
+
+<P>TODAY has many incarnations: the original was written by Mike Butler
+in PL/1 on an IBM VM/CMS system.  This, in turn, inspired Patrick
+Kincaid to write TODAY/PC in Datalight C in July of 1986.
+<A HREF="http://www.fis.cinvestav.mx/~titov/today/" TARGET="_new">OS2DAY</A>,
+authored by Oleg Titov, is the OS/2 incarnation that I had been using
+until I wrote CDAY.
+
+
+<A NAME="license_agreement">
+<P><H2>License Agreement</H2>
+
+<P>Used mostly like a copyright symbol, &quot;(k)&quot; is short
+for <FONT FACE="symbol">kallisti</FONT>, or &quot;to the prettiest
+one&quot; (ancient Greek).  This means CDAY is hereby released
+to the public domain.  Portions, however, were not written by me
+and belong to their respect authors.
+
+<P>If you make any interesting improvements or modifications, send them
+to me.  At least drop me a note: I'd like to see how this thing gets
+around.
+
+<P>CDAY is provided `as is.'  There is no warranty of any kind--
+expresed, implied or otherwise.  If it breaks, you keep both pieces.
+Furthermore, the accuracy of this program is not guaranteed.  Typos
+will fault the database, and the algorithms by which the calendars
+are created will never be completely accurate.
+
+<P>Enjoy.
+
+
+<A NAME="command_line">
+<P><H2>Command Line Arguments</H2>
+
+<P>These can also be listed by running <B>CDAY ?</B>.  The command line is
+case insensitive.
+
+<P><PRE>
+  Usage: CDAY [{-|+}c[x]] [-Fdd[mm[yyyy]]] [-i] [{-|+}l[x]]
+              [-dir=drive:\\dir\\]
+      or CDAY 
+</PRE>
+
+<P><H4>Switches:</H4>
+
+<P><PRE>
+      c: toggle display of calendars (all on by default)
+     cd: toggle Discordian calendar
+     cf: toggle French Republican calendar
+    cgl: toggle Goddess Lunar calendar
+    cgr: toggle Gregorian calendar
+    cgu: toggle Great Underground Empire calendar
+     ci: toggle Illuminati calendar
+    cje: toggle Julian calendar
+   cjul: toggle Julian calendar
+   cjus: toggle Jusanotoron calendar
+    cma: toggle Maya calendar
+    cmp: toggle moon phase information
+     ct: toggle Thelemic information (disabled by default)
+      f: force date in the format dd[mm[yyyy]]
+      i: display program information
+      l: toggle library support (all on by default)
+     lb: toggle birthdays
+     le: toggle events
+     lr: toggle reminders
+    lib: specify library directory
+</PRE>
+
+
+<P><H4>Examples:</H4>
+
+<P>ex1: CDAY
+<BR>Run with all defaults and search current directory for library files.
+
+<P>ex2: CDAY -f12061968
+<BR>The date June 12th, E.V. 1968 is used.
+
+<P>ex3: CDAY -f1206
+<BR>The date June 12th of the current year is used.
+
+<P>ex4: CDAY -libdir=c:\apps\cday\
+<BR>The directory `c:\apps\cday\' is searched for the
+library files.  Notice that the trailing backslash is required!
+
+<P>ex5: CDAY -cjul -cf
+<BR>The Julian and French Republican calendars are disabled.
+
+<P>ex6: CDAY -c +cd
+<BR>The calendar displayed is the Discordian.  (This neat little trick is
+possible because the command line is parsed from left to right.)
+
+<P>ex7: CDAY -l
+<BR>No database libraries are displayed.
+
+<P>ex8: CDAY -le -lb
+<BR>No library events and birthdays are disabled; essentially, nothing
+is done.
+
+
+
+<A NAME="included_files">
+<P><H2>Included Files</H2>
+
+<P>If any of these are missing or damaged, see the end of this document
+for information on how to get a fresh copy of CDAY.
+
+<P><TABLE BORDER=1 WIDTH=100%>
+<CAPTION>main directory of archive</CAPTION>
+<TR>
+<TD>CDAY.EXE</TD>
+<TD>DOS 16-bit executable</TD>
+</TR>
+<TR>
+<TD>CDAY2.EXE</TD>
+<TD>OS/2 32-bit executable (requires EMXRT)</TD>
+</TR>
+<TR>
+<TD>GO2.CMD</TD>
+<TD>OS/2 batchfile to run CDAY/2</TD>
+</TR>
+<TR>
+<TD>CDAY386.EXE</TD>
+<TD>DOS 32-bit executlabe (requires DPMI server)</TD>
+</TR>
+<TR>
+<TD>GO386.BAT</TD>
+<TD>batchfile to run CDAY/32</TD>
+</TR>
+<TR>
+<TD>CDAY95.EXE</TD>
+<TD>Windows 95 32-bit executable</TD>
+</TR>
+<TR>
+<TD>GO95.BAT</TD>
+<TD>batchfile to run CDAY 95</TD>
+</TR>
+<TR>
+<TD>FILE_ID.DIZ</TD>
+<TD>BBS-compatible description</TD>
+</TR>
+<TR>
+<TD>PSOFT.URL</TD>
+<TD>Windows 95 Shortcut</TD>
+</TR>
+</TABLE>
+
+<P><TABLE BORDER=1 WIDTH=100%>
+<CAPTION><B>doc</B> subdirectory of archive</CAPTION>
+<TR>
+<TD>CDAY_DOC.HTM</TD>
+<TD>HTML documentation</TD>
+</TR>
+<TR>
+<TD>CDAY_DOC.TXT</TD>
+<TD>text documentation</TD>
+</TR>
+<TR>
+<TD>README.xxx</TD>
+<TD>important notes for version xxx, changes, etc.</TD>
+</TR>
+<TR>
+<TD>RAWTIME.TXT</TD>
+<TD><A HREF="http://rawilson.com">R.A.W.'s</A> &quot;How to Live Eleven Days in 24 Hours&quot;</TD>
+</TR>
+</TABLE>
+
+<P><TABLE BORDER=1 WIDTH=100%>
+<CAPTION><B>lib</B> subdirectory of archive</CAPTION>
+<TR>
+<TD>CHURCH.ALL</TD>
+<TD>religious happenings</TD>
+</TR>
+<TR>
+<TD>MUSIC.ALL</TD>
+<TD>happenings related to music</TD.
+</TR>
+<TR>
+<TD>CDAY.ALL</TD>
+<TD>my own general additions</TD>
+</TR>
+<TR>
+<TD>TODAY.*</TD>
+<TD>Patrick Kincaid's original TODAY.??? files</TD>
+</TD>
+</TR>
+</TABLE>
+
+<P><TABLE BORDER=1 WIDTH=100%>
+<CAPTION><B>src</B> subdirectory of archive</CAPTION>
+<TR>
+<TD>SRC.ZIP</TD>
+<TD>source code; only needed pieces of the packages used have been
+included as not to waste space
+<BR> ** contains nested subdirectories: <B>use PKUNZIP -D</B></TD>
+</TR>
+</TABLE>
+
+
+
+<A NAME="redirection">
+<P><H2>Redirection</H2>
+
+<P>CDAY's output can be redirected (piped) to a file or a device.
+Below are several examples of how this done.  You may wish to see your
+system manuals for more information.
+
+<P>Note: error messages are not piped but instead always sent to the
+console.
+
+<P><B>CDAY &gt; COM1</B>
+<BR>Sends the output to the first communications port.
+
+<P><B>CDAY &gt; PRN</B>
+<BR>Data is sent to the default printer.
+
+<P><B>CDAY &gt; NUL</B>
+<BR>This is useless considering CDAY's function, but the data is sent
+to the null device (i.e., oblivion).
+
+<P><B>CDAY &gt; c:\bbs\texts\today.asc</B>
+<BR>The file <I>c:\bbs\texts\today.asc</I> is overwritten, if it exists.  If it
+doesn't, it is created.
+
+<P><B>CDAY &gt;&gt; c:\bbs\logs\today.log</B>
+<BR>The file <I>c:\bbs\logs\today.log</I> is appended with CDAY's output.
+If it doesn't exist, it is created.
+
+<P><B>CDAY | MORE</B>
+<BR>Output is sent to the screen, and when the screen is full, the user
+is prompted for input.  This is useful so that you don't miss information
+as it scrolls off the screen.
+
+
+
+<A NAME="no_dpmi">
+<P><H2>Common Problems: &quot;Load error: no DPMI&quot; (DOS)</H2>
+<P>The CDAY386.EXE requires <I>DPMI</I> (DOS Protected Mode Interface) to
+access extended memory.  You must either install a DPMI host or use
+another version. 
+
+<P>Available hosts include Windows v3.1, '95 and '98 (in a box running DOS);
+OS/2 (in the DOS box a.k.a. VDM); QEMM; and CWSDPMI.  CWSDPMI is available
+for free and works very well.
+
+<P><A HREF="ftp://ftp.cdrom.com/pub/simtelnet/gnu/djgpp/v2misc/csdpmi4b.zip">CWSDPMI from ftp.cdrom.com via FTP</A>
+<BR><A HREF="http://members.xoom.com/">CWSDPMI from members.xoom.com via HTTP</A>
+
+
+<A NAME="low_memory_386">
+<P><H2>Common Problems: not enough memory using CDAY386.EXE under OS/2</H2>
+<P>In the DOS Settings, set your DPMI_DOS_API to ENABLED (instead of
+AUTO) and increase the DPMI_MEMORY_LIMIT to atleast 16 megabytes.
+
+
+<A NAME="no_emx">
+<P><H2>Common Problems: &quot;emx not found&quot; (OS/2)</H2>
+<P>CDAY2.EXE requires <I>the EMX runtime library</I> to access certain
+functions.  You must install the <I>emxrt</I> or use another version.
+
+<P><A HREF="http://hobbes.nmsu.edu/pub/os2/dev/emx/v0.9d/emxrt.zip">emxrt from hobbes.nmsu.edu via HTTP</A>
+<BR><A HREF="http://members.xoom.com/">emxrt from members.xoom.com via HTTP</A>
+
+
+
+
+
+
+
+<A NAME="references">
+<P><H2>References and Recommended Reading</H2>
+
+
+<P>Title: Calendrical Calculations
+<BR>Author: Nachum Dershowitz and Edward M. Reingold
+
+<BLOCKQUOTE>
+Contains code for <I>many</I> calendrical systems.  All calculations are very
+accurate.  Book and web-site supply Lisp code for all operations.
+</BLOCKQUOTE>
+
+
+
+<P>Title: Calendar Information Page
+<BR>Author: Will Linden (<A HREF="mailto:wlinden@panix.com">wlinden@panix.com</A>)
+<BR>URL: <A HREF="http://www.panix.com/~wlinden/calendar.shtml">http://www.panix.com/~wlinden/calendar.shtml</A>
+
+<P><BLOCKQUOTE>
+Today's date in various calendars and eras, celestial and
+astronomical information, and many good links.
+</BLOCKQUOTE>
+
+
+<P>Title: Calendar Studies
+<BR>Author: Peter Meyer (<A HREF="mailto:serendipity@magnet.ch">serendipity@magnet.ch</A>)
+<BR>URL: <A HREF="http://www.magnet.ch/serendipity/cal_stud.html">http://www.magnet.ch/serendipity/cal_stud.html</A>
+
+<P><BLOCKQUOTE>
+Information covering the Mayan, Goddess Lunar, Gregorian, Julian and
+other lunar calendars.
+</BLOCKQUOTE>
+
+
+<P>Title: Celestial Delight: The Best Astronomical Events through 2001
+<BR>Authors: Francis Reddy and Greg Walz-Chojnacki
+<BR>Publisher: (?) Berkeley California: CelestialArts
+
+<P><BLOCKQUOTE>
+Great for novice astronomers.  Has history, planet data, and a table
+of events (visable planets, full moons, asteriod showers, etc.) from
+about 1990 to 2001 (like the name implies).
+</BLOCKQUOTE>
+
+
+<P>Title: Frequently Asked Questions About Calendars
+<BR>Author: Claus Tondering (<A HREF="mailto:c-t@pip.dknet.dk">c-t@pip.dknet.dk</A>)
+<BR>Included as: <A HREF="calendar.faq">CALENDAR.FAQ</A>
+<BR>WWW: <A HREF="http://www.pip.dknet.dk/~pip10160/calendar.html">www.pip.dknet.dk/~pip10160/calendar.html</A>
+
+<P><BLOCKQUOTE>
+Contains answers to frequently asked questions about the Christian,
+Hebrew, Islamic, and various historical calendars.
+</BLOCKQUOTE>
+
+
+<P>Title: How to Live Eleven Days in 24 Hours
+<BR>Author: Robert Anton Wilson
+<BR>Included as: <A HREF="rawtime.txt">RAWTIME.TXT</A>
+
+<P><BLOCKQUOTE>
+This is the article inspired me to write CDAY.  Robert Anton
+Wilson writes of using a &quot;no-bias multi-cultural&quot; calendar.
+Explained herein are 11 systems.
+
+<P>I'd like to know where this was originally published.
+</BLOCKQUOTE>
+
+
+<P>Title: Illuminatus! Trilogy
+<BR>Authors: Bob Shea and Robert Anton Wilson
+<BR>Publisher: Dell Publishing
+<BR>URL: <A HREF="http://rawilson.com">http://rawilson.com</A>
+
+<P><BLOCKQUOTE>
+I've finally found one of the books, the third, at a used book
+store, but I haven't started reading because I want it in order.  I
+haven't bought the trilogy as one book because it is much abridged.
+</BLOCKQUOTE>
+
+
+<P>Title: Principia Discordia
+<BR>Author: Malaclypse the Younger
+<BR>Publisher: Loompanics Unlimited, Port Townsend, Washington
+<BR>Publisher: (or) IllumiNet Press, P.O. Box 2808, Libum, Georgia 30226
+<BR>ISBN: 0-9626534-2-X (4th/5th edition)
+<BR>WWW: <A HREF="http://www.informatik.hu-berlin.de/~bach/gwd/principia/body.html">www.informatik.hu-berlin.de/~bach/gwd/principia/body.html</A>
+
+<P><BLOCKQUOTE>
+The Discordian Bible wherein is explained absolutely everything
+worth knowing about absolutely anything.
+</BLOCKQUOTE>
+
+<P><BLOCKQUOTE>
+There are many versions floating around: dead-tree (paper), scanned .GIF,
+ASCII text and HTML.  Most contain the section on the Discordian calendar.
+</BLOCKQUOTE>
+
+
+<P>Title: SNIPPETS
+<BR>F'REQ: <B>SNIPPETS</B> from 1:106/2000 or 1:2320/38
+<BR>FTP: <A HREF="ftp://snippets.org/pub/snippets">snippets.org/pub/snippets</A>
+<BR>WWW: <A HREF="http://www.snippets.org">www.snippets.org</A>
+
+<P><BLOCKQUOTE>
+SNIPPETS is a huge collection of C source snippets where I have
+found many a useful thing.  I've included the pieces used in this
+program.
+</BLOCKQUOTE>
+
+
+<P>Title: Jusanotoron calendar
+<BR>WWW: <A HREF="http://jubal.westnet.com/hyperdiscordia/jusanotoron.html">http://jubal.westnet.com/hyperdiscordia/jusanotoron.html</A>
+<BR>Written by: <A HREF="mailto:crywalt@westnet.com">Pope Icky Fundament, PZK.</A>
+
+
+
+<P>Title: Thelemic Calendar and Holidays
+<BR>WWW: <A HREF="http://www5.crl.com/~thelema/calendar.html">http://www5.crl.com/~thelema/calendar.html</A>
+<BR>Maintained by:  Vere Chappell (<A HREF="mailto:thelema@crl.com">thelema@crl.com</A>)
+
+
+<P>Title: Yahoo! - Reference:Calendars
+<BR>URL: http://www.yahoo.com/Reference/Calendars/
+
+<P><BLOCKQUOTE>
+A good starting point for research on the WWW.
+</BLOCKQUOTE>
+
+
+
+
+
+<A NAME="distribution">
+<P><H2>Distribution</H2>
+
+<P>Look for the latest updates directly from the CDAY website.
+
+<P><B>File Naming Conventions</B>
+<P><I>xxx</I> signifies the version release.  For example, the DOS package
+for v1.15 would be CDAY115D.ZIP.
+<P><TABLE BORDER=1>
+<TR>
+<TD><B>includes</B></TD>
+<TD><B>archive name</B></TD>
+</TR>
+<TR>
+<TD>DOS, OS/2 and Windows executables; source code; extra files</TD>
+<TD>CDAYxxx.ZIP</TD>
+</TR>
+<TR>
+<TD>DOS executables (16-bit and 32-bit); extra files</TD>
+<TD>CDAYxxxD.ZIP</TD>
+</TR>
+<TR>
+<TD>OS/2 executables; extra files</TD>
+<TD>CDAYxxxO.ZIP</TD>
+</TR>
+<TR>
+<TD>source code; extra files</TD>
+<TD>CDAYxxxS.ZIP</TD>
+</TR>
+<TR>
+<TD>Windows 32 executables; extra files</TD>
+<TD>CDAYxxxW.ZIP</TD>
+</TR>
+</TABLE>
+
+<P><B>WWW</B>
+<BR><A HREF="http://cday.sourceforge.net">http://cday.sourceforge.net</A>
+<BR><A HREF="http://cday.sourceforge.net">http://cday.sourceforge.net</A>
+
+<P><B>Sites</B>
+<BR><A HREF="http://www.simtel.net/simtel.net/">Simtel archive</A>
+<BR><A HREF="http://hobbes.nmsu.edu">Hobbes archive</A>
+
+
+
+<A NAME="credits">
+<P><H2>Acknowledgments and Credits (in no particular order)</H2>
+
+<P>Public domain code from
+<UL>
+ <LI>Bob Stout and Mark Kamradt: COMMAFMT.C;
+ <LI>Bob Stout: DAYNUM.C;
+ <LI>Scott E. Lee: FRENCH.C and JULIAN.C calendars;
+ <LI>Paul Schlyter, Raymond Gardner and Tom Van Flandern: JDN_L.C;
+ <LI>Jim Walsh, Dann Corbit, Bob Stout, and others: L2ROMAN.C;
+ <LI>Peter Meyer: LUNCONV.C;
+ <LI>M. Kimes, Lynn Nash, BSD Unix;
+ <LI>Robert B.Stout: ORD_TEXT.C;
+ <LI>and Ray Gardner: SCALDATE.C.
+ </UL>
+
+<P>Portions copyright 1993-1995, <A HREF="mailto:ScottLee@pobox.com">Scott
+E. Lee</A>, all rights reserved. <A HREF="http://www.genealogy.org/~scottlee/">Visit his webpage.</A>
+
+<P><TABLE WIDTH=100% BORDER=0>
+ <TR>
+  <TD>Borland C</TD>
+  <TD>Borland International, Inc.</TD>
+  </TR>
+ <TR>
+  <TD><A HREF="http://www.delorie.com">DJGPP</A></TD>
+  <TD>DJ Delorie</TD>
+  </TR>
+ <TR>
+  <TD>EMX</TD>
+  <TD><A HREF="mailto:mattes@windhager.de">Eberhart Mattes</A></TD>
+  </TR>
+ <TR>
+  <TD>MS-DOS</TD>
+  <TD>Microsoft Corp.</TD>
+  </TR>
+ <TR>
+  <TD><A HREF="http://www.fis.cinvestav.mx/~titov/today/">OS2DAY</A></TD>
+  <TD>Oleg Titov</TD>
+  </TR>
+ <TR>
+  <TD>OS/2</TD>
+  <TD><A HREF="http://www.ibm.net">International Business Machines Corp.</A></TD>
+  </TR>
+ <TR>
+  <TD><A HREF="http://www.mathematik.uni-bielefeld.de/~rainer">RSX</A></TD>
+  <TD>Rainer Schnitker</TD>
+  </TR>
+ <TR>
+  <TD>Windows 95</TD>
+  <TD>Microsoft Corp.</TD>
+  </TR>
+ <TR>
+  <TD>TODAY</TD>
+  <TD>Michael W. Butler</TD>
+  </TR>
+ <TR>
+  <TD>TODAY/PC</TD>
+  <TD>Patrick Kincaid</TD>
+  </TR>
+ <TR>
+  <TD>Turbo C</TD>
+  <TD>Borland International, Inc.</TD>
+  </TR>
+ <TR>
+  <TD>Windows 95</TD>
+  <TD>Microsoft Corp.</TD>
+  </TR>
+</TABLE>
+
+<P>All other programs are copyright and/or trademarked by their respective
+author unless otherwise noted.
+
+</BODY>
+</HTML>
+

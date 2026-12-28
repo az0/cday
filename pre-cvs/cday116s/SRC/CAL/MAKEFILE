@@ -1,0 +1,33 @@
+
+#    makefile for use with CDAY
+#
+
+# dos16 in testing
+dos16tcc:
+	$(MAKE) -DCC=tcc -DO=.obj -f makefile.tcc all
+
+dos16bc5:
+	$(MAKE) -DCC=bcc -DO=.obj -f makefile.bcc all
+
+dos32:
+	$(MAKE) -f makefile.gnu libcal.a \
+	CC="gcc -O" O=".o" AR="ar" LFLAGS="-s"
+
+os2:
+	$(MAKE) -f makefile.gnu libcal.a \
+	CC="gcc -O" O=".o" AR="ar" \
+	LFLAGS="-s -Zsys -Zstack 512"
+
+os2-rtless:
+	$(MAKE) -f makefile.gnu pday \
+	CC="gcc -O" O=".obj" A=".lib" \
+	AR="emxomfar" RANLIB="emxomfar s" \
+	LFLAGS="-s -Zcrtdll -Zstack 512  \
+	EXENAME="pday2.exe"
+
+
+win32:
+	$(MAKE) -f makefile.gnu libcal.a \
+	CC="gcc -Zwin32 -O" O=".o" A=".a" \
+	AR="ar" LFLAGS="-s -Zsys -Zstack 512"
+

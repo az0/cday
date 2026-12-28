@@ -1,0 +1,24 @@
+
+#    makefile for use with CDAY
+#
+
+dos16:
+	$(MAKE) -DCC=tcc -DO=.obj -f makefile.bor all
+
+dos16bc5:
+	$(MAKE) -DCC=bcc -DO=.obj -f makefile.bor all
+
+dos32:
+	$(MAKE) -f makefile.gnu libmisc.a all \
+	CC="gcc -O" O=".o" AR="ar" LFLAGS="-s" 
+
+os2:
+	$(MAKE) -f makefile.gnu libmisc.a all \
+	CC="gcc -O" O=".o" AR="ar" \
+	LFLAGS="-s -Zsys -Zstack 512" 
+
+win32:
+	$(MAKE) -f makefile.gnu libmisc.a all \
+	CC="gcc -Zwin32 -O" O=".o" A=".a" \
+	AR="ar" LFLAGS="-s -Zsys -Zstack"
+

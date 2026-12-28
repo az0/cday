@@ -1,0 +1,177 @@
+
+What's New in the World of CDAY Calendar-Almanac
+
+
+-= Version 1.16
+   
+   This version includes some important changes, but admittedly, there
+   is a lot missing from this program.  I don't have the time (and maybe
+   the skill) to implement some important things: a friendlier
+   interface; solar longitude calculations; nicer documentation; etc.
+   Any volunteers?
+
+   Please note the new command line parameters in use!
+
+   Please note that this product was renamed before the CVS era.
+   This means many filenames, the URL of the website, etc. have changed.
+
+   Thanks to the people who sent bug reports: Leo Pedone (from Italy)
+   and David Mediavilla.
+
+   I have been encouraged to introduce a Linux version.  Two flavors of
+   Linux refuse to install.  If you can help, please do.
+
+   Also very encouraging is the fan mail.  I've gotten letters from
+   Croatia, Japan, the Netherlands, Brazil, etc; I can see hits on my
+   web server from as far as Easter Island.  Recently, this program
+   was reviewed as one of the Japenese OS/2 World's
+   top 10 programs, and therewith published on their CD-ROM!  I don't
+   know the details because I can't read kanji, but it's very exciting.
+
+   Don Puscher tricked me into continuing the DOS 16-bit version at the
+   last moment.  For those with 80186 laptops, thank him.
+
+
+-= Changes
+
+   [v1.15a]
+
+   * French Republican calendar extended to work past its own usage of
+     September 22, 1806 CE per request of David Mediavilla.  Essentialy,
+     the calendar never worked for dates of the 20th century, but now it
+     does.
+
+   * (Win32) File searching (DIRPORT.C) debugged and stabilized.
+
+   * Major source code cleanup.  I've added makefiles, and preparing
+     this #1) I've cleaned the source up a lot and #2) I've made it
+     easier for everyone else to compile.  Also, I began using the GNU
+     indent program to format the source code.  It was a terrible mess
+     before, but now it's almost tollerable.  =)
+
+   * v1.15 might have reported v1.20.  Sorry about the confusion.
+
+   * (OS/2) v1.15 included a Windows 95 Internet Shortcut (psoft.url),
+     and thanks to David Mediavilla, a shortcut for OS/2 v4+ is
+     included.
+
+   * David Mediavilla pointed out that the GO*.* batch files are lacking
+     the ability to pass paramaters.  Fixed.
+
+   * (OS/2) A temporary fix for the problem where an extra zero is
+     displayed after year numbers.  This problem was not really fixed
+     yet--I'm not sure what causes it--but it has been instead hidden.
+     =)
+
+   * (OS/2) Jusanotoron calendar gave garbage.  Reported by David
+     Mediavilla.  Fixed.
+
+   * (Win32) I've decided to rid myself of the RSXNT.DLL file, and it is
+     linked to the executable.  This makes it larger, but after
+     compression, it's not significant.
+
+     OS/2 still requires the EMXRT.DLL, but this is much more common
+     among OS/2 users than the RSX RTL is among Windows users.
+
+  [v1.15b]
+
+   * BC dates in Gregorian calendar were not recoreded internally to the
+     program, and so they were treated as AD dates.  The resulting
+     aesthetic and functional bugs are now fixed.
+
+   * Jewish calendar added.
+
+   * Maya calendar added.
+
+   * New toggles for calenders:
+        Goddess Lunar:    {+/-}cgl
+        Gregorian:        {+/-}cgr
+        Great U.E.:       {+/-}cgu
+        Jewish:           {+/-}cje
+        Julian:           {+/-}cjul
+        Jusanotoron:      {+/-}cjus
+        Maya:             {+/-}cma
+        Moon Phase:       {+/-}cmp
+
+   * A /small/ type caused a /large/ error.  Several calenders were off:
+     Julian, Goddess Lunar and French Republican.
+
+   * Added new sections to the database: Feasts of Lesbian, Gay and
+     Bisexual Saints; Tibetan Anniversaries; Hippie Events.
+
+   * I have decided to drop the 16-bit DOS executable.  It is not
+     necesssary.  Enough systems can or already do run DPMI servers to
+     run the 32-bit DOS executable.
+
+   * Another smart idea from David Mediavilla: I added the days of the
+     week to the French Republican calendar.
+
+   * The included CALENDAR.FAQ has been updated from v1.7 to v2.0. It
+     now includes information over new calendars like the Maya and
+     French Republican.
+
+  [v1.15c]
+
+   * Number of both weeks and days in Gregorian calendar no long
+     displayed. More of an eyesore than a useful feature.
+
+   * Began adding Peace-related events to database (filename: PEACE.*).
+
+   * Renamed the program.
+
+   * Reintroduced 16-bit version (before it was really gone).
+
+
+-= Incorrectities
+
+   * JDN does not start at noon like it should, nor does it include
+     decimal places.
+
+   * Jewish calendar does not work in 16-bit version.
+
+   * Order of sorting now: BC, no year, AD years.
+
+     Should be: no year, BC, AD years.
+
+   * I'm unsure of how precise the moon phase routines are.  I suspect
+     they work best for the late 20th century.
+
+   * Some calendars may have a year zero problem.  (There is no such
+     date.)  Using the Discordian calendar as an example, "0 y.C." might
+     be displayed.
+
+   * Duplicate events/birthdays in database.  This is mostly because
+     there are some events/birthdays in the Kincaid's original database,
+     while I have included them also in mine.  I haven't decided whether
+     to start modifying his DB or mine to correct the mistake.
+
+   * /Hidden/ bug involving an extra zero in OS/2 version.  It's there,
+     but probably no one can see it.
+
+   * Jewish calendar doesn't work with 16-bit version (CDAY.EXE).
+
+
+-= Hopes for Tomorrow -- "It's Coming"
+
+   Any volunteers?
+
+   * French Republican Calendar: 5-6 special days after Fructidor.
+
+   * To add new calendars:
+     - Tibetan,
+     - Tolkein (per request of David Mediavilla),
+     - Stardates,
+     - and astrological positions of the Sun and Moon.
+
+   * Solar longitude needs only a few things.  First, I need to do
+     summation by calculating sigma with several variables.
+
+   * To add holidays and events specific to each calendar.
+
+   * To drop EMXRT requirements from the OS/2 executable.
+
+   * Friendlier interface.  Windows and OS/2 GUI perhaps, though that
+     requires a lot of time and skill I don't have now.
+
+
+-- end of file
