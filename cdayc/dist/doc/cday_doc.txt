@@ -8,7 +8,7 @@ Released: 1999-07-01 (Gregorian)
 
                                          /"With CDAY your days are numbered!"/
 
-                    [ CDAY website | CDAY online ]
+                    [ CDAY online ]
 
 Contents
 
@@ -323,7 +323,6 @@ source code; extra files                                   CDAYxxxS.ZIP
 Windows 32 executables; extra files                        CDAYxxxW.ZIP     
 
 *WWW* 
-http://cday.sourceforge.net 
 http://cday.sourceforge.net 
 
 *Sites* 
