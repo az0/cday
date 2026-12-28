@@ -9,7 +9,7 @@
 					
 
 
-Xcharset=iso=8859-1
+Xcharset=iso-8859-1
 
 *birthdate    name     --year died
 *Bmmddyyyy F. Geometer --yyyy 

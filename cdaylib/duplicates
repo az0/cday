@@ -38,6 +38,7 @@
 #B01291880 W.C. Fields
 #B01301882 Franklin D. Roosevelt
 #B02011901 Clark Gable
+#B03151767 Andrew Jackson
 #B03301853 Vincent Van Gogh
 #B04031783 Washington Irving
 #B04031924 Marlon Brando
@@ -57,7 +58,7 @@
 #B04241942 Barbra Streisand
 #B04291899 Duke Ellington
 #B04291936 Zubin Mehta
-#	B05031919 Pete Seeger
+#B05031919 Pete Seeger
 #B05071968 Traci Lords
 #B05121820 Florence Nightingale
 #B05121925 Yogi Berra
@@ -70,6 +71,7 @@
 #B05201946 Cher
 #B05221859 Sir Arthur Conan Doyle
 #B05221907 Laurence Olivier
+#B05251803 Ralph W. Emerson
 #B05251926 Miles Davis
 #B05251929 Beverly Sills
 #B05261886 Al Jolson
@@ -101,6 +103,7 @@
 #B06131935 Christo
 #B06161890 Stan Laurel
 #B06171882 Igor Stravinski
+#B06171898 M.C. Escher
 #B06181903 Jeanette MacDonald
 #B06191623 Blaise Pascal
 #B06191902 Guy Lombardo
@@ -235,6 +238,8 @@
 #B10011903 Vladimir Horowitz
 #B10011924 Jimmy Carter
 #B10011935 Julie Andrews
+#B10021869 Mahatma Gandhi
+#B10021890 Groucho Marx
 #B10031925 Gore Vidal
 #B10031941 Chubby Checker
 #B10041822 Rutherford B. Hayes
@@ -246,11 +251,10 @@
 #B10081895 Juan Peron
 #B10091890 Aimee Semple McPherson
 #B10091940 John Lennon, singer (Beatles)
-#B10021890 Groucho Marx
-#B10021869 Mahatma Gandhi
 #B10101813 Giuseppe Verdi
 #B10111884 Eleanor Roosevelt
 #B10121935 Luciano Pavarotti
+#B10131925 Margaret Thatcher
 #B10141890 Dwight Eisenhower
 #B10141894 e.e. cummings
 #B10141896 Lillian Gish
@@ -350,4 +354,3 @@
 #B12181943 Keith Richards
 #B12181950 Leonard Maltin
 #S1015     National Grouch Day
-B10131925 Margaret Thatcher
