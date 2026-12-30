@@ -212,11 +212,14 @@ int main(int argc, char *argv[])
 {
 	mopts.debug = 1;
 
-	LLSsystemInit(3);
+	if (ERR_MEMORY == LLSsystemInit(3)) {
+		fprintf(stderr, T2X_ERR "insufficient memory for linked lists\n");
+		return EXIT_FAILURE;
+	}
 	ListEvents = LLScreate(sizeof(EVENT));
 	if (ERR_MEMORY == ListEvents) {
-		fprintf(stderr,
-			"error initilizing linked list (memory error)\n");
+		fprintf(stderr, T2X_ERR "insufficient memory for events\n");
+		return EXIT_FAILURE;
 	}
 
 	if (3 != argc) {

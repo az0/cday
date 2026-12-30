@@ -631,7 +631,8 @@ int main(int argc, char *argv[])
 	atexit(exitfunc);
 
 	/* Initilize linked list to hold data. */
-	LLSsystemInit(3);
+	if (ERR_MEMORY == LLSsystemInit(3))
+		criterr("insufficient memory for linked lists");
 	ListEvents = LLScreate(sizeof(EVENT));
 	ListLibraries = LLScreate(sizeof(LIBRARY));
 	if (ERR_MEMORY == ListEvents || ERR_MEMORY == ListLibraries) {
@@ -910,7 +911,8 @@ int main(int argc, char *argv[])
 			 || opts.showreminders) {
 
 			/* sort */
-			library_sort();
+			if (!library_sort())
+				criterr("insufficient memory to sort events");
 
 			/* show */
 			if (opts.showbirthdays) {

@@ -126,32 +126,29 @@ int library_sort(void)
 {
 	EVENT e;
 	int ListSort;
+
+	if (!LLSnodePtr2First(ListEvents))
+		return 1;
 	ListSort = LLScreate(sizeof(EVENT));
-	if (ERR_MEMORY == ListSort) {
-		fprintf(stderr, "\nerror: insufficient memory\n");
-		fprintf(stderr,
-			"warning: unable to initilize linked list for sorting (memory error)\n");
+	if (ERR_MEMORY == ListSort)
 		return 0;
-	}
-	if (!LLSnodePtr2First(ListEvents)) {
-		fprintf(stderr,
-			"warning: unable to initilize linked list for sorting\n");
-		return 0;
-	}
 
 	do {
+		int rc;
 		LLSnodeDataTo(ListEvents, &e);
 		LLSnodePtr2First(ListSort);
 		LLSnodeFind(ListSort, events_compare, &e);
 		if (0 <= CompareResult)
-			LLSnodeInsertFrom(ListSort, &e);
-
+			rc = LLSnodeInsertFrom(ListSort, &e);
 		else
-			LLSnodeAddFrom(ListSort, &e);
+			rc = LLSnodeAddFrom(ListSort, &e);
 
-/*      LLSnodeDelete(ListEvents); */
-	}
-	while (LLSnodePtr2Next(ListEvents));
+		if (ERR_MEMORY == rc) {
+			/* The original list still owns all the strings. */
+			LLSdelete(ListSort);
+			return 0;
+		}
+	} while (LLSnodePtr2Next(ListEvents));
 	LLSdelete(ListEvents);
 	ListEvents = ListSort;
 	return 1;
