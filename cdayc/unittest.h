@@ -68,5 +68,17 @@ protected:
 	void split();
 };
 
+class UtilityTestCase : public CPPUNIT_NS::TestFixture
+{
+	CPPUNIT_TEST_SUITE( UtilityTestCase );
+	CPPUNIT_TEST( formatting );
+	CPPUNIT_TEST( lists );
+	CPPUNIT_TEST_SUITE_END();
+
+protected:
+	void formatting();
+	void lists();
+};
+
 #endif
 

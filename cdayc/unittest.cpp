@@ -28,10 +28,13 @@
 #include <cppunit/TestResultCollector.h>
 #include <cppunit/TestRunner.h>
 
+#include <climits>
 #include <string>
 
 #include "datetime.h"
 #include "fnsplit.h"
+#include "lls.h"
+#include "numcnvrt.h"
 #include "unittest.h"
 #include "maya.h"
 #include "scaldate.h"
@@ -225,6 +228,55 @@ void FilenameTestCase::split()
 			     fnSplit(spec, drive, NULL, path, NULL, name, ext));
 	fnMerge(merged, drive, NULL, path, NULL, name, ext);
 	CPPUNIT_ASSERT_EQUAL(std::string(spec), std::string(merged));
+}
+
+CPPUNIT_TEST_SUITE_REGISTRATION( UtilityTestCase );
+
+void UtilityTestCase::formatting()
+{
+	char buf[32];
+	CPPUNIT_ASSERT_EQUAL(size_t(9), commafmt(buf, 10, 2460370));
+	CPPUNIT_ASSERT_EQUAL(std::string("2,460,370"), std::string(buf));
+	CPPUNIT_ASSERT_EQUAL(size_t(0), commafmt(buf, 9, 2460370));
+	CPPUNIT_ASSERT(!buf[0]);
+	CPPUNIT_ASSERT_EQUAL(size_t(0), commafmt(NULL, 0, 0));
+	CPPUNIT_ASSERT(commafmt(buf, sizeof(buf), LONG_MIN));
+	std::string digits;
+	for (const char *p = buf; *p; ++p)
+		if (*p != ',')
+			digits += *p;
+	CPPUNIT_ASSERT_EQUAL(std::to_string(LONG_MIN), digits);
+	CPPUNIT_ASSERT_EQUAL(std::string("th"), std::string(ordinal_text(INT_MIN)));
+	CPPUNIT_ASSERT_EQUAL(std::string("rd"), std::string(ordinal_text(-23)));
+}
+
+void UtilityTestCase::lists()
+{
+	CPPUNIT_ASSERT_EQUAL(0, LLSsystemInit(1));
+	int numbers = LLScreate(sizeof(long));
+	long value = LONG_MIN;
+	CPPUNIT_ASSERT(numbers >= 0);
+	CPPUNIT_ASSERT_EQUAL(0, LLSnodeAddFrom(numbers, &value));
+
+	// Grow the list table while a populated list is still in use.
+	int records = LLScreate(1023);
+	CPPUNIT_ASSERT(records >= 0);
+	CPPUNIT_ASSERT_EQUAL(value, LLSnodeLong(numbers));
+	char data[1023], copy[1023];
+	memset(data, 'x', sizeof(data));
+	CPPUNIT_ASSERT_EQUAL(0, LLSnodeAppendFrom(records, data));
+	CPPUNIT_ASSERT_EQUAL(0, LLSnodeInsertFrom(records, data));
+	CPPUNIT_ASSERT_EQUAL(0, LLSnodePrependFrom(records, data));
+	CPPUNIT_ASSERT(LLSnodePtr2First(records));
+	int count = 0;
+	do {
+		CPPUNIT_ASSERT_EQUAL(1023, LLSnodeDataTo(records, copy));
+		CPPUNIT_ASSERT(!memcmp(data, copy, sizeof(data)));
+		++count;
+	} while (LLSnodePtr2Next(records));
+	CPPUNIT_ASSERT_EQUAL(3, count);
+	LLSdelete(records);
+	LLSdelete(numbers);
 }
 
 int main ()
