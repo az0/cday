@@ -43,7 +43,7 @@ void Configuration::Init()
 {
 	// this init should be done later than constructor in start-up
 
-	wxStandardPaths standardpaths;	
+	wxStandardPaths &standardpaths = wxStandardPaths::Get();
 #if defined(__UNIX__) && !defined(__WXMSW__)		
 	standardpaths.SetInstallPrefix(wxT("/usr"));		
 #endif

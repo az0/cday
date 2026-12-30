@@ -159,7 +159,7 @@ void ConfigurationDialog::OnLibraryAddFile(wxCommandEvent & WXUNUSED(event))
 {
 	wxFileDialog dialog(this, wxT("Choose a CDAY library to scan for events"),
 				m_config->Storage()-> Read(wxT("/library/last_file_add_file"),
-				wxFileName::GetHomeDir()), wxEmptyString, wxT("*.*"), wxOPEN);
+				wxFileName::GetHomeDir()), wxEmptyString, wxT("*.*"), wxFD_OPEN);
 
 	// todo: check valid, no duplicates
 	if (wxID_OK == dialog.ShowModal()) {
@@ -619,13 +619,13 @@ void MyPanel::OnChar(wxKeyEvent & event)
 {
 	switch (event.GetKeyCode()) {
 	case WXK_RIGHT:
-	case WXK_NEXT:
+	case WXK_PAGEDOWN:
 
 		m_config->dt.Add(wxTimeSpan::Days(1));
 		Refresh();
 		break;
 
-	case WXK_PRIOR:
+	case WXK_PAGEUP:
 	case WXK_LEFT:
 
 		m_config->dt.Subtract(wxTimeSpan::Days(1));
