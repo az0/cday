@@ -98,7 +98,7 @@ static size_t get_word(char *string)
 
       if (!string[0])
 	    return 0;
-      while (isspace(string[i]))
+      while (isspace((unsigned char)string[i]))
       {
 	    if ('\t' == string[i])
 	    {
@@ -111,7 +111,7 @@ static size_t get_word(char *string)
             word_len++;
             i++;
       }
-      while (string[i] && !isspace(string[i++]))
+      while (string[i] && !isspace((unsigned char)string[i++]))
 	    word_len++;
       return word_len;
 }

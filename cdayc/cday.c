@@ -41,7 +41,11 @@
 #include <time.h>
 #include <wordexp.h>
 #include <limits.h>
+#include <unistd.h>
+#include "datetime.h"
 #include "lls.h"
+#include "numcnvrt.h"
+#include "scaldate.h"
 #include "w_wrap.h"
 
 #define INC_DATABASE
@@ -72,7 +76,10 @@ void library_event_show(char *string, size_t indent)
 	char *line, *end_line;
 	int last = 0, first = 0;
 	size_t len;
-	(void) word_wrap(string, get_terminal_width() - indent);
+	size_t width = get_terminal_width();
+
+	width = width > indent ? width - indent : 1;
+	(void) word_wrap(string, width);
 	line = string;
 	while (!last) {
 		end_line = strchr(line, '\n');
@@ -168,6 +175,7 @@ void library_show(TYPE showtype)
 int get_terminal_width(void)
 {
 	int ttyfd;
+	char *tty;
 #ifdef TIOCGWINSZ
 	struct winsize ws;
 #endif
@@ -182,12 +190,20 @@ int get_terminal_width(void)
 #ifdef TIOCGWINSZ
 	/* if stdout tty, use TIOCGWINSZ ioctl */
 
-	ttyfd = open((char *) ttyname(0), O_RDWR);
+	tty = ttyname(0);
+	if (NULL != tty) {
+		ttyfd = open(tty, O_RDWR);
+	} else {
+		ttyfd = -1;
+	}
 
 	if (-1 != ttyfd) {
-		ioctl(ttyfd, TIOCGWINSZ, &ws);
+		ws.ws_col = 0;
+		if (0 == ioctl(ttyfd, TIOCGWINSZ, &ws) && 0 != ws.ws_col) {
+			close(ttyfd);
+			return (ws.ws_col);
+		}
 		close(ttyfd);
-		return (ws.ws_col);
 	}
 #endif
 
@@ -225,8 +241,14 @@ int get_ran_today()
 
 	rc = wordexp("~/.cday", &we, 0);
 
-	if (!(rc == 0 && we.we_wordc == 1 && we.we_offs == 0)) {
+	if (0 != rc) {
 		fprintf(stderr, "cday: error using wordexp()\n");
+		if (WRDE_NOSPACE == rc)
+			wordfree(&we);
+		exit(EXIT_FAILURE);
+	}
+	if (!(we.we_wordc == 1 && we.we_offs == 0)) {
+		fprintf(stderr, "cday: error expanding home directory\n");
 		wordfree(&we);
 		exit(EXIT_FAILURE);
 	}
@@ -372,12 +394,12 @@ void show_calendars(void)
 	if (opts.showmaya) {
 		char lc[30];
 		int hm, hd;
-		char szDescription[30];
+		char szDescription[80];
 
 		SdnToHaab(greg.jdn, &hm, &hd);
 		SdnToMayaLongcountStr(greg.jdn, lc);
 
-		snprintf(szDescription, 30, "%s, %i %s, %i %s", lc,
+		snprintf(szDescription, sizeof(szDescription), "%s, %i %s, %i %s", lc,
 			SdnToTzolkin13(greg.jdn),
 			MayaTzolkinDays[SdnToTzolkin20(greg.jdn)], hd,
 			MayaHaabMonths[hm]);
@@ -402,14 +424,16 @@ void show_calendars(void)
 		if (my_shire_tm->sh_holiday > 0) {
 			/* no months and days for holidays */
 			if (my_shire_tm->sh_wday) {
-				snprintf(szDescription, 30, "%s ",
+				snprintf(szDescription, 30, "%s %s %i",
 					shire_days_archaic[my_shire_tm->
-							   sh_wday]);
+							   sh_wday],
+					shire_holidays[my_shire_tm->sh_holiday],
+					my_shire_tm->sh_year);
+			} else {
+				snprintf(szDescription, 30, "%s %i",
+					shire_holidays[my_shire_tm->sh_holiday],
+					my_shire_tm->sh_year);
 			}
-			snprintf(szDescription, 30, "%s%s %i",
-				szDescription,
-				shire_holidays[my_shire_tm->sh_holiday],
-				my_shire_tm->sh_year);
 		} else {
 			snprintf(szDescription, 30, "%s %i %s %i",
 				shire_days_archaic[my_shire_tm->sh_wday],
@@ -818,9 +842,17 @@ int main(int argc, char *argv[])
 
 		rc = wordexp("~/.cday", &we, 0);
 
+		if (0 != rc) {
+			fprintf(stderr,
+				"cday: error expanding shell argument with wordexp()\n");
+			if (WRDE_NOSPACE == rc)
+				wordfree(&we);
+			exit(EXIT_FAILURE);
+		}
 		if (1 != we.we_wordc || 0 != we.we_offs) {
 			fprintf(stderr,
 				"cday: error expanding shell argument with wordexp()\n");
+			wordfree(&we);
 			exit(EXIT_FAILURE);
 		}
 
