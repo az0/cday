@@ -9,7 +9,7 @@ O=.o
 
 OBJ = $(SRC:.c=$O)
 
-CFLAGS = -I. -I.. -I../misc/ -ansi -pedantic -W -Wall -O3 $(INC_CFLAGS)
+CFLAGS = -I. -I.. -I../misc/ -std=gnu99 -pedantic -W -Wall -O3 $(INC_CFLAGS)
 
 # ------------------------------- make stuff ---------------------------
 

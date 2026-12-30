@@ -2,7 +2,7 @@
 # ------------------------------- defintions ---------------------------
 
 INC = -I.  $(INC_DEF)
-CFLAGS = -ansi -pedantic -W -Wall -O2 $(INC)
+CFLAGS = -std=gnu99 -pedantic -W -Wall -O2 $(INC)
 LDFLAGS = -L. $(LIB_DEF)
 
 LIBS = $(INC_LIB)
@@ -17,7 +17,7 @@ OBJ = $(SRC:.c=.o)
 
 all : libmisc.a
 
-.c.o :  $(SRC) 
+.c.o :
 	$(CC) $(CFLAGS) -c $< -o $@
 
 libmisc.a : $(OBJ)

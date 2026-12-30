@@ -25,7 +25,7 @@
 /* prevent multiple inclusions of this header file */
 
 #ifndef EXTKWORD__H
-#define EXTKWORD__
+#define EXTKWORD__H
 
 #include <limits.h>                       /* For INT_MAX, LONG_MAX      */
 
