@@ -30,6 +30,7 @@
  */
 
 
+#include <errno.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
 #include <stdlib.h>
@@ -224,59 +225,47 @@ int get_terminal_width(void)
 }
 
 
-/* Did the program run today?  For --once-daily */
-int get_ran_today()
+/* Record the first run of each local calendar day without changing file data. */
+static int ran_today(void)
 {
-	struct stat statbuf;
-	struct tm *ptm;
-	time_t t_midnight;
-	time_t t_now;
-	int rc;
-	wordexp_t we;
-
-
-	/* find time for last run */
-
-	/* open configuration file in home directory */
-
-	rc = wordexp("~/.cday", &we, 0);
-
-	if (0 != rc) {
-		fprintf(stderr, "cday: error using wordexp()\n");
-		if (WRDE_NOSPACE == rc)
+	wordexp_t we = {0};
+	int rc = wordexp("~/.cday", &we, WRDE_NOCMD);
+	if (rc || we.we_wordc != 1) {
+		if (!rc || rc == WRDE_NOSPACE)
 			wordfree(&we);
-		exit(EXIT_FAILURE);
-	}
-	if (!(we.we_wordc == 1 && we.we_offs == 0)) {
-		fprintf(stderr, "cday: error expanding home directory\n");
-		wordfree(&we);
-		exit(EXIT_FAILURE);
+		criterr("cannot expand ~/.cday");
 	}
 
-	rc = stat(we.we_wordv[0], &statbuf);
-
+	int flags = O_WRONLY | O_NOFOLLOW | O_NONBLOCK;
+	int fd = open(we.we_wordv[0], flags | O_CREAT | O_EXCL, 0600);
+	int created = fd >= 0;
+	if (!created && errno == EEXIST)
+		fd = open(we.we_wordv[0], flags);
+	if (fd < 0)
+		criterr("cannot open ~/.cday: %s", strerror(errno));
 	wordfree(&we);
 
-	if (-1 == rc) {
-		// cannot stat (e.g., not found)
-		return 0;
+	int already_ran = 0;
+	if (!created) {
+		struct flock lock = {.l_type = F_WRLCK, .l_whence = SEEK_SET};
+		struct stat st;
+		struct tm last, today;
+		if (fcntl(fd, F_SETLKW, &lock) < 0 || fstat(fd, &st) < 0)
+			criterr("cannot check ~/.cday: %s", strerror(errno));
+		if (!S_ISREG(st.st_mode))
+			criterr("~/.cday is not a regular file");
+
+		time_t now = time(NULL);
+		if (now == (time_t)-1 || !localtime_r(&now, &today) ||
+		    !localtime_r(&st.st_mtime, &last))
+			criterr("cannot determine last run date");
+		already_ran = last.tm_year == today.tm_year && last.tm_yday == today.tm_yday;
+		if (!already_ran && futimens(fd, NULL) < 0)
+			criterr("cannot update ~/.cday: %s", strerror(errno));
 	}
-
-
-	/* find time for midnight */
-
-	t_now = time(&t_now);
-
-	ptm = localtime(&t_now);
-
-	ptm->tm_hour = ptm->tm_min = ptm->tm_sec = 0;
-
-	t_midnight = mktime(ptm);
-
-	/* which is greater? */
-
-	return (statbuf.st_mtime > t_midnight);
-
+	if (close(fd) < 0)
+		criterr("cannot close ~/.cday: %s", strerror(errno));
+	return already_ran;
 }
 
 void
@@ -516,7 +505,7 @@ void show_usage(int err)
 	printf(" -s, --show=X        show calendar or type of event X\n");
 	printf(" --html              print HTML codes\n");
 	printf(" -h, --hide=X        hide calendar or type of event X\n");
-	printf(" -o, --once_daily    run once daily\n");
+	printf(" -o, --once-daily    run once daily\n");
 	printf(" -v, --version       display version information\n");
 	printf("\n");
 	printf("DATE format is DD[-MM[-YYYY].\n");
@@ -793,50 +782,8 @@ int main(int argc, char *argv[])
 			greg.mday, greg.month, greg.year);
 	}
 
-	if (mopts.once_daily) {
-		FILE *f_last;
-		wordexp_t we;
-		int rc;
-
-		/* Program run earlier today? */
-		if (get_ran_today()) {
-			exit(EXIT_SUCCESS);
-		}
-
-		/* Touch configuration file */
-
-		rc = wordexp("~/.cday", &we, 0);
-
-		if (0 != rc) {
-			fprintf(stderr,
-				"cday: error expanding shell argument with wordexp()\n");
-			if (WRDE_NOSPACE == rc)
-				wordfree(&we);
-			exit(EXIT_FAILURE);
-		}
-		if (1 != we.we_wordc || 0 != we.we_offs) {
-			fprintf(stderr,
-				"cday: error expanding shell argument with wordexp()\n");
-			wordfree(&we);
-			exit(EXIT_FAILURE);
-		}
-
-		f_last = fopen(we.we_wordv[0], "a");
-
-		if (NULL == f_last) {
-			perror(": error touching");
-			//fprintf(stderr, "cday: unable to touch %s", we.we_wordv[0]);
-			wordfree(&we);
-			exit(EXIT_FAILURE);
-		}
-
-		wordfree(&we);
-
-		fwrite("", 0, 0, f_last);
-
-		fclose(f_last);
-	}
-
+	if (mopts.once_daily && ran_today())
+		return EXIT_SUCCESS;
 
 	if (mopts.debug) {
 		printf("debug: raw date: %i-%i-%i\n", greg.year,

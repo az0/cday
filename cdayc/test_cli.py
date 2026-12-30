@@ -92,6 +92,21 @@ class CommandTests(unittest.TestCase):
                 result = self.run_tool('cday', '-h', 'events', '-d', date, check=True)
                 self.assertIn(expected, result.stdout)
 
+    def test_once_daily(self):
+        def run_daily():
+            return self.run_tool('cday', '--once-daily', '-h', 'events',
+                                 env=dict(os.environ, HOME=str(self.directory)),
+                                 check=True).stdout
+
+        marker = self.directory / '.cday'
+        self.assertTrue(run_daily())
+        self.assertEqual(run_daily(), '')
+        marker.write_text('preserve this')
+        os.utime(marker, (1, 1))
+        self.assertTrue(run_daily())
+        self.assertEqual(run_daily(), '')
+        self.assertEqual(marker.read_text(), 'preserve this')
+
 
 if __name__ == '__main__':
     unittest.main()
