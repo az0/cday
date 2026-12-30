@@ -36,6 +36,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>		/* offsetof() */
 #include <stdarg.h>		/* variable arg handling */
 #include <assert.h>		/* debugging */
 
@@ -50,7 +51,14 @@
 struct Node
 {
   struct Node *next;
-  int data;			/* also place-holder for larger items.      */
+  union
+  {
+    int i;
+    long l;
+    void *p;
+    void FAR *fp;
+  } type;
+  unsigned char data[];		/* also place-holder for larger items.      */
 };				/* actual nodes have various sizes,         */
 			    /* but a fixed size within a list.          */
 struct ListHead
@@ -71,9 +79,9 @@ struct ListHead
 #define MALLOC(size,type)   (type *) malloc( (size) * sizeof( type ))
 #define FREE(mem)           free( mem )
 
-#define NODE_MALLOC(list)   (struct Node *) \
-                            MALLOC( ListControl[ list ].itemsize \
-                                    + sizeof( struct Node * ), char )
+#define NODE_MALLOC(itemsize)   (struct Node *) \
+                                malloc( offsetof( struct Node, data ) \
+                                        + (itemsize) )
 
 #define NODE_FREE(node)     FREE(node)
 
@@ -97,13 +105,13 @@ ListInit (int List, int ItemSize)
    */
   if (0 != ItemSize)
     {
-      Tmp = NODE_MALLOC (List);
+      Tmp = NODE_MALLOC (ItemSize);
       if (NULL == Tmp)
 	{
 	  return ERR_MEMORY;
 	}
       Tmp->next = NULL;
-      Tmp->data = 0x4709;	/* dummy value */
+      Tmp->data[0] = 0x09;	/* dummy value */
     }
   else
     Tmp = NULL;
@@ -185,6 +193,7 @@ LLScreate (int ItemSize)
 	}			/* based on malloc()            */
 
       memcpy (tmp, ListControl, ListCount * sizeof (struct ListHead));
+      FREE (ListControl);
       ListControl = tmp;
       ListCount++;
     }
@@ -417,7 +426,7 @@ LLSnodeInsertFrom (int List, void *Source)
 
   /* create new node if possible
    */
-  New = NODE_MALLOC (List);
+  New = NODE_MALLOC (ListControl[List].itemsize);
   if (NULL == New)
     {
       return ERR_MEMORY;
@@ -450,7 +459,7 @@ LLSnodeAddFrom (int List, void *Source)
 
   /* create new node if possible
    */
-  New = NODE_MALLOC (List);
+  New = NODE_MALLOC (ListControl[List].itemsize);
   if (NULL == New)
     {
       return ERR_MEMORY;
@@ -489,7 +498,7 @@ LLSnodePrependFrom (int List, void *Source)
 
   /* create new node if possible
    */
-  New = NODE_MALLOC (List);
+  New = NODE_MALLOC (ListControl[List].itemsize);
   if (NULL == New)
     {
       return ERR_MEMORY;
@@ -533,7 +542,7 @@ LLSnodeAppendFrom (int List, void *Source)
 
   /* create new node if possible
    */
-  New = NODE_MALLOC (List);
+  New = NODE_MALLOC (ListControl[List].itemsize);
   if (NULL == New)
     {
       return ERR_MEMORY;
@@ -730,26 +739,38 @@ LLSnodePtr2Prev (int List)
 int
 LLSnodeInt (int List)
 {
-  return ListControl[List].current->next->data;
+  int ret;
+
+  memcpy (&ret, ListControl[List].current->next->data, sizeof (ret));
+  return ret;
 }
 
 long
 LLSnodeLong (int List)
 {
-  return *((long *) &ListControl[List].current->next->data);
+  long ret;
+
+  memcpy (&ret, ListControl[List].current->next->data, sizeof (ret));
+  return ret;
 }
 
 void *
 LLSnodePtr (int List)
 {
-  return *((void **) &ListControl[List].current->next->data);
+  void *ret;
+
+  memcpy (&ret, ListControl[List].current->next->data, sizeof (ret));
+  return ret;
 }
 
 #ifdef FAR
 void FAR *
 LLSnodeFptr (int List)
 {
-  return *((void FAR **) &ListControl[List].current->next->data);
+  void FAR *ret;
+
+  memcpy (&ret, ListControl[List].current->next->data, sizeof (ret));
+  return ret;
 }
 #endif
 
