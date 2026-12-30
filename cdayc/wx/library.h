@@ -29,18 +29,17 @@ class Library:public Events {
 	~Library();
 	void QueueFile(wxString filename);
 	void ReadQueued(wxWindow * parent);
+	void ReadStream(std::istream &in);
 	void AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
 		      wxString description, wxString language,
 		      wxString category);
 	wxString Show(int const category, int m = 0, int d = 0, int wday =
-		      0);
+		      -1);
 	FilesToScan filestoscan;
 
       private:
 	void ReadFile(wxString fname);
 	void Metadata(std::string line);
-	void BirthdayOrGeneralEvent(std::string line);
-	void Reminder(std::string line);
 	wxString StringToWxString(std::string s);
 
 	wxString language;

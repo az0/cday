@@ -57,6 +57,7 @@
 
 #include "general.h"
 #include "library.h"
+#include "../event_date.h"
 
 
 #include <wx/listimpl.cpp>
@@ -155,25 +156,6 @@ void Library::AddEvent(int t, int y, int w, int m1, int d1, int m2, int d2,
 
 }
 
-void strip_crlf(char *line)
-{
-	/* remove trailing CR/LF */
-
-	if (strchr(line, 0x0D)) {
-		char *pszline;
-		pszline = strchr(line, 0x0D);
-		pszline[0] = '\0';
-	}
-
-	if (strchr(line, 0x0A)) {
-		char *pszline;
-		pszline = strchr(line, 0x0A);
-		pszline[0] = '\0';
-	}
-}
-
-
-
 void Library::Metadata(std::string line)
 {
 	wxString wxline(line.c_str(), wxConvUTF8);
@@ -204,134 +186,51 @@ wxString Library::StringToWxString(std::string s)
 
 
 
-void Library::BirthdayOrGeneralEvent(std::string line)
-{
-	int t;
-
-	if ('B' == line[0]) {
-		t = EVENT_BIRTHDAY;
-	} else {
-		t = EVENT_GENERAL;
-	}
-
-	long int m, d, y, w;
-	int rc;
-
-	rc = sscanf(line.substr(1, 8).c_str(), "%02ld%02ld%04ld", &m, &d, &y);
-	
-	if (2 == rc)
-	{
-		y = 0;
-	}
-
-	if (EVENT_BIRTHDAY == t || (0 == atoi(line.substr(9, 1).c_str()))) {
-		w = -1;
-	}
-
-	//todo: set w
-	
-	AddEvent(t, y, w, m, d, 0, 0, StringToWxString(line).Mid(10), language, category);
-
-}
-
-
-void Library::Reminder(std::string line)
-{
-	long int m1, d1, m2, d2, w;
-	int rc;
-
-	rc = sscanf(line.substr(1, 8).c_str(), "%02ld%02ld%02ld%02ld", &m1, &d1, &m2, &d2);
-
-	if (2 == rc)
-	{
-		// m2 is optional
-		m2 = 0;
-		// d2 is optional
-		d2 = 0;
-	}
-	
-	if (0 == atoi(line.substr(9,1).c_str())) {
-		w = -1;
-	}
-	
-	//todo: set w
-
-	AddEvent(EVENT_REMINDER, 0, w, m1, d1, m2,
-		 d2, StringToWxString(line).Mid(10), language, category);
-
-}
-
 void Library::ReadFile(wxString fname)
 {
-	std::string line;
-	int line_number = 0;
+	myLogDebug(wxT("ReadFile: ") + fname);
+	std::ifstream in(wxFNCONV(fname));
+	if (in)
+		ReadStream(in);
+}
 
-
-	myLogDebug(wxT("ReadFile: ") +fname);
-
-	// default values
+void Library::ReadStream(std::istream &in)
+{
 	language = _T("en_US");
 	character_set = _T("ISO-8859-1");
 	category = _T("general");
 
-	// open file
-
-	std::ifstream in;
-	in.open(wxFNCONV(fname), std::ios::in);
-
-	if (!in) {
-		return;
-	}
-	// read file
-	while (!in.eof()) {
-		char raw_line[10000];
-
-		line_number++;
-		in.getline(raw_line, 9999);
-		strip_crlf(raw_line);
-		line = raw_line;
-
-		// metadata?
-		Metadata(line);
-
-		// data?
-		wxRegEx re_data(_T("^(B|S|R)([0-9]{4,8})"));
-		assert(re_data.IsValid());
-		if (re_data.Matches(wxString(line.c_str(), wxConvUTF8))) {
-			char raw_line2[10000];
-
-			// Continued lines
-			do {
-				int pos = in.tellg();
-				in.getline(raw_line2, 9999);
-				strip_crlf(raw_line2);
-
-				if (strlen(raw_line2) > 10 && 'C' == raw_line2[9]) {
-					line += " " + raw_line2[10];
-				} else {
-					in.seekg(pos);
-				}
+	std::string line;
+	Event *previous = NULL;
+	while (std::getline(in, line)) {
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		if (line.size() > 10 && line[9] == 'C' && strchr("BSR", line[0])) {
+			if (previous) {
+				previous->description += wxT(" ");
+				previous->description += StringToWxString(line.substr(10));
 			}
-			while (!in.eof() && strlen(raw_line2) > 10 && 'C' == raw_line2[9]);
-			
-			switch (line[0]) {
-
-				// birthdays
-			case 'B':
-				// general events
-			case 'S':
-				BirthdayOrGeneralEvent(line);
-				break;
-
-
-				// reminders
-			case 'R':
-				Reminder(line);
-				break;
-			}
+			continue;
 		}
+
+		previous = NULL;
+		if (line.empty())
+			continue;
+		if (line[0] == 'X' || line[0] == 'x') {
+			Metadata(line);
+			continue;
+		}
+
+		event_date date;
+		if (!parse_event_date(line.c_str(), &date))
+			continue;
+		int type = line[0] == 'B' ? EVENT_BIRTHDAY :
+			   line[0] == 'R' ? EVENT_REMINDER : EVENT_GENERAL;
+		AddEvent(type, date.year, date.wday, date.m1, date.d1,
+			 date.m2, date.d2, StringToWxString(line.substr(10)),
+			 language, category);
+		previous = GetLast()->GetData();
 	}
-	in.close();
 }
 
 wxDateTime::Month IntToMonth(int m)
@@ -379,6 +278,9 @@ wxString Library::Show(int const category, int m, int d, int wday)
 		wxString s;
 
 		if (category == e->type) {
+			// wxDateTime numbers Sunday as zero.
+			if (wday >= 0 && e->wday > 0 && wday != e->wday % 7)
+				continue;
 
 			if (EVENT_REMINDER == e->type) {
 				if (0 == e->m2 || 0 == e->d2) {
@@ -410,8 +312,6 @@ wxString Library::Show(int const category, int m, int d, int wday)
 					if (!t.IsBetween(d1, d2))
 						continue;
 				}
-				if (wday > 0 && wday != e->wday && e->wday > 0)
-					continue;
 
 			} else {
 
@@ -421,8 +321,6 @@ wxString Library::Show(int const category, int m, int d, int wday)
 				if (m > 0 && m != e->m1)
 					continue;
 
-				if (wday > 0 && wday != e->wday && e->wday > 0)
-					continue;
 			}
 
 

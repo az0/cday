@@ -14,7 +14,7 @@ OBJ = $(SRC:.c=.o)
 
 # ------------------------------- make stuff ---------------------------
 
-.PHONY: all clean cdaywx test FORCE
+.PHONY: all clean cdaywx test test-wx FORCE
 all : cday
 
 data.o	: data.c data.h
@@ -45,6 +45,9 @@ text2xml : text2xml.c libcday.a cal/libcal.a misc/libmisc.a
 oldtest : testcal.c cal/libcal.a misc/libmisc.a
 	$(CC) $(CFLAGS) -o testcal testcal.c cal/libcal.a misc/libmisc.a
 	./testcal
+
+test-wx : cal/libcal.a misc/libmisc.a
+	$(MAKE) -C wx test
 
 test : unittest
 	./unittest

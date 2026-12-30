@@ -33,7 +33,7 @@ docrootdir ?= $(prefix)/share/doc
 OBJECTS = ../misc/scaldate.o ../cal/french.o ../cal/cal.o ../misc/jdn_l.o ../cal/jewish.o ../cal/julian.o ../misc/commafmt.o ../cal/maya.o ../cal/shire.o ../cal/stardate.o ./calendar.o ./configuration.o ./library.o ./general.o ./cdaywx.o 
 
 .SUFFIXES:	.o .cpp
-.PHONY: install dist tarball rpm
+.PHONY: install dist tarball rpm test
 
 all:    cdaywx
 dist:	tarball
@@ -43,6 +43,14 @@ dist:	tarball
 
 cdaywx:	$(OBJECTS)
 	$(CXX) -o cdaywx $(OBJECTS) $(WXLIBS)
+
+library.o: library.h ../event_date.h ../cal/cal.h
+
+test: test_library
+	./test_library
+
+test_library: test_library.cpp library.o general.o ../cal/cal.o ../misc/scaldate.o
+	$(CXX) $(CXXFLAGS) $(INC) -o $@ $^ $(WXLIBS)
 
 install:
 	$(INSTALL_DIR) $(DESTDIR)$(bindir)
@@ -68,4 +76,4 @@ rpm	: cday.spec dist ../cdaywx-${VERSION}.tar.bz2
 
 
 clean:
-	rm -f *.o cdaywx *.d
+	rm -f *.o cdaywx test_library *.d
