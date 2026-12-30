@@ -683,43 +683,16 @@ int main(int argc, char *argv[])
 		switch (c) {
 		case 'd':
 			{
-				int y, m, d;
-				int rc;
-
-				rc = sscanf(optarg, "%02i-%02i-%04i", &d,
-					    &m, &y);
-				if (mopts.debug)
-					printf("debug: date rc = %i\n",
-					       rc);
-				switch (rc) {
-				case 3:
+				int y, m, d, used = 0;
+				int rc = sscanf(optarg, "%2d%n-%2d%n-%4d%n",
+						&d, &used, &m, &used, &y, &used);
+				if (rc < 1 || optarg[used] != '\0')
+					criterr("bad argument for DATE %s", optarg);
+				greg.mday = d;
+				if (rc >= 2)
+					greg.month = m;
+				if (rc == 3)
 					greg.year = y;
-				case 2:
-					if (1 <= m && m <= 12) {
-						greg.month = m;
-					} else {
-						fprintf(stderr,
-							"cday: invalid month %i\n",
-							m);
-						exit(EXIT_FAILURE);
-					}
-				case 1:
-					if (1 <= d && d <= 31) {
-						greg.mday = d;
-					} else {
-						fprintf(stderr,
-							"cday: invalid day %i\n",
-							d);
-						exit(EXIT_FAILURE);
-					}
-					break;
-				case 0:
-					fprintf(stderr,
-						"cday: bad argument for DATE %s\n",
-						optarg);
-					exit(EXIT_FAILURE);
-					break;
-				}
 			}
 			break;
 

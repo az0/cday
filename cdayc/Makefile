@@ -20,7 +20,7 @@ all : cday
 data.o	: data.c data.h
 	$(CC) $(CFLAGS) -c data.c
 
-library.o : library.c library.h
+library.o : library.c library.h event_date.h cday.h cal/cal.h
 	$(CC) $(CFLAGS) -c library.c
 
 cal/libcal.a : FORCE
@@ -49,8 +49,9 @@ oldtest : testcal.c cal/libcal.a misc/libmisc.a
 test-wx : cal/libcal.a misc/libmisc.a
 	$(MAKE) -C wx test
 
-test : unittest
+test : unittest cday text2xml
 	./unittest
+	python3 test_cli.py
 
 unittest : unittest.cpp unittest.h cal/libcal.a misc/libmisc.a
 	pkg-config --exists cppunit

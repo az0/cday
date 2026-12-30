@@ -38,7 +38,7 @@
 #include <strings.h>
 #include <sys/stat.h>
 #include "scaldate.h"
-#include "cal/cal.h"
+#include "event_date.h"
 #ifdef INC_DIRPORT
 #include "dirport.h"
 #endif				/* INC_DIRPORT */
@@ -51,9 +51,6 @@ int libraries;
 int ListEvents;
 int events;
 static int CompareResult;
-
-#define	is_digit(ch) ((ch) >= '0' && (ch) <= '9')	/* from Linux kernel headers */
-
 
 #define _GNU_SOURCE
 #include "library.h"
@@ -313,26 +310,10 @@ library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 	e.pszCategory = NULL;
 
 
-	/* validate */
-
-	assert(pszMessage != NULL);
-
-	if (0 == y) {
-		if (!gregorian_check_date(2000, m1, d1)) {
-			fprintf(stderr, "cday: invalid date: %i-%i (md)\n",
-				m1, d1);
-			return 0;
-		}
-	} else if (!gregorian_check_date(y, m1, d1)) {
-		fprintf(stderr, "cday: invalid date: %i-%i-%i (ymd)\n", y,
-			m1, d1);
-		return 0;
-	}
-
 	if (!force) {
 		/* If wday specifies a day of week, compare to current day of week. */
 		if (T_BIRTHDAY != e_type && -1 != wday
-		    && wday != greg.wday) {
+		    && (unsigned) (wday % 7) != greg.wday) {
 			return 0;
 		}
 
@@ -486,20 +467,22 @@ void library_file_read(char *fname, int force)
 				}
 			}
 		}
-		if (strlen(line) > 12 && ('B' == line[0] || 'S' == line[0]
+		if (strlen(line) > 10 && ('B' == line[0] || 'S' == line[0]
 					  || 'R' == line[0])) {
 			/* birthdays, events */
 
-			int y, wday, m1, d1, m2, d2, e_type;
-			char *pszDate, *pszMessage;
+			struct event_date date;
+			int e_type;
+			char *pszMessage;
 
-			y = 0;
-			wday = m1 = d1 = d2 = m2 = e_type = -1;
-
-			if (is_digit(line[9]))
-				wday = atoi(&line[9]);
-
-			pszMessage = malloc(strlen(&line[10]) + 1);
+			if (!parse_event_date(line, &date)) {
+				fprintf(stderr, "cday: %s: invalid event date: %.10s\n",
+					fname, line);
+				continue;
+			}
+			e_type = line[0] == 'B' ? T_BIRTHDAY :
+				 line[0] == 'R' ? T_REMINDER : T_EVENT;
+			pszMessage = strdup(line + 10);
 
 			if (NULL == pszMessage) {
 				fprintf(stderr,
@@ -508,60 +491,19 @@ void library_file_read(char *fname, int force)
 				return;
 			}
 
-			strncpy(pszMessage, &line[10], strlen(&line[10]));
-
-			pszMessage[strlen(&line[10])] = '\0';
-
-			if ('B' == line[0]) {
-				e_type = T_BIRTHDAY;
-			} else if ('S' == line[0]) {
-				e_type = T_EVENT;
-			} else if ('R' == line[0]) {
-				e_type = T_REMINDER;
-			}
-
-			pszDate = &line[1];
-			pszDate[8] = '\0';
-
-			if (T_EVENT == e_type || T_BIRTHDAY == e_type) {
-				char szMonth[3], szDay[3], szYear[5];
-
-				/* date format: MMDD[YYYY] */
-				memcpy(szMonth, pszDate, 2);
-				szMonth[2] = '\0';
-				memcpy(szDay, pszDate + 2, 2);
-				szDay[2] = '\0';
-				memcpy(szYear, pszDate + 4, 4);
-				szYear[4] = '\0';
-
-				m1 = atoi(szMonth);
-				d1 = atoi(szDay);
-				y = atoi(szYear);
-
-			} else if (T_REMINDER == e_type) {
-				int rc;
-
-				/* date format: MMDD[MMDD] */
-				rc = sscanf(pszDate, "%02i%02i%02i%02i",
-					    &m1, &d1, &m2, &d2);
-				if (rc < 4) {
-					m2 = d2 = -1;
-				}
-			}
-
-			/* check if contined */
+			/* Check for continuation lines. */
 
 			fpos = ftell(in);
 
 			while (NULL != fgets(line, MAX_FGETS_READ, in)) {
 				char *pszMessage2;
 
-				if (strlen(line) <= 9 || 'C' != line[9])
+				if (strlen(line) <= 9 || !strchr("BSR", line[0]) || 'C' != line[9])
 					break;
 
 				strip_crlf(line);
 
-				if (strlen(line) > 12) {
+				if (strlen(line) > 10) {
 					pszMessage2 =
 					    malloc(strlen(pszMessage) + 1 +
 						   1 + strlen(&line[10]));
@@ -588,7 +530,10 @@ void library_file_read(char *fname, int force)
 
 			/* save event */
 
-			library_entry_add(e_type, y, wday, m1, d1, m2, d2,
+			library_entry_add(e_type, date.year, date.wday,
+					  date.m1, date.d1,
+					  date.m2 ? date.m2 : -1,
+					  date.d2 ? date.d2 : -1,
 					  pszMessage, szLanguage,
 					  szCharset, szCategory, force);
 

@@ -1,0 +1,44 @@
+"""End-to-end checks for the CDAY command-line tools."""
+
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parent
+
+
+class CommandTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.directory = Path(tmp.name)
+        self.library = self.directory / 'test.own'
+        self.xml = self.directory / 'test.xml'
+
+    def run_tool(self, tool, *args, **kwargs):
+        return subprocess.run([ROOT / tool, *args], cwd=self.directory,
+                              capture_output=True, text=True, **kwargs)
+
+    def test_dates(self):
+        self.library.write_text(
+            'R0809     August reminder\n'
+            'R01010809 January to August\n'
+            'R01010839 Invalid end day\n'
+            'R010109   Partial range\n'
+            'S0809    7123 on Sunday\n'
+            'S0809    1Only on Monday\n')
+        result = self.run_tool('cday', '-d', '09-08-2026', self.library, check=True)
+        self.assertIn('August reminder', result.stdout)
+        self.assertIn('January to August', result.stdout)
+        self.assertIn('123 on Sunday', result.stdout)
+        self.assertNotIn('Only on Monday', result.stdout)
+        self.assertNotIn('Invalid end day', result.stdout)
+        self.assertNotIn('Partial range', result.stdout)
+        for date in ('29-02-2023', '10-11-2026junk', '09-', ''):
+            with self.subTest(date=date):
+                self.assertNotEqual(self.run_tool('cday', '-d', date).returncode, 0)
+
+
+if __name__ == '__main__':
+    unittest.main()
