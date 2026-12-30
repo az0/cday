@@ -236,13 +236,30 @@ static int ran_today(void)
 		criterr("cannot expand ~/.cday");
 	}
 
+	/* The GUI stores its configuration in ~/.cday. Older CLI installs
+	 * use that path as a regular file, which we continue to honor. */
+	const char *path = we.we_wordv[0];
+	if (mkdir(path, 0700) < 0 && errno != EEXIST)
+		criterr("cannot create ~/.cday: %s", strerror(errno));
+	int dir = open(path, O_DIRECTORY | O_RDONLY | O_NOFOLLOW);
 	int flags = O_WRONLY | O_NOFOLLOW | O_NONBLOCK;
-	int fd = open(we.we_wordv[0], flags | O_CREAT | O_EXCL, 0600);
-	int created = fd >= 0;
-	if (!created && errno == EEXIST)
-		fd = open(we.we_wordv[0], flags);
-	if (fd < 0)
-		criterr("cannot open ~/.cday: %s", strerror(errno));
+	int created = 0;
+	int fd;
+	if (dir >= 0) {
+		fd = openat(dir, "last-run", flags | O_CREAT | O_EXCL, 0600);
+		created = fd >= 0;
+		if (!created && errno == EEXIST)
+			fd = openat(dir, "last-run", flags);
+		if (fd < 0)
+			criterr("cannot open ~/.cday/last-run: %s", strerror(errno));
+		close(dir);
+	} else {
+		if (errno != ENOTDIR)
+			criterr("cannot access ~/.cday: %s", strerror(errno));
+		fd = open(path, flags);
+		if (fd < 0)
+			criterr("cannot open ~/.cday: %s", strerror(errno));
+	}
 	wordfree(&we);
 
 	int already_ran = 0;
@@ -251,9 +268,9 @@ static int ran_today(void)
 		struct stat st;
 		struct tm last, today;
 		if (fcntl(fd, F_SETLKW, &lock) < 0 || fstat(fd, &st) < 0)
-			criterr("cannot check ~/.cday: %s", strerror(errno));
+			criterr("cannot check daily marker: %s", strerror(errno));
 		if (!S_ISREG(st.st_mode))
-			criterr("~/.cday is not a regular file");
+			criterr("daily marker is not a regular file");
 
 		time_t now = time(NULL);
 		if (now == (time_t)-1 || !localtime_r(&now, &today) ||
@@ -261,10 +278,10 @@ static int ran_today(void)
 			criterr("cannot determine last run date");
 		already_ran = last.tm_year == today.tm_year && last.tm_yday == today.tm_yday;
 		if (!already_ran && futimens(fd, NULL) < 0)
-			criterr("cannot update ~/.cday: %s", strerror(errno));
+			criterr("cannot update daily marker: %s", strerror(errno));
 	}
 	if (close(fd) < 0)
-		criterr("cannot close ~/.cday: %s", strerror(errno));
+		criterr("cannot close daily marker: %s", strerror(errno));
 	return already_ran;
 }
 

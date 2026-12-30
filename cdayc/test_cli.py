@@ -98,7 +98,7 @@ class CommandTests(unittest.TestCase):
                                  env=dict(os.environ, HOME=str(self.directory)),
                                  check=True).stdout
 
-        marker = self.directory / '.cday'
+        marker = self.directory / '.cday' / 'last-run'
         self.assertTrue(run_daily())
         self.assertEqual(run_daily(), '')
         marker.write_text('preserve this')
@@ -106,6 +106,17 @@ class CommandTests(unittest.TestCase):
         self.assertTrue(run_daily())
         self.assertEqual(run_daily(), '')
         self.assertEqual(marker.read_text(), 'preserve this')
+
+    def test_legacy_daily_marker(self):
+        marker = self.directory / '.cday'
+        marker.write_text('legacy')
+        os.utime(marker, (1, 1))
+        env = dict(os.environ, HOME=str(self.directory))
+        self.assertTrue(self.run_tool('cday', '-o', '-h', 'events', env=env,
+                                      check=True).stdout)
+        self.assertEqual(self.run_tool('cday', '-o', '-h', 'events', env=env,
+                                       check=True).stdout, '')
+        self.assertEqual(marker.read_text(), 'legacy')
 
 
 if __name__ == '__main__':
