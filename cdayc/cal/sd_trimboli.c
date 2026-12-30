@@ -35,6 +35,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #include <math.h>
 
@@ -128,7 +129,7 @@ int sd_dst(int month, int day, int year)
 	time_t t;
 	struct tm *my_tm;
 
-	my_tm = malloc(sizeof(struct tm));
+	my_tm = calloc(1, sizeof(struct tm));
 
 	if (NULL == my_tm) {
 		return -1;
@@ -151,16 +152,17 @@ int sd_dst(int month, int day, int year)
 /* float sd_fraction_of_day(int month, int day, int day_of_week) */
 float sd_fraction_of_day(const struct tm *gmt_now)
 {
-	struct tm gmt_first;
+	struct tm gmt_first, gmt_now_copy;
 	time_t t_first, t_now;
 
-	t_now = mktime(gmt_now);
+	memcpy(&gmt_now_copy, gmt_now, sizeof(struct tm));
+	memcpy(&gmt_first, gmt_now, sizeof(struct tm));
+
+	t_now = mktime(&gmt_now_copy);
 
 	if ((time_t) - 1 == t_now) {
 		return -1;
 	}
-
-	memcpy(&gmt_first, gmt_now, sizeof(struct tm));
 
 	gmt_first.tm_sec = 0;
 	gmt_first.tm_min = 0;
@@ -218,7 +220,7 @@ char *sd_gets(const struct tm *tm_now)
 
 	days = sd_getdays(tm_now);
 	sd = sd_sd(days);
-	sprintf(szSD, "%5.2f", sd);
+	snprintf(szSD, sizeof(szSD), "%5.2f", sd);
 
 	return ((char *) &szSD);
 

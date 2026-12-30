@@ -20,9 +20,13 @@ static char *text[] = {"th", "st", "nd", "rd"};
 
 char *ordinal_text(int number)
 {
-      if (((number %= 100) > 9 && number < 20) || (number %= 10) > 3)
-            number = 0;
-      return text[number];
+      unsigned int n;
+
+      n = number < 0 ? 0U - (unsigned int)number : (unsigned int)number;
+      n %= 100;
+      if (((n > 9 && n < 20) || (n %= 10) > 3))
+            n = 0;
+      return text[n];
 }
 
 #ifdef TEST

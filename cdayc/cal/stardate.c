@@ -323,7 +323,7 @@ char const *sdout(intdate const *dt)
 	uint1 isneg;
 	uint32 nissue, integer;
 	uint64 frac;
-	static char ret[18];
+	static char ret[32];
 	if (uint64le(tngepoch, dt->sec))
 		return tngsdout(dt);
 	isneg = uint64lt(dt->sec, ufpepoch);
@@ -364,7 +364,7 @@ char const *sdout(intdate const *dt)
 			}
 		}
 	}
-	(void) snprintf(ret, 18, "[%s%lu]%04lu", "-" + !isneg, nissue, integer);
+	(void) snprintf(ret, sizeof(ret), "[%s%lu]%04lu", "-" + !isneg, nissue, integer);
 	if (sddigits) {
 		char *ptr = strchr(ret, 0);
 		/* At this point, frac is a fractional part of a unit, in the range *
@@ -375,7 +375,9 @@ char const *sdout(intdate const *dt)
 		 * values yields an algorithm of multiplying by 125 and dividing by *
 		 * (2^32*108).                                                      */
 		frac = uint64div(uint64mul(frac, 125UL), 108UL);
-		sprintf(ptr, ".%06lu", uint64hval(frac));
+		snprintf(ptr, ret + sizeof(ret) - ptr, ".%06lu", uint64hval(frac));
+		if (sddigits > 6)
+			sddigits = 6;
 		ptr[sddigits + 1] = 0;
 	}
 	return ret;
@@ -398,11 +400,13 @@ static char const *tngsdout(intdate const *dt)
 	l = uint64mul(uint64mk(0, dt->frac), 125000000UL);
 	h = uint64add(h, uint64mk(0, uint64hval(l)));
 	h = uint64div(h, 27UL * 146097UL);
-	(void) snprintf(ret, UINT64_DIGITS + 15, "[%s]%05lu", uint64str(nissue, 10, 1),
+	(void) snprintf(ret, sizeof(ret), "[%s]%05lu", uint64str(nissue, 10, 1),
 			uint64lval(uint64div(h, 1000000UL)));
 	if (sddigits) {
 		char *ptr = strchr(ret, 0);
-		sprintf(ptr, ".%06lu", uint64mod(h, 1000000UL));
+		snprintf(ptr, ret + sizeof(ret) - ptr, ".%06lu", uint64mod(h, 1000000UL));
+		if (sddigits > 6)
+			sddigits = 6;
 		ptr[sddigits + 1] = 0;
 	}
 	return ret;

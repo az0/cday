@@ -19,47 +19,46 @@ size_t commafmt(char   *buf,            /* Buffer for formatted string  */
                 int     bufsize,        /* Size of buffer               */
                 long    N)              /* Number to convert            */
 {
-      int len = 1, posn = 1, sign = 1;
-      char *ptr = buf + bufsize - 1;
+      char digits[3 * sizeof(long) + 2];
+      unsigned long magnitude;
+      size_t digit_count = 0, digit_index = 0, len, pos;
+      int negative = 0L > N;
 
-      if (2 > bufsize)
+      if (1 > bufsize)
+            return 0;
+
+      magnitude = (unsigned long)N;
+      if (negative)
+            magnitude = 0UL - magnitude;
+
+      do
       {
-ABORT:      *buf = NUL;
+            digits[digit_count++] = (char)((magnitude % 10L) + '0');
+            magnitude /= 10L;
+      } while (0UL != magnitude);
+
+      len = digit_count + (digit_count - 1) / 3 + negative;
+      if ((int)len >= bufsize)
+      {
+            *buf = NUL;
             return 0;
       }
 
-      *ptr-- = NUL;
-      --bufsize;
-      if (0L > N)
+      pos = len;
+      buf[pos] = NUL;
+      while (digit_index < digit_count)
       {
-            sign = -1;
-            N = -N;
-      }
+            int group;
 
-      for ( ; len <= bufsize; ++len, ++posn)
-      {
-            *ptr-- = (char)((N % 10L) + '0');
-            if (0L == (N /= 10L))
-                  break;
-            if (0 == (posn % 3))
-            {
-                  *ptr-- = ',';
-                  ++len;
-            }
-            if (len >= bufsize)
-                  goto ABORT;
+            for (group = 0; group < 3 && digit_index < digit_count; ++group)
+                  buf[--pos] = digits[digit_index++];
+            if (digit_index < digit_count)
+                  buf[--pos] = ',';
       }
+      if (negative)
+            buf[--pos] = '-';
 
-      if (0 > sign)
-      {
-            if (len >= bufsize)
-                  goto ABORT;
-            *ptr-- = '-';
-            ++len;
-      }
-
-      memmove(buf, ++ptr, len + 1);
-      return (size_t)len;
+      return len;
 }
 
 #ifdef TEST

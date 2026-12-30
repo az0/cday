@@ -94,8 +94,10 @@ int fnSplit(char *spec,             /* Original file spec       a */
       if (':' == spec[1])
       {
             if (drive)
+            {
                   strncpy(drive, spec, 2);
-            drive[2] = NUL;
+                  drive[2] = NUL;
+            }
             d += 2;
             ret_code |= Drive_;
       }
