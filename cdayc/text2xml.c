@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 
+#include "lls.h"
 #include "library.h"
 #include "sniptype.h"
 
@@ -59,7 +60,7 @@ int library_write_xml(char *out_file)
 
 	if (!LLSnodePtr2First(ListEvents)) {
 		fprintf(stderr, T2X_ERR "no events\n");
-		return;
+		return 1;
 	}
 
 	f_out = fopen(out_file, "w");
@@ -96,7 +97,7 @@ int library_write_xml(char *out_file)
 		}
 
 		if ((iconv_t) (-1) == cd) {
-			if (errno = EINVAL) {
+			if (errno == EINVAL) {
 				fprintf(stderr,
 					"cday: conversion from %s to UTF-8 not available",
 					e.pszCharset);
@@ -108,21 +109,24 @@ int library_write_xml(char *out_file)
 		}
 
 		i = strlen(e.pszMessage);
-		o = i * 2;
+		o = i * 4;
 
 		pszMessage = malloc(o + 1);
 		if (NULL == pszMessage) {
 			perror("malloc");
-			return FALSE;
+			iconv_close(cd);
+			fclose(f_out);
+			return 1;
 		}
 		wrptr = (char *) pszMessage;
 
-		if (-1 == iconv(cd, &e.pszMessage, &i, &wrptr, &o)) {
+		if ((size_t) -1 == iconv(cd, &e.pszMessage, &i, &wrptr, &o)) {
 			fprintf(stderr, "cday: iconv() failed\n");
 			free(pszMessage);
+			iconv_close(cd);
 			continue;
 		}
-		*((wchar_t *) wrptr) = L'\0';
+		*wrptr = '\0';
 
 		iconv_close(cd);
 
@@ -200,12 +204,13 @@ int library_write_xml(char *out_file)
 
 	fclose(f_out);
 
+	return 0;
 
 }				/* convert() */
 
 int main(int argc, char *argv[])
 {
-	mopts.debug = TRUE;
+	mopts.debug = 1;
 
 	LLSsystemInit(3);
 	ListEvents = LLScreate(sizeof(EVENT));
@@ -221,11 +226,11 @@ int main(int argc, char *argv[])
 
 	if (!file_exists(argv[1])) {
 		fprintf(stderr, T2X_ERR "input file does not exist: %s",
-			in_file);
+			argv[1]);
 		return 1;
 	}
 
-	library_file_read(argv[1], TRUE);
+	library_file_read(argv[1], 1);
 
 	library_write_xml(argv[2]);
 
