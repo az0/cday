@@ -52,7 +52,7 @@ int ListEvents;
 int events;
 static int CompareResult;
 
-#define	is_digit(ch) (((ch)>=(unsigned)'0'&&(ch)<=(unsigned)'9')?1:0)	/* from Linux kernel headers */
+#define	is_digit(ch) ((ch) >= '0' && (ch) <= '9')	/* from Linux kernel headers */
 
 
 #define _GNU_SOURCE
@@ -63,6 +63,10 @@ int file_exists(char *fname)
 	int rc;
 
 	rc = stat(fname, &stat_buf);
+
+	if (0 != rc) {
+		return 0;
+	}
 
 	/* return if file is not a standard file */
 
@@ -76,16 +80,11 @@ static void strip_crlf(char *line)
 
 	/* remove trailing CR/LF */
 
-	if (strchr(line, 0x0D)) {
-		char *pszline;
-		pszline = strchr(line, 0x0D);
-		pszline[0] = '\0';
-	}
+	{
+		char *pszline = strpbrk(line, "\r\n");
 
-	if (strchr(line, 0x0A)) {
-		char *pszline;
-		pszline = strchr(line, 0x0A);
-		pszline[0] = '\0';
+		if (NULL != pszline)
+			pszline[0] = '\0';
 	}
 }
 
@@ -210,7 +209,11 @@ static void library_file_queue(char *fname)
 
 	strcpy(l.fname, fname);
 
-	LLSnodeAddFrom(ListLibraries, &l);
+	if (ERR_MEMORY == LLSnodeAddFrom(ListLibraries, &l)) {
+		free(l.fname);
+		return;
+	}
+	libraries++;
 
 }				/* library_file_queue () */
 
@@ -241,7 +244,7 @@ void library_file_read_queued(void)
 void library_file_add(char *fname, int force)
 {
 	glob_t globbuf;
-	int i;
+	size_t i;
 	int rc;
 
 
@@ -272,18 +275,19 @@ static int date_between(unsigned int mon, unsigned int day, unsigned int b_mon,
 	// use scalar value for current, beginning, and ending
 	b = ymd_to_scalar(2000, b_mon, b_day);
 	c = ymd_to_scalar(2000, mon, day);
-	e = ymd_to_scalar(2000, e_mon, e_day);
 
 	if (-1 == e_mon || -1 == e_day) {
 		/* single day */
 		return (b == c);
+	}
+
+	e = ymd_to_scalar(2000, e_mon, e_day);
+
+	/* date range */
+	if (e >= b) {
+		return (b <= c && c <= e);
 	} else {
-		/* date range */
-		if (e >= b) {
-			return (b <= c && c <= e);
-		} else {
-			return (e <= c && c <= b);
-		}
+		return (e <= c && c <= b);
 	}
 }
 
@@ -304,13 +308,16 @@ library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 	e.type = e.year = 0;
 	e.m1 = e.d1 = e.d2 = e.m2 = e.wday = -1;
 	e.pszMessage = NULL;
+	e.pszLanguage = NULL;
+	e.pszCharset = NULL;
+	e.pszCategory = NULL;
 
 
 	/* validate */
 
 	assert(pszMessage != NULL);
 
-	if (0 == e.year) {
+	if (0 == y) {
 		if (!gregorian_check_date(2000, m1, d1)) {
 			fprintf(stderr, "cday: invalid date: %i-%i (md)\n",
 				m1, d1);
@@ -384,14 +391,32 @@ library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 	}
 	strcpy(e.pszCharset, pszCharset);
 
+	e.pszCategory = malloc(strlen(pszCategory) + 1);
+	if (NULL == e.pszCategory) {
+		fprintf(stderr,
+			"error: unable to allocate %i bytes memory\n",
+			(int) strlen(pszCategory) + 1);
+		free(e.pszMessage);
+		free(e.pszLanguage);
+		free(e.pszCharset);
+		return 0;
+	}
+	strcpy(e.pszCategory, pszCategory);
+
 	/* add record */
-	LLSnodeAppendFrom(ListEvents, &e);
+	if (ERR_MEMORY == LLSnodeAppendFrom(ListEvents, &e)) {
+		free(e.pszMessage);
+		free(e.pszLanguage);
+		free(e.pszCharset);
+		free(e.pszCategory);
+		return 0;
+	}
 	events++;
 
 	return 1;
 }
 
-static void library_file_read(char *fname, int force)
+void library_file_read(char *fname, int force)
 {
 	FILE *in;
 	char line[MAX_FGETS_READ], szLanguage[30], szCharset[30],
@@ -445,15 +470,15 @@ static void library_file_read(char *fname, int force)
 
 				if (0 == strcmp(&line[1], "language")) {
 					strncpy(szLanguage, value, 29);
-					szLanguage[30] = '\0';
+					szLanguage[29] = '\0';
 				} else if (0 ==
 					   strcmp(&line[1], "charset")) {
 					strncpy(szCharset, value, 29);
-					szCharset[30] = '\0';
+					szCharset[29] = '\0';
 				} else if (0 ==
 					   strcmp(&line[1], "category")) {
 					strncpy(szCategory, value, 29);
-					szCategory[30] = '\0';
+					szCategory[29] = '\0';
 				} else {
 					fprintf(stderr,
 						"cday: %s line %i: bad code %s for X\n",
@@ -479,6 +504,7 @@ static void library_file_read(char *fname, int force)
 			if (NULL == pszMessage) {
 				fprintf(stderr,
 					"cday: memory allocation error\n");
+				fclose(in);
 				return;
 			}
 
@@ -498,22 +524,19 @@ static void library_file_read(char *fname, int force)
 			pszDate[8] = '\0';
 
 			if (T_EVENT == e_type || T_BIRTHDAY == e_type) {
-				int rc;
 				char szMonth[3], szDay[3], szYear[5];
 
 				/* date format: MMDD[YYYY] */
-				/* rc = sscanf (pszDate, "%02i%02i%0004i", &m1, &d1, &y); */
-				rc = sscanf(pszDate, "%02s%02s%04s",
-					    szMonth, szDay, szYear);
+				memcpy(szMonth, pszDate, 2);
+				szMonth[2] = '\0';
+				memcpy(szDay, pszDate + 2, 2);
+				szDay[2] = '\0';
+				memcpy(szYear, pszDate + 4, 4);
+				szYear[4] = '\0';
 
 				m1 = atoi(szMonth);
 				d1 = atoi(szDay);
 				y = atoi(szYear);
-
-				if (2 == rc) {
-					y = 0;
-					/* fprintf (stderr, "cday: debug: rc != 3, s=%s, y =%i\n", pszDate, y); */
-				}
 
 			} else if (T_REMINDER == e_type) {
 				int rc;
@@ -533,7 +556,7 @@ static void library_file_read(char *fname, int force)
 			while (NULL != fgets(line, MAX_FGETS_READ, in)) {
 				char *pszMessage2;
 
-				if ('C' != line[9])
+				if (strlen(line) <= 9 || 'C' != line[9])
 					break;
 
 				strip_crlf(line);
@@ -545,6 +568,7 @@ static void library_file_read(char *fname, int force)
 					if (NULL == pszMessage2) {
 						perror("malloc");
 						free(pszMessage);
+						fclose(in);
 						return;
 					}
 					sprintf(pszMessage2, "%s %s",
