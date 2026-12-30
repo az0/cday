@@ -21,7 +21,7 @@
 
 #include <string.h>
 #include <stdlib.h>
-#include "filnames.h"
+#include "fnsplit.h"
 
 /******************************************************************/
 /*                                                                */
@@ -37,7 +37,7 @@
 /*                                                                */
 /******************************************************************/
 
-Boolean_T has_wild(char *pname)
+Boolean_T has_wild(const char *pname)
 {
       if (NULL != strchr(pname, '*') || NULL != strchr(pname, '?'))
             return True_;
@@ -78,7 +78,7 @@ Boolean_T has_wild(char *pname)
    org: path, drive, direct, name, ext 
    #define fnsplit(a, b, c, d, e)     fnSplit(a, b, NULL, c, NULL d, e) */
 
-int fnSplit(char *spec,             /* Original file spec       a */
+int fnSplit(const char *spec,             /* Original file spec       a */
             char *drive,            /* Drive spec               b */
             char *pname,            /* Path w/ drive spec         */
             char *path,             /* Path spec                c */
@@ -87,15 +87,15 @@ int fnSplit(char *spec,             /* Original file spec       a */
             char *ext)              /* File extension           e */
 {
       int ret_code = 0;
-      char *d = spec, *p, *e;
+      const char *d = spec, *p, *e;
 
 /*     unix2dos(spec); */
 
-      if (':' == spec[1])
+      if (*spec && ':' == spec[1])
       {
             if (drive)
             {
-                  strncpy(drive, spec, 2);
+                  memcpy(drive, spec, 2);
                   drive[2] = NUL;
             }
             d += 2;
@@ -109,17 +109,19 @@ int fnSplit(char *spec,             /* Original file spec       a */
 
       if (NULL != (p = strrchr(d, '\\')))
       {
-            char ch;
-
-            ch = *(++p);
-            *p = NUL;
+            ++p;
             if (path)
-                  strcpy(path, d);
+            {
+                  memcpy(path, d, p - d);
+                  path[p - d] = NUL;
+            }
             if (pname)
-                  strcpy(pname, spec);
-            if (has_wild(d))
+            {
+                  memcpy(pname, spec, p - spec);
+                  pname[p - spec] = NUL;
+            }
+            if (strcspn(d, "*?") < (size_t)(p - d))
                   ret_code |= Wildpath_;
-            *p = ch;
             ret_code |= Directory_;
       }
       else
@@ -128,9 +130,8 @@ int fnSplit(char *spec,             /* Original file spec       a */
                   *path = NUL;
             if (pname)
             {
-                  if (drive)
-                        strcpy(pname, drive);
-                  else  *pname = NUL;
+                  memcpy(pname, spec, d - spec);
+                  pname[d - spec] = NUL;
             }
             p = d;
 
@@ -168,10 +169,11 @@ int fnSplit(char *spec,             /* Original file spec       a */
             ret_code |= Filename_;
       if (NULL != (e = strrchr(p, '.')))
       {
-            *e = NUL;
             if (name)
-                  strcpy(name, p);
-            *e = '.';
+            {
+                  memcpy(name, p, e - p);
+                  name[e - p] = NUL;
+            }
             if (ext)
                   strcpy(ext, e);
             ret_code |= Extension_;
@@ -258,10 +260,11 @@ char *fnMerge(char *spec,                 /* File spec buffer      a */
 
 #include <stdio.h>
 
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
       char pname[FILENAME_MAX], drive[3], path[FILENAME_MAX];
-      char fname[13], name[9], ext[4], fullname[FILENAME_MAX];
+      char fname[FILENAME_MAX], name[FILENAME_MAX], ext[FILENAME_MAX];
+      char fullname[FILENAME_MAX + 2];
       char ret[100];
 
 
@@ -269,10 +272,10 @@ main(int argc, char *argv[])
       printf("ret = ``%s''\n", ret);
 
 
-      if (2 > argc)
+      if (2 > argc || strlen(argv[1]) > FILENAME_MAX - 2)
       {
             puts("\aUsage: FNSTST [d:][path\\][file][.ext]");
-            abort();
+            return EXIT_FAILURE;
       }
       printf("fnSplit(%s) returned \n", argv[1]);
       printf("%X\n",

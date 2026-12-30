@@ -31,6 +31,7 @@
 #include <string>
 
 #include "datetime.h"
+#include "fnsplit.h"
 #include "unittest.h"
 #include "maya.h"
 #include "scaldate.h"
@@ -206,6 +207,25 @@ void CalendarsTestCase::stardate()
 	CPPUNIT_ASSERT_DOUBLES_EQUAL(45015.0 / 86400, sd_fraction_of_day(&utc), 1e-6);
 }
 
+
+CPPUNIT_TEST_SUITE_REGISTRATION( FilenameTestCase );
+
+void FilenameTestCase::split()
+{
+	char drive[3], path[32], name[32], ext[32], merged[64];
+	CPPUNIT_ASSERT_EQUAL(0, fnSplit("", drive, NULL, path, NULL, name, ext));
+	CPPUNIT_ASSERT(!*drive && !*path && !*name && !*ext);
+	CPPUNIT_ASSERT_EQUAL(Drive_ | Filename_,
+			     fnSplit("C:file", NULL, path, NULL, NULL, name, NULL));
+	CPPUNIT_ASSERT_EQUAL(std::string("C:"), std::string(path));
+	CPPUNIT_ASSERT_EQUAL(std::string("file"), std::string(name));
+
+	const char *spec = "C:\\dir\\*.all";
+	CPPUNIT_ASSERT_EQUAL(Drive_ | Directory_ | Filename_ | Extension_ | Wildname_,
+			     fnSplit(spec, drive, NULL, path, NULL, name, ext));
+	fnMerge(merged, drive, NULL, path, NULL, name, ext);
+	CPPUNIT_ASSERT_EQUAL(std::string(spec), std::string(merged));
+}
 
 int main ()
 {

@@ -58,5 +58,15 @@ protected:
 	void stardate();		
 };
 
+class FilenameTestCase : public CPPUNIT_NS::TestFixture
+{
+	CPPUNIT_TEST_SUITE( FilenameTestCase );
+	CPPUNIT_TEST( split );
+	CPPUNIT_TEST_SUITE_END();
+
+protected:
+	void split();
+};
+
 #endif
 
