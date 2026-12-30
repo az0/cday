@@ -45,6 +45,8 @@ cdaywx:	$(OBJECTS)
 	$(CXX) -o cdaywx $(OBJECTS) $(WXLIBS)
 
 library.o: library.h ../event_date.h ../cal/cal.h
+calendar.o: calendar.h configuration.h ../cal/stardate.h
+configuration.o cdaywx.o: cdaywx.h configuration.h library.h
 
 test: test_library
 	./test_library

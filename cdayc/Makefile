@@ -36,17 +36,17 @@ libcday.a : $(OBJ)
 cdaywx : cal/libcal.a misc/libmisc.a
 	$(MAKE) -C wx
 
-cday : cday.c cday.h libcday.a cal/libcal.a misc/libmisc.a
+cday : cday.c cday.h library.h libcday.a cal/libcal.a misc/libmisc.a
 	$(CC) $(CFLAGS) -o cday cday.c libcday.a cal/libcal.a misc/libmisc.a
 
-text2xml : text2xml.c libcday.a cal/libcal.a misc/libmisc.a
+text2xml : text2xml.c library.h cday.h libcday.a cal/libcal.a misc/libmisc.a
 	$(CC) $(CFLAGS) -o text2xml text2xml.c libcday.a misc/libmisc.a cal/libcal.a
 
 oldtest : testcal.c cal/libcal.a misc/libmisc.a
 	$(CC) $(CFLAGS) -o testcal testcal.c cal/libcal.a misc/libmisc.a
 	./testcal
 
-test-wx : cal/libcal.a misc/libmisc.a
+test-wx : cdaywx
 	$(MAKE) -C wx test
 
 test : unittest cday text2xml
