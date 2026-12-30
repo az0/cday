@@ -1,8 +1,10 @@
 """End-to-end checks for the CDAY command-line tools."""
 
+import os
 from pathlib import Path
 import subprocess
 import tempfile
+import termios
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -66,6 +68,19 @@ class CommandTests(unittest.TestCase):
             if output.exists():
                 result = self.run_tool('text2xml', self.library, output)
                 self.assertNotEqual(result.returncode, 0)
+
+    @unittest.skipUnless(hasattr(termios, 'tcsetwinsize'), 'needs terminal sizing')
+    def test_narrow_terminal(self):
+        self.library.write_text('S01011999 Café continued\n')
+        master, slave = os.openpty()
+        self.addCleanup(os.close, master)
+        self.addCleanup(os.close, slave)
+        for columns in (8, 10, 13, 80):
+            with self.subTest(columns=columns):
+                termios.tcsetwinsize(slave, (24, columns))
+                result = self.run_tool('cday', '-d', '01-01-2026', self.library,
+                                       stdin=slave, check=True)
+                self.assertIn('In 1999 Café continued', ' '.join(result.stdout.split()))
 
 
 if __name__ == '__main__':

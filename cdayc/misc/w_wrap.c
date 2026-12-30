@@ -41,11 +41,6 @@
 **            track of how many spaces they take up.  If this is set to
 **            zero, each tab will be replaced with a single space.
 **
-**  Other procedures:
-**      int get_word(char *string);
-**          returns the number of characters in the next word in string,
-**          including leading white-space characters.
-**
 **  This compiles without warnings and runs with the following compilers:
 **      MS Quick C 2.51:
 **      Borland C++ 2.0:            either as C or C++
@@ -63,9 +58,7 @@
 #include <ctype.h>
 #include "w_wrap.h"
 
-static int tab_size = 0;                  /* size to consider tabs as */
-
-static size_t get_word(char *string);     /* returns size of next word*/
+static size_t tab_size;
 
 void set_tab_size(size_t size)
 {
@@ -74,56 +67,46 @@ void set_tab_size(size_t size)
 
 char *word_wrap(char *string, size_t line_len)
 {
-      size_t len,                         /* length of current word */
-	     current_len = 0;             /* current length of line */
-      size_t start_line = 0;              /* index of beginning if line */
+      char *p = string;
+      size_t columns = 0;
 
-      while (0 != (len = get_word(&string[current_len + start_line])))
+      while (*p)
       {
-	    if (current_len + len < line_len)
-		  current_len += len;
-	    else
-	    {
-		  string[start_line+current_len] = '\n';
-		  start_line += current_len + 1;
-		  current_len = 0;
-	    }
+            char *spaces = p, *word;
+            size_t word_len;
+            int has_word = columns != 0;
+
+            while (isspace((unsigned char)*p))
+            {
+                  if (*p == '\n' || (*p == '\t' && !tab_size))
+                        *p = ' ';
+                  columns += *p == '\t' ? tab_size : 1;
+                  ++p;
+            }
+            word = p;
+            while (*p && !isspace((unsigned char)*p))
+                  ++p;
+            word_len = p - word;
+
+            /* Break only at whitespace. A long word gets its own line. */
+            if (has_word && word_len && word > spaces &&
+                (columns >= line_len || word_len > line_len - columns))
+            {
+                  word[-1] = '\n';
+                  columns = 0;
+            }
+            columns += word_len;
       }
       return string;
 }
-
-static size_t get_word(char *string)
-{
-      register int i = 0, word_len = 0;
-
-      if (!string[0])
-	    return 0;
-      while (isspace((unsigned char)string[i]))
-      {
-	    if ('\t' == string[i])
-	    {
-		  if (0 == tab_size)
-                        string[i] = ' ';
-                  else  word_len += tab_size-1;
-            }
-            else if ('\n' == string[i])
-                  string[i]=' ';
-            word_len++;
-            i++;
-      }
-      while (string[i] && !isspace((unsigned char)string[i++]))
-	    word_len++;
-      return word_len;
-}
-
 
 #ifdef TEST
 
 #include "w_wrap.h"
 
-main()
+int main(void)
 {
-      char *string =
+      char string[] =
             "This is a long line\nto be wrapped by the w_wrap function. "
             "Hopefully, things will work correctly and it will be wrapped "
             "between words.  On the other hand, maybe I should hope that it "
