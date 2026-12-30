@@ -35,9 +35,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <time.h>
-#include <math.h>
+#include "stardate.h"
 
 /* Uncomment here to test SD */
 /* #define TEST_SD */
@@ -148,44 +146,12 @@ int sd_dst(int month, int day, int year)
 
 }
 
-/* fix me: should this adjust for time zones, DST, and non-24 days (DST)? */
-/* float sd_fraction_of_day(int month, int day, int day_of_week) */
+/* The input is GMT. Local time zone and daylight saving rules do not apply. */
 float sd_fraction_of_day(const struct tm *gmt_now)
 {
-	struct tm gmt_first, gmt_now_copy;
-	time_t t_first, t_now;
-
-	memcpy(&gmt_now_copy, gmt_now, sizeof(struct tm));
-	memcpy(&gmt_first, gmt_now, sizeof(struct tm));
-
-	t_now = mktime(&gmt_now_copy);
-
-	if ((time_t) - 1 == t_now) {
-		return -1;
-	}
-
-	gmt_first.tm_sec = 0;
-	gmt_first.tm_min = 0;
-	gmt_first.tm_hour = 0;
-
-	t_first = mktime(&gmt_first);
-
-	if ((time_t) - 1 == t_first) {
-		return -1;
-	}
-
-/*  printf("debug: t_now(%i) - t_first(%i) = %i\n", t_now, t_first, t_now - t_first);     */
-
-/*
-  printf("debug: frac = %5.3f\n", (float)(t_now - t_first) );    
-  printf("debug: frac = %5.3f\n", (float)(t_now - t_first) / (60 * 60 * 24));
-*/
-
-	return ((t_now - t_first) / (60 * 60 * 24));
-
-
+	return (gmt_now->tm_hour * 3600.0 + gmt_now->tm_min * 60.0 +
+		gmt_now->tm_sec) / 86400.0;
 }
-
 
 float sd_sd(float days)
 {

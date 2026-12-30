@@ -191,6 +191,19 @@ void CalendarsTestCase::stardate()
 	CPPUNIT_ASSERT_EQUAL(std::string("[1]0000"), s);	
 	s = std::string(greg_to_sdate(2292,12,19,0,0,0));
 	CPPUNIT_ASSERT_EQUAL(std::string("[19]9521"), s);										
+
+	CPPUNIT_ASSERT(!greg_to_sdate(2023, 2, 29, 0, 0, 0));
+	CPPUNIT_ASSERT(!greg_to_sdate(2024, 2, 29, 24, 0, 0));
+	CPPUNIT_ASSERT(!greg_to_sdate(10000, 1, 1, 0, 0, 0));
+	CPPUNIT_ASSERT(greg_to_sdate(2024, 2, 29, 23, 59, 59));
+
+	struct tm utc = {};
+	CPPUNIT_ASSERT_DOUBLES_EQUAL(0.0, sd_fraction_of_day(&utc), 1e-6);
+	utc.tm_hour = 12;
+	CPPUNIT_ASSERT_DOUBLES_EQUAL(0.5, sd_fraction_of_day(&utc), 1e-6);
+	utc.tm_min = 30;
+	utc.tm_sec = 15;
+	CPPUNIT_ASSERT_DOUBLES_EQUAL(45015.0 / 86400, sd_fraction_of_day(&utc), 1e-6);
 }
 
 

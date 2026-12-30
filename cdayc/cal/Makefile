@@ -3,7 +3,7 @@
 
 RM = rm -f
 
-SRC = cal.c french.c gregor.c jewish.c julian.c maya.c shire.c stardate.c
+SRC = cal.c french.c gregor.c jewish.c julian.c maya.c shire.c stardate.c sd_trimboli.c
 
 O=.o
 
@@ -29,6 +29,8 @@ jewish$(O) : jewish.c
 
 maya$(O) : maya.c maya.h
 	$(CC) $(CFLAGS) -c maya.c
+
+sd_trimboli$(O) : sd_trimboli.c stardate.h
 
 stardate$(O) : stardate.c stardate.h
 	$(CC) $(CFLAGS) -c stardate.c

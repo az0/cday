@@ -587,8 +587,9 @@ char const *greg_to_sdate(int year, unsigned int month, unsigned int day,
 {
 	intdate dt;
 	char utc[20];
-	(void) snprintf(utc, 20, "%04d-%02u-%02uT%02u:%02u:%02u", year, month, day, hour, minute,
-			second);
-	gregin(utc, &dt);
+	int len = snprintf(utc, sizeof(utc), "%04d-%02u-%02uT%02u:%02u:%02u",
+			   year, month, day, hour, minute, second);
+	if (len < 0 || (size_t)len >= sizeof(utc) || gregin(utc, &dt) != 1)
+		return NULL;
 	return sdout(&dt);
 }

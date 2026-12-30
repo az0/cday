@@ -237,11 +237,13 @@ wxString calendarData()
 	m_config->Storage()->Read(wxT("/calendars/stardate"), &b, TRUE);
 	if (b && m_config->dt.IsLaterThan(wxDateTime(1, wxDateTime::Jan, 1970))) {
 
-		wxString result2;
-		result2.Printf(wxT("Stardate: %s\n"), greg_to_sdate(m_config->dt.GetYear(),
-		m_config->GetMonth(), m_config->dt.GetDay(), 0, 0, 0));
-				result.Append(wxT("\n"));
-		result.Append(result2);
+		const char *sd = greg_to_sdate(m_config->dt.GetYear(), m_config->GetMonth(),
+					       m_config->dt.GetDay(), 0, 0, 0);
+		if (sd) {
+			result.Append(wxT("\nStardate: "));
+			result.Append(wxString::FromAscii(sd));
+			result.Append(wxT("\n"));
+		}
 	}
 
 	return result;

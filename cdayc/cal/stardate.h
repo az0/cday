@@ -2,6 +2,8 @@
 #define __STARDATE_H_
 
 
+#include <time.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -29,6 +31,9 @@ typedef struct {
 } intdate;
 
 		    
+float sd_fraction_of_day(const struct tm *gmt_now);
+
+/* Returns NULL for invalid dates or times outside the four-digit year format. */
 char const *greg_to_sdate(int year, unsigned int month, unsigned int day,
 		    unsigned int hour, unsigned int minute, unsigned int second);
 
