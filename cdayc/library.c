@@ -24,15 +24,14 @@
 
 /*
  *  Problems and Concerns:
- *    - handle leap day
- *    - Day of Week (DoW) mishandled
  *    - '!' mishandled (not handled)
  *    - convert character set or decode HTML entities
  *
  *
  */
 
-#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -43,7 +42,7 @@
 #include "dirport.h"
 #endif				/* INC_DIRPORT */
 #include "lls.h"
-#include "w_wrap.h"
+#include "library.h"
 
 
 int ListLibraries;
@@ -52,8 +51,6 @@ int ListEvents;
 int events;
 static int CompareResult;
 
-#define _GNU_SOURCE
-#include "library.h"
 int file_exists(char *fname)
 {
 	struct stat stat_buf;
@@ -69,22 +66,6 @@ int file_exists(char *fname)
 
 	return (S_ISREG(stat_buf.st_mode) || S_ISLNK(stat_buf.st_mode));
 }
-
-
-static void strip_crlf(char *line)
-{
-	assert(NULL != line);
-
-	/* remove trailing CR/LF */
-
-	{
-		char *pszline = strpbrk(line, "\r\n");
-
-		if (NULL != pszline)
-			pszline[0] = '\0';
-	}
-}
-
 
 
 int resource_exists(char *rname)
@@ -299,14 +280,6 @@ library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 {
 	EVENT e;
 
-	e.type = e.year = 0;
-	e.m1 = e.d1 = e.d2 = e.m2 = e.wday = -1;
-	e.pszMessage = NULL;
-	e.pszLanguage = NULL;
-	e.pszCharset = NULL;
-	e.pszCategory = NULL;
-
-
 	if (!force) {
 		/* If wday specifies a day of week, compare to current day of week. */
 		if (T_BIRTHDAY != e_type && -1 != wday
@@ -316,7 +289,7 @@ library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 
 		/* Compare library month and day to current month/day */
 		if ((T_EVENT == e_type || T_BIRTHDAY == e_type)
-		    && (m1 != greg.month || d1 != greg.mday)) {
+		    && ((unsigned) m1 != greg.month || (unsigned) d1 != greg.mday)) {
 			return 0;
 		}
 
@@ -327,81 +300,40 @@ library_entry_add(int e_type, int y, int wday, int m1, int d1, int m2,
 		}
 	}
 
-	/* fill out record */
-
-	if (e_type == T_REMINDER) {
-/*      printf ("debug: adding reminder %s\n", pszMessage);*/
-		e.m2 = m2;
-		e.d2 = d2;
-	}
+	e.m2 = m2;
+	e.d2 = d2;
 	e.type = e_type;
 	e.wday = wday;
 	e.year = y;
 	e.m1 = m1;
 	e.d1 = d1;
-	e.pszMessage = malloc(strlen(pszMessage) + 1);
-	if (NULL == e.pszMessage) {
-		fprintf(stderr,
-			"error: unable to allocate %i bytes memory\n",
-			(int) strlen(pszMessage) + 1);
-		return 0;
-	}
-	strcpy(e.pszMessage, pszMessage);
+	e.pszMessage = strdup(pszMessage);
+	e.pszLanguage = strdup(pszLanguage);
+	e.pszCharset = strdup(pszCharset);
+	e.pszCategory = strdup(pszCategory);
 
-	e.pszLanguage = malloc(strlen(pszLanguage) + 1);
-	if (NULL == e.pszLanguage) {
-		fprintf(stderr,
-			"error: unable to allocate %i bytes memory\n",
-			(int) strlen(pszLanguage) + 1);
-		free(e.pszMessage);
-		return 0;
-	}
-	strcpy(e.pszLanguage, pszLanguage);
-
-	e.pszCharset = malloc(strlen(pszCharset) + 1);
-	if (NULL == e.pszCharset) {
-		fprintf(stderr,
-			"error: unable to allocate %i bytes memory\n",
-			(int) strlen(pszCharset) + 1);
-		free(e.pszMessage);
-		free(e.pszLanguage);
-		return 0;
-	}
-	strcpy(e.pszCharset, pszCharset);
-
-	e.pszCategory = malloc(strlen(pszCategory) + 1);
-	if (NULL == e.pszCategory) {
-		fprintf(stderr,
-			"error: unable to allocate %i bytes memory\n",
-			(int) strlen(pszCategory) + 1);
-		free(e.pszMessage);
-		free(e.pszLanguage);
-		free(e.pszCharset);
-		return 0;
-	}
-	strcpy(e.pszCategory, pszCategory);
-
-	/* add record */
-	if (ERR_MEMORY == LLSnodeAppendFrom(ListEvents, &e)) {
+	/* Keep the cursor at the tail for the next insertion. */
+	LLSnodePtr2Last(ListEvents);
+	if (!e.pszMessage || !e.pszLanguage || !e.pszCharset || !e.pszCategory ||
+	    ERR_MEMORY == LLSnodeAddFrom(ListEvents, &e)) {
 		free(e.pszMessage);
 		free(e.pszLanguage);
 		free(e.pszCharset);
 		free(e.pszCategory);
-		return 0;
+		return ERR_MEMORY;
 	}
 	events++;
-
 	return 1;
 }
 
-void library_file_read(char *fname, int force)
+int library_file_read(char *fname, int force)
 {
 	FILE *in;
-	char line[MAX_FGETS_READ], szLanguage[30], szCharset[30],
-	    szCategory[30];
-	int c;
-	long fpos;
-
+	char *line = NULL, *message = NULL;
+	char szLanguage[30], szCharset[30], szCategory[30];
+	size_t capacity = 0;
+	int c = 0, ok = 0, e_type = T_UNDEFINED;
+	struct event_date date = {0};
 
 	/* default values */
 	strcpy(szLanguage, "en_US");
@@ -414,128 +346,88 @@ void library_file_read(char *fname, int force)
 		       greg.month, greg.mday);
 	}
 
-	if (!file_exists(fname)) {
-		return;
-	}
-
-	/* open file */
-
-	in = fopen(fname, "rt");
+	if (!file_exists(fname))
+		return 0;
+	in = fopen(fname, "r");
 	if (!in) {
-		fprintf(stderr, "cday: unable to open %s for reading\n",
-			fname);
-		return;
+		perror(fname);
+		return 0;
 	}
 
-	/* read file */
-
-	c = 0;
-
-	while (NULL != fgets(line, MAX_FGETS_READ, in)) {
-		char *value;
-
-		c++;
-
-		strip_crlf(line);
-
-		if ('X' == line[0] && strlen(line) > 5) {
-
-			if ((value = strchr(line, '=')) != NULL) {
-				*value = '\0';
-				*value++ = 0;
-
-				/* configuration */
-
-				if (0 == strcmp(&line[1], "language")) {
-					strncpy(szLanguage, value, 29);
-					szLanguage[29] = '\0';
-				} else if (0 ==
-					   strcmp(&line[1], "charset")) {
-					strncpy(szCharset, value, 29);
-					szCharset[29] = '\0';
-				} else if (0 ==
-					   strcmp(&line[1], "category")) {
-					strncpy(szCategory, value, 29);
-					szCategory[29] = '\0';
-				} else {
-					fprintf(stderr,
-						"cday: %s line %i: bad code %s for X\n",
-						fname, c, &line[1]);
+	for (;;) {
+		ssize_t len = getline(&line, &capacity, in);
+		if (len >= 0) {
+			++c;
+			line[strcspn(line, "\r\n")] = '\0';
+			if (strlen(line) > 9 && strchr("BSR", line[0]) && line[9] == 'C') {
+				if (message && line[10]) {
+					size_t used = strlen(message), extra = strlen(line + 10);
+					char *joined;
+					if (used > SIZE_MAX - extra - 2)
+						goto memory_error;
+					joined = realloc(message, used + extra + 2);
+					if (!joined)
+						goto memory_error;
+					message = joined;
+					message[used] = ' ';
+					memcpy(message + used + 1, line + 10, extra + 1);
 				}
+				continue;
 			}
 		}
-		if (strlen(line) > 10 && ('B' == line[0] || 'S' == line[0]
-					  || 'R' == line[0])) {
-			/* birthdays, events */
 
-			struct event_date date;
-			int e_type;
-			char *pszMessage;
+		/* Save the pending event before applying new metadata or EOF. */
+		if (message) {
+			if (library_entry_add(e_type, date.year, date.wday,
+					      date.m1, date.d1,
+					      date.m2 ? date.m2 : -1,
+					      date.d2 ? date.d2 : -1,
+					      message, szLanguage, szCharset,
+					      szCategory, force) == ERR_MEMORY)
+				goto memory_error;
+			free(message);
+			message = NULL;
+		}
+		if (len < 0)
+			break;
 
+		if (line[0] == 'X') {
+			char *value = strchr(line, '=');
+			if (!value)
+				continue;
+			*value++ = '\0';
+			if (strcmp(line + 1, "language") == 0)
+				snprintf(szLanguage, sizeof(szLanguage), "%s", value);
+			else if (strcmp(line + 1, "charset") == 0)
+				snprintf(szCharset, sizeof(szCharset), "%s", value);
+			else if (strcmp(line + 1, "category") == 0)
+				snprintf(szCategory, sizeof(szCategory), "%s", value);
+			else
+				fprintf(stderr, "cday: %s line %i: bad code %s for X\n",
+					fname, c, line + 1);
+		} else if (line[0] && strchr("BSR", line[0])) {
 			if (!parse_event_date(line, &date)) {
-				fprintf(stderr, "cday: %s: invalid event date: %.10s\n",
-					fname, line);
+				fprintf(stderr, "cday: %s line %i: invalid event date: %.10s\n",
+					fname, c, line);
 				continue;
 			}
 			e_type = line[0] == 'B' ? T_BIRTHDAY :
 				 line[0] == 'R' ? T_REMINDER : T_EVENT;
-			pszMessage = strdup(line + 10);
-
-			if (NULL == pszMessage) {
-				fprintf(stderr,
-					"cday: memory allocation error\n");
-				fclose(in);
-				return;
-			}
-
-			/* Check for continuation lines. */
-
-			fpos = ftell(in);
-
-			while (NULL != fgets(line, MAX_FGETS_READ, in)) {
-				char *pszMessage2;
-
-				if (strlen(line) <= 9 || !strchr("BSR", line[0]) || 'C' != line[9])
-					break;
-
-				strip_crlf(line);
-
-				if (strlen(line) > 10) {
-					pszMessage2 =
-					    malloc(strlen(pszMessage) + 1 +
-						   1 + strlen(&line[10]));
-					if (NULL == pszMessage2) {
-						perror("malloc");
-						free(pszMessage);
-						fclose(in);
-						return;
-					}
-					sprintf(pszMessage2, "%s %s",
-						pszMessage, &line[10]);
-					free(pszMessage);
-					pszMessage = pszMessage2;
-					pszMessage2 = NULL;
-					fpos = ftell(in);
-				}
-			}
-
-			/* return file position */
-
-			if (0 != fseek(in, fpos, SEEK_SET)) {
-				perror("fseek");
-			}
-
-			/* save event */
-
-			library_entry_add(e_type, date.year, date.wday,
-					  date.m1, date.d1,
-					  date.m2 ? date.m2 : -1,
-					  date.d2 ? date.d2 : -1,
-					  pszMessage, szLanguage,
-					  szCharset, szCategory, force);
-
-			free(pszMessage);
+			message = strdup(line + 10);
+			if (!message)
+				goto memory_error;
 		}
 	}
+	ok = feof(in) && !ferror(in);
+	if (!ok)
+		perror(fname);
+	goto done;
+
+memory_error:
+	fprintf(stderr, "cday: insufficient memory reading %s\n", fname);
+done:
+	free(message);
+	free(line);
 	fclose(in);
-}				/* library_file_read() */
+	return ok;
+}

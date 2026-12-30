@@ -11,8 +11,6 @@
 
 /* -- some #definitions ---------------------------------------------- */
 
-#define MAX_FGETS_READ       1024
-
 #define PROG_NAME            "CDAY Calendar-Almanac"
 #define PROG_VER             "1.21"
 

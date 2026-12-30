@@ -11,12 +11,11 @@ extern int ListLibraries;
 extern int libraries;
 extern int ListEvents;
 extern int events;
-extern int CompareResult;
 
 
 int file_exists (char *fname);
 void library_file_add (char *fname, int force);
-void library_file_read (char *fname, int force);
+int library_file_read (char *fname, int force);
 void library_file_read_queued (void);
 void library_show (TYPE showtype);
 int library_sort (void);

@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 
@@ -38,6 +39,33 @@ class CommandTests(unittest.TestCase):
         for date in ('29-02-2023', '10-11-2026junk', '09-', ''):
             with self.subTest(date=date):
                 self.assertNotEqual(self.run_tool('cday', '-d', date).returncode, 0)
+
+    def test_xml(self):
+        self.library.write_bytes(
+            b'Xlanguage=en&"test"\nB01011999 Caf\xe9 & <friends>\r\n'
+            b'B01011999Ccontinued\nS0809     ' + b'x' * 2000 +
+            b'\nR08090910 A & B')
+        self.run_tool('text2xml', self.library, self.xml, check=True)
+        events = ET.parse(self.xml).getroot()
+        self.assertEqual(len(events), 3)
+        self.assertEqual(events[0].find('message').get('language'), 'en&"test"')
+        self.assertEqual(events[0].findtext('message'), 'Café & <friends> continued')
+        self.assertEqual(events[1].findtext('message'), 'x' * 2000)
+        self.assertEqual(events[2].findtext('message'), 'A & B')
+        self.assertEqual(events[2].findall('date')[1].get('month'), '9')
+
+    def test_conversion_failures(self):
+        for data in (b'', b'Xcharset=unknown-encoding\nS0101     Test',
+                     b'Xcharset=UTF-8\nS0101     bad \xff'):
+            with self.subTest(data=data):
+                self.library.write_bytes(data)
+                result = self.run_tool('text2xml', self.library, self.xml)
+                self.assertNotEqual(result.returncode, 0)
+        self.library.write_text('S0101     Test')
+        for output in (self.directory, Path('/dev/full')):
+            if output.exists():
+                result = self.run_tool('text2xml', self.library, output)
+                self.assertNotEqual(result.returncode, 0)
 
 
 if __name__ == '__main__':

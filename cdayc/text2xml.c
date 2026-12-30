@@ -22,12 +22,12 @@
  *
  */
 
-#include <assert.h>
+#include <stdint.h>
 #include <errno.h>
 #include <iconv.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <sys/stat.h>
+#include <string.h>
 
 #include "lls.h"
 #include "library.h"
@@ -52,86 +52,88 @@ void show_usage()
 }				/* show_usage() */
 
 
-int library_write_xml(char *out_file)
+static int write_escaped(FILE *out, const char *text)
+{
+	for (; *text; ++text) {
+		switch (*text) {
+		case '&': fputs("&amp;", out); break;
+		case '<': fputs("&lt;", out); break;
+		case '>': fputs("&gt;", out); break;
+		case '"': fputs("&quot;", out); break;
+		default:
+			if ((unsigned char)*text < 32 && !strchr("\t\r\n", *text)) {
+				fprintf(stderr, T2X_ERR "invalid XML control character\n");
+				return 0;
+			}
+			fputc(*text, out);
+		}
+	}
+	return !ferror(out);
+}
+
+static char *convert_text(char *input, const char *charset)
+{
+	size_t left = strlen(input);
+	size_t space;
+	char *message, *output;
+	iconv_t cd;
+
+	if (left > (SIZE_MAX - 1) / 4) {
+		fprintf(stderr, T2X_ERR "message too long\n");
+		return NULL;
+	}
+	cd = iconv_open("UTF-8", charset);
+	if (cd == (iconv_t)-1) {
+		fprintf(stderr, T2X_ERR "cannot convert from %s: %s\n",
+			charset, strerror(errno));
+		return NULL;
+	}
+	space = 4 * left;
+	message = output = malloc(space + 1);
+	if (!message) {
+		perror("malloc");
+	} else if (iconv(cd, &input, &left, &output, &space) == (size_t)-1) {
+		perror("iconv");
+		free(message);
+		message = NULL;
+	} else {
+		*output = '\0';
+	}
+	iconv_close(cd);
+	return message;
+}
+
+static int library_write_xml(char *out_file)
 {
 	FILE *f_out;
 	EVENT e;
-
+	int status = EXIT_SUCCESS;
 
 	if (!LLSnodePtr2First(ListEvents)) {
 		fprintf(stderr, T2X_ERR "no events\n");
-		return 1;
+		return EXIT_FAILURE;
 	}
 
 	f_out = fopen(out_file, "w");
-
 	if (!f_out) {
-		perror("convert() failed on fopen()");
-		return 1;
+		perror(out_file);
+		return EXIT_FAILURE;
 	}
 
 	fputs("<?xml version=\"1.0\"?>\n", f_out);
 	fputs(" <cdaylib>\n", f_out);
 
-	do
-	{
-		char szEventType[20], szDateType[20], *pszMessage, *wrptr;
-		iconv_t cd;
-		size_t i, o;
-
-
+	do {
+		char *pszMessage, *language;
 		LLSnodeDataTo(ListEvents, &e);
-
-		/* validate */
-
-		assert(e.pszMessage != NULL);
-
-		/* character set conversion */
-
-		if (NULL == e.pszCharset) {
-			fprintf(stderr,
-				"cday: assuming ISO-8859-1 charset\n");
-			cd = iconv_open("UTF-8", "ISO-8859-1");
-		} else {
-			cd = iconv_open("UTF-8", e.pszCharset);
-		}
-
-		if ((iconv_t) (-1) == cd) {
-			if (errno == EINVAL) {
-				fprintf(stderr,
-					"cday: conversion from %s to UTF-8 not available",
-					e.pszCharset);
-				continue;
-			} else {
-				perror("iconv_open");
-				continue;
-			}
-		}
-
-		i = strlen(e.pszMessage);
-		o = i * 4;
-
-		pszMessage = malloc(o + 1);
-		if (NULL == pszMessage) {
-			perror("malloc");
-			iconv_close(cd);
-			fclose(f_out);
-			return 1;
-		}
-		wrptr = (char *) pszMessage;
-
-		if ((size_t) -1 == iconv(cd, &e.pszMessage, &i, &wrptr, &o)) {
-			fprintf(stderr, "cday: iconv() failed\n");
+		pszMessage = convert_text(e.pszMessage, e.pszCharset);
+		language = convert_text(e.pszLanguage, e.pszCharset);
+		if (!pszMessage || !language) {
 			free(pszMessage);
-			iconv_close(cd);
-			continue;
+			free(language);
+			status = EXIT_FAILURE;
+			break;
 		}
-		*wrptr = '\0';
-
-		iconv_close(cd);
-
-		/* XML entities */
-
 
 		/* write */
 
@@ -147,9 +149,6 @@ int library_write_xml(char *out_file)
 				fprintf(f_out, " wday=\"%i\"", e.wday);
 			fprintf(f_out, "/>\n");
 
-			fprintf(f_out,
-				"   <message language=\"%s\">%s</message>\n",
-				e.pszLanguage, pszMessage);
 			break;
 
 		case T_BIRTHDAY:
@@ -159,9 +158,6 @@ int library_write_xml(char *out_file)
 				fprintf(f_out, " year=\"%i\"", e.year);
 			fprintf(f_out, " month=\"%i\" day=\"%i\" />\n",
 				e.m1, e.d1);
-			fprintf(f_out,
-				"   <message language=\"%s\">%s</message>\n",
-				e.pszLanguage, pszMessage);
 			break;
 
 		case T_REMINDER:
@@ -183,34 +179,40 @@ int library_write_xml(char *out_file)
 				fprintf(f_out, "/>\n");
 
 			}
-			fprintf(f_out,
-				"   <message language=\"%s\">%s</message>\n",
-				e.pszLanguage, pszMessage);
 
 			break;
 
 		default:
-			fprintf(stderr, "cday: bad type %i\n", e.type);
+			fprintf(stderr, T2X_ERR "bad type %i\n", e.type);
+			free(pszMessage);
+			free(language);
+			status = EXIT_FAILURE;
 			break;
 		}
+		if (status != EXIT_SUCCESS)
+			break;
+
+		fputs("   <message language=\"", f_out);
+		if (!write_escaped(f_out, language) ||
+		    fputs("\">", f_out) == EOF || !write_escaped(f_out, pszMessage))
+			status = EXIT_FAILURE;
 		free(pszMessage);
-
-		fprintf(f_out, "   </event>\n");
-
-	}
-	while (LLSnodePtr2Next(ListEvents));
+		free(language);
+		fputs("</message>\n   </event>\n", f_out);
+	} while (status == EXIT_SUCCESS && LLSnodePtr2Next(ListEvents));
 
 	fputs(" </cdaylib>\n", f_out);
-
-	fclose(f_out);
-
-	return 0;
-
-}				/* convert() */
+	int failed = ferror(f_out);
+	if (fclose(f_out) != 0 || failed) {
+		fprintf(stderr, T2X_ERR "failed to write %s\n", out_file);
+		return EXIT_FAILURE;
+	}
+	return status;
+}
 
 int main(int argc, char *argv[])
 {
-	mopts.debug = 1;
+	int status = EXIT_FAILURE;
 
 	if (ERR_MEMORY == LLSsystemInit(3)) {
 		fprintf(stderr, T2X_ERR "insufficient memory for linked lists\n");
@@ -228,14 +230,13 @@ int main(int argc, char *argv[])
 	}
 
 	if (!file_exists(argv[1])) {
-		fprintf(stderr, T2X_ERR "input file does not exist: %s",
+		fprintf(stderr, T2X_ERR "input file does not exist: %s\n",
 			argv[1]);
 		return 1;
 	}
 
-	library_file_read(argv[1], 1);
-
-	library_write_xml(argv[2]);
+	if (library_file_read(argv[1], 1))
+		status = library_write_xml(argv[2]);
 
 	if (events && LLSnodePtr2First(ListEvents)) {
 		EVENT event;
@@ -251,6 +252,7 @@ int main(int argc, char *argv[])
 		events = 0;
 	}
 
-	exit(EXIT_SUCCESS);
+	LLSdelete(ListEvents);
+	return status;
 
 }				/* main() */
