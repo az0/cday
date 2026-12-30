@@ -82,6 +82,16 @@ class CommandTests(unittest.TestCase):
                                        stdin=slave, check=True)
                 self.assertIn('In 1999 Café continued', ' '.join(result.stdout.split()))
 
+    def test_calendar_descriptions(self):
+        for date, expected in (
+                ('29-02-2024', 'Thursday, February 29, AD 2024'),
+                ('30-09-2026', 'Wednesday, September 30, AD 2026'),
+                ('22-06-2026', 'Highdei 1 Lithe 7490'),
+                ('23-06-2026', "Midyear's day 7490")):
+            with self.subTest(date=date):
+                result = self.run_tool('cday', '-h', 'events', '-d', date, check=True)
+                self.assertIn(expected, result.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

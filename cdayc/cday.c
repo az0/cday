@@ -302,6 +302,8 @@ show_calendar(char *pszLongLabel, char *pszShortLabel,
  */
 void show_calendars(void)
 {
+	char szDescription[96];
+
 	if ((opts.showfrench | opts.showgregorian | opts.showmaya
 	     | opts.showjewish | opts.showjulian | opts.showjdn
 	     | opts.showshire | opts.showgue | opts.showmoon)
@@ -314,12 +316,10 @@ void show_calendars(void)
 	if (opts.showfrench) {
 		int fyear, fmonth, fday;
 
-		char szDescription[30];
-
 		SdnToFrench(greg.jdn, &fyear, &fmonth, &fday);
 
 		if (fyear != 0) {
-			snprintf(szDescription, 30, "%s, %s %i, %i",
+			snprintf(szDescription, sizeof(szDescription), "%s, %s %i, %i",
 				FrenchWeekDays[french_dow(fday)],
 				FrenchMonthName[fmonth], fday, fyear);
 			show_calendar("French Republican", "French Rep.",
@@ -337,9 +337,8 @@ void show_calendars(void)
 	}			/* French Republican */
 	if (opts.showgue) {
 
-		char szDescription[30];
 
-		snprintf(szDescription, 30, "%s, %s %u, %i",
+		snprintf(szDescription, sizeof(szDescription), "%s, %s %u, %i",
 			gue_days[greg.wday], gue_months[greg.month - 1],
 			greg.mday, abs(greg.year - 1027));
 		show_calendar("Great Undergrond Empire", "Great Under.",
@@ -347,9 +346,8 @@ void show_calendars(void)
 
 	}			/* Great Underground Empire */
 	if (opts.showgregorian) {
-		char szDescription[30];
 
-		snprintf(szDescription, 30, "%s, %s %u, %s%i%s",
+		snprintf(szDescription, sizeof(szDescription), "%s, %s %u, %s%i%s",
 			gregorian_days[greg.wday],
 			gregorian_months[greg.month - 1], greg.mday,
 			greg.year > 0 ? "AD " : "", abs(greg.year),
@@ -358,10 +356,9 @@ void show_calendars(void)
 	}			/* Gregorian */
 	if (opts.showjewish) {
 		int jday, jmonth, jyear;
-		char szDescription[30];
 		SdnToJewish(greg.jdn, &jyear, &jmonth, &jday);
 
-		snprintf(szDescription, 30, "%s %i, AM %i",
+		snprintf(szDescription, sizeof(szDescription), "%s %i, AM %i",
 			JewishMonthName[jmonth], jday, jyear);
 		show_calendar("Hebrew", NULL, szDescription);
 	}
@@ -369,10 +366,9 @@ void show_calendars(void)
 	/* The Julian calendar is not related to JDNs. */
 	if (opts.showjulian) {
 		int jday, jmonth, jyear;
-		char szDescription[30];
 
 		SdnToJulian(greg.jdn, &jyear, &jmonth, &jday);
-		snprintf(szDescription, 30, "%s %i, %i",
+		snprintf(szDescription, sizeof(szDescription), "%s %i, %i",
 			gregorian_months[jmonth - 1], jday, jyear);
 
 		show_calendar("Julian", NULL, szDescription);
@@ -382,9 +378,9 @@ void show_calendars(void)
 	/* Julian */
 	/* JDNs are not related to the Julian calendar. */
 	if (opts.showjdn) {
-		char szJDN[10];
+		char szJDN[32];
 
-		commafmt(szJDN, 10, greg.jdn);
+		commafmt(szJDN, sizeof(szJDN), greg.jdn);
 		show_calendar("JDN", NULL, szJDN);
 
 	}
@@ -394,7 +390,6 @@ void show_calendars(void)
 	if (opts.showmaya) {
 		char lc[30];
 		int hm, hd;
-		char szDescription[80];
 
 		SdnToHaab(greg.jdn, &hm, &hd);
 		SdnToMayaLongcountStr(greg.jdn, lc);
@@ -413,29 +408,25 @@ void show_calendars(void)
 	}			/* lunar calendar */
 	if (opts.showshire) {
 		struct shire_tm *my_shire_tm;
-		char szDescription[30];
-
 
 		my_shire_tm =
 		    shire_date(greg.year, greg.yday - 1);
 
-		szDescription[0] = '\0';
-
 		if (my_shire_tm->sh_holiday > 0) {
 			/* no months and days for holidays */
 			if (my_shire_tm->sh_wday) {
-				snprintf(szDescription, 30, "%s %s %i",
+				snprintf(szDescription, sizeof(szDescription), "%s %s %i",
 					shire_days_archaic[my_shire_tm->
 							   sh_wday],
 					shire_holidays[my_shire_tm->sh_holiday],
 					my_shire_tm->sh_year);
 			} else {
-				snprintf(szDescription, 30, "%s %i",
+				snprintf(szDescription, sizeof(szDescription), "%s %i",
 					shire_holidays[my_shire_tm->sh_holiday],
 					my_shire_tm->sh_year);
 			}
 		} else {
-			snprintf(szDescription, 30, "%s %i %s %i",
+			snprintf(szDescription, sizeof(szDescription), "%s %i %s %i",
 				shire_days_archaic[my_shire_tm->sh_wday],
 				my_shire_tm->sh_mday,
 				shire_months[my_shire_tm->sh_mon],
